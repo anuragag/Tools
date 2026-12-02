@@ -1,0 +1,1379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Palm Harbor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --parch:#fbf0d4; --parch2:#f1dcaa; --wood:#8b5a2b; --wood2:#6b4320; --ink:#3b2a1a;
+  --sea:#1b9fd6; --gold:#f5b700; --green:#3c9d4f; --shadow:0 6px 18px rgba(60,35,10,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);background:#8fd3f4;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font-family:inherit;color:inherit}
+.panel{background:var(--parch);border:3px solid var(--wood);border-radius:16px;box-shadow:var(--shadow)}
+.btn{background:linear-gradient(#ffd45c,#f5a623);border:3px solid var(--wood2);border-radius:14px;padding:10px 18px;font-size:18px;font-weight:600;cursor:pointer;box-shadow:0 4px 0 var(--wood2);transition:transform .1s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--wood2)}
+.btn.ghost{background:var(--parch2)}
+.btn.big{font-size:24px;padding:12px 28px}
+.btn.small{font-size:14px;padding:5px 10px;border-width:2px;box-shadow:0 2px 0 var(--wood2)}
+.hidden{display:none!important}
+
+/* ---------- setup ---------- */
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.setup-panel{width:min(640px,100%);max-height:100%;overflow:auto;padding:20px 24px}
+.setup-panel h1{margin:0;font-size:46px;text-align:center;color:var(--wood2);text-shadow:0 3px 0 #ffd45c}
+.tag{text-align:center;margin:6px 0 16px;font-size:17px}
+.row{margin:12px 0}
+.row>label{display:block;font-weight:600;margin-bottom:6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:60px;background:var(--parch2);border:2px solid var(--wood);border-radius:10px;padding:8px;font-size:16px;cursor:pointer}
+.seg button.on{background:#ffd45c;font-weight:700;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.prow{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.prow .swatch{width:34px;height:34px;border-radius:50%;border:3px solid var(--wood2);cursor:pointer;flex:none}
+.prow input{flex:1;min-width:120px;font:inherit;font-size:17px;padding:7px 10px;border:2px solid var(--wood);border-radius:10px;background:#fffaf0}
+.prow .seg{flex:0 0 auto}
+.prow .seg button{padding:6px 8px;font-size:14px;min-width:0}
+.setup-actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#hud>*{pointer-events:auto}
+#topbar{position:fixed;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:5px 10px;white-space:nowrap}
+#topbar .title{font-weight:700;font-size:20px;color:var(--wood2)}
+#roundInfo{font-weight:600}
+.pips{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}
+.pips i{width:9px;height:9px;border-radius:50%;background:#d8c08a;display:inline-block}
+.pips i.done{background:var(--wood)}
+#players{position:fixed;top:64px;left:8px;width:250px;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 250px);overflow:auto;padding:4px}
+.pcard{padding:7px 10px 8px;border-left:10px solid var(--pc);cursor:pointer;transition:transform .2s}
+.pcard.current{outline:4px solid var(--gold);transform:scale(1.03)}
+.ph{display:flex;align-items:center;gap:5px;font-weight:700}
+.pname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pscore{background:#fff3c4;border:2px solid var(--gold);border-radius:10px;padding:0 6px;font-size:15px}
+.pstats,.pcrops{display:flex;gap:10px;font-size:15px;margin-top:3px}
+.pcrops .zero{opacity:.35}
+.pblds{margin-top:3px;font-size:18px;min-height:22px;letter-spacing:2px}
+.pblds i{font-size:12px;opacity:.6;letter-spacing:0}
+#cards{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.card{position:relative;width:126px;min-height:150px;padding:8px 8px 10px;text-align:center;cursor:default;background:linear-gradient(#fff8e2,#f3dfae);border:3px solid var(--wood);border-radius:14px;box-shadow:var(--shadow);transition:transform .15s,opacity .3s}
+.card .ce{font-size:38px;line-height:1.1}
+.card .cn{font-weight:700;font-size:18px}
+.card .cd{font-size:12.5px;line-height:1.25;margin-top:3px}
+.card .bonus{position:absolute;top:-12px;right:-10px;background:var(--gold);border:2px solid var(--wood2);border-radius:12px;padding:1px 7px;font-weight:700;font-size:14px;animation:wob 1.6s infinite}
+.card .by{position:absolute;inset:auto 0 -3px 0;margin:0 auto;width:max-content;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:700;color:#fff;background:var(--pc);border-radius:8px;padding:1px 7px}
+.card.taken{opacity:.5;filter:grayscale(.5)}
+.card.pickable:not(.taken){cursor:pointer;animation:glow 1.4s infinite}
+.card.pickable:not(.taken):hover{transform:translateY(-10px) scale(1.04)}
+.card.flash{transform:translateY(-16px) scale(1.08);outline:4px solid var(--gold)}
+@keyframes glow{50%{box-shadow:0 0 0 4px #ffd45c,var(--shadow)}}
+@keyframes wob{50%{transform:rotate(8deg) scale(1.08)}}
+#prompt{position:fixed;left:50%;bottom:180px;transform:translateX(-50%) translateY(20px);width:min(720px,96vw);padding:10px 14px 12px;opacity:0;visibility:hidden;pointer-events:none;transition:.2s;max-height:calc(100% - 260px);overflow:auto}
+#prompt.show{opacity:1;visibility:visible;transform:translateX(-50%);pointer-events:auto}
+.phd{font-size:19px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.phd .dot{width:16px;height:16px;border-radius:50%;background:var(--pc);border:2px solid var(--wood2)}
+.ptext{margin:4px 0 8px;font-size:16px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{flex:1 1 150px;max-width:230px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;background:#fffaf0;border:3px solid var(--wood);border-radius:12px;cursor:pointer;transition:transform .1s}
+.opt:hover:not(:disabled){transform:translateY(-3px);background:#fff3c4}
+.opt:disabled{opacity:.4;cursor:not-allowed}
+.opt .oe{font-size:30px}
+.opt .ol{font-weight:700;font-size:16px}
+.opt .os{font-size:12.5px;text-align:center}
+.pfoot{display:flex;justify-content:flex-end;margin-top:8px}
+#log{position:fixed;right:8px;top:64px;width:250px;max-height:38vh;overflow:auto;padding:8px 10px;font-size:13.5px}
+#log h3{margin:0 0 4px;font-size:15px}
+#log div{padding:2px 0;border-bottom:1px dashed #d8c08a}
+#log b{color:var(--pc)}
+#banner{position:fixed;top:30%;left:50%;transform:translate(-50%,-50%) scale(.6);font-size:42px;font-weight:700;color:#fff;text-shadow:0 3px 0 var(--wood2),0 0 20px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.3s;text-align:center;white-space:nowrap;z-index:15}
+#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.modal{position:fixed;inset:0;background:rgba(30,20,10,.45);display:flex;align-items:center;justify-content:center;padding:14px;z-index:30}
+.modal .panel{width:min(760px,100%);max-height:100%;overflow:auto;padding:18px 22px}
+.modal h2{margin:0 0 6px;color:var(--wood2)}
+.modal h3{margin:14px 0 4px;color:var(--wood2)}
+.modal p,.modal li{font-size:16px;line-height:1.4}
+.rtable{width:100%;border-collapse:collapse;font-size:15px}
+.rtable td,.rtable th{border-bottom:1px dashed #c9ad73;padding:4px 6px;text-align:left}
+.winner{font-size:34px;text-align:center;margin:4px 0 10px}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:40;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.hint{position:fixed;bottom:6px;right:8px;font-size:12px;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
+
+@media (max-width:980px){
+  #players{top:56px;left:4px;right:4px;width:auto;flex-direction:row;overflow-x:auto;max-height:none}
+  .pcard{min-width:190px;flex:1 0 190px;font-size:13px}
+  .pcard.current{transform:none}
+  #log{display:none}
+  #cards{left:4px;right:4px;transform:none;justify-content:center;gap:4px}
+  .card{width:calc((100vw - 36px)/6);min-height:88px;padding:5px 3px}
+  .card .cd{display:none}
+  .card .ce{font-size:28px}
+  .card .cn{font-size:13px}
+  #prompt{bottom:104px;max-height:calc(100% - 290px)}
+  #topbar{top:4px;gap:6px;padding:3px 8px;font-size:14px}
+  #topbar .title{display:none}
+  .opt{flex-basis:120px}
+  #banner{font-size:28px}
+  .hint{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- ================= SETUP ================= -->
+<div id="setup" class="screen">
+  <div class="panel setup-panel">
+    <h1>🌴 Palm Harbor</h1>
+    <p class="tag">Grow tasty crops, build a cozy town, and sail your treasures away on the big ships!<br>A family strategy game for 2–4 captains.</p>
+    <div class="row"><label>How many captains?</label>
+      <div class="seg" id="countSeg"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
+    </div>
+    <div class="row"><label>Captains <small>(tap the circle to change colour)</small></label><div id="playerRows"></div></div>
+    <div class="row"><label>Game length</label><div class="seg" id="lenSeg"></div></div>
+    <div class="setup-actions">
+      <button class="btn ghost" id="howBtn">📖 How to play</button>
+      <button class="btn big" id="startBtn">⛵ Set sail!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= HUD ================= -->
+<div id="hud" class="hidden">
+  <div id="topbar" class="panel">
+    <span class="title">🌴 Palm Harbor</span>
+    <span id="roundInfo"></span>
+    <span id="timer">⏱ 0:00</span>
+    <button class="btn small" id="camBtn" title="Fly over all islands">🗺️</button>
+    <button class="btn small" id="autoCamBtn" title="Camera follows the action">🎥 On</button>
+    <button class="btn small" id="muteBtn" title="Sound">🔊</button>
+    <button class="btn small" id="helpBtn" title="How to play">📖</button>
+    <button class="btn small" id="quitBtn" title="New game">🏠</button>
+  </div>
+  <div id="players"></div>
+  <div id="log" class="panel"><h3>📜 Captain's log</h3><div id="logList"></div></div>
+  <div id="prompt" class="panel"></div>
+  <div id="cards"></div>
+  <div class="hint">Drag to spin · scroll / pinch to zoom · tap a captain to visit their island</div>
+</div>
+<div id="banner"></div>
+
+<!-- ================= HELP ================= -->
+<div id="help" class="modal hidden">
+  <div class="panel">
+    <h2>📖 How to play Palm Harbor</h2>
+    <p><b>Goal:</b> collect the most ⭐ stars by the end of the last round. You earn stars by <b>shipping crops</b> and by <b>building</b> fun buildings.</p>
+    <h3>🔄 Each round</h3>
+    <p>Captains take turns picking one <b>action card</b> (the captain with the 👑 picks first). When you pick a card, <b>everybody</b> does that action — but <b>you</b> get a little extra bonus! A card can only be picked once per round.</p>
+    <p>Cards nobody picked get a <b>+1 💰 lucky coin</b> on them. Whoever picks that card later grabs the coins!</p>
+    <h3>🃏 The action cards</h3>
+    <ul id="helpActions"></ul>
+    <h3>🌱 Fields &amp; workers</h3>
+    <p>Each field needs one 👷 worker to grow crops. More valuable crops are worked first. Workers without a field wait on the beach until you explore a new one.</p>
+    <p>🍌 Banana = 1💰 &nbsp; 🥥 Coconut = 2💰 &nbsp; 🍍 Pineapple = 3💰 &nbsp; 🍫 Cocoa = 4💰 (when sold at the Market)</p>
+    <h3>⛵ Ships</h3>
+    <p>There are three ships in the harbour. Each ship carries only <b>one kind</b> of crop. Every crop you load = 1 ⭐. When a ship is full it sails away and comes back empty.</p>
+    <h3>🏠 Buildings</h3>
+    <table class="rtable" id="helpBuildings"></table>
+    <h3>🏁 End of the game</h3>
+    <p>After the last round, add up: shipping ⭐ + building ⭐ + Palace bonus + 1⭐ for every 3💰 left over. Most stars wins! Ties go to whoever has more coins.</p>
+    <h3>💡 Tips for young captains</h3>
+    <ul><li>Fields need workers, and workers need fields — keep them balanced!</li>
+      <li>Pick <b>Harvest</b> when you have lots of workers, then <b>Ship</b> to turn crops into stars.</li>
+      <li>Watch for cards with lucky coins 💰 on them.</li></ul>
+    <div style="text-align:right"><button class="btn" id="helpClose">Got it! 👍</button></div>
+  </div>
+</div>
+
+<!-- ================= END ================= -->
+<div id="endModal" class="modal hidden"><div class="panel" id="endPanel"></div></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/* =====================================================================
+   GAME DATA
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+const DEMO = params.has('demo');                 // ?demo  -> 4 bots play by themselves
+const SPEED = params.has('fast') ? 0.03 : 1;     // ?fast  -> everything runs quickly (testing)
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const CROPS = {
+  banana:    { name:'Banana',    plural:'Bananas',    emoji:'🍌', value:1, color:0xffd83a, weight:9 },
+  coconut:   { name:'Coconut',   plural:'Coconuts',   emoji:'🥥', value:2, color:0x8a5a2b, weight:7 },
+  pineapple: { name:'Pineapple', plural:'Pineapples', emoji:'🍍', value:3, color:0xf29d1c, weight:6 },
+  cocoa:     { name:'Cocoa',     plural:'Cocoa pods', emoji:'🍫', value:4, color:0x6b3416, weight:5 },
+};
+const CK = Object.keys(CROPS);
+
+const ACTIONS = [
+  { id:'explore', name:'Explore',  emoji:'🧭', text:'Everyone may claim a new field. Picker also gets +1 worker.' },
+  { id:'settle',  name:'Settlers', emoji:'👥', text:'Everyone gets 1 new worker. Picker gets 2!' },
+  { id:'build',   name:'Build',    emoji:'🔨', text:'Everyone may build 1 building. Picker pays 1💰 less.' },
+  { id:'harvest', name:'Harvest',  emoji:'🧺', text:'Every field with a worker grows 1 crop. Picker gets +1 extra.' },
+  { id:'market',  name:'Market',   emoji:'💰', text:'Everyone may sell 1 crop for coins. Picker gets +1💰.' },
+  { id:'ship',    name:'Ship',     emoji:'⛵', text:'Load crops onto ships: 1⭐ each. Picker gets +1⭐.' },
+];
+
+const BUILDINGS = [
+  { id:'stand',      name:'Fruit Stand',       emoji:'🍉', cost:2,  stars:1, text:'Market: +1💰 for each crop you sell.' },
+  { id:'hut',        name:'Cozy Hut',          emoji:'🛖', cost:2,  stars:1, text:'Settlers: get 1 extra worker.' },
+  { id:'mapshop',    name:'Map Shop',          emoji:'🗺️', cost:3,  stars:1, text:'Explore: also get +1💰.' },
+  { id:'lighthouse', name:'Lighthouse',        emoji:'🗼', cost:3,  stars:1, text:'Ship: +1⭐ whenever you ship.' },
+  { id:'mill',       name:'Water Mill',        emoji:'⚙️', cost:4,  stars:2, text:'Harvest: +1 extra of your best crop.' },
+  { id:'school',     name:'Builder School',    emoji:'🏫', cost:5,  stars:2, text:'Build: buildings cost you 1💰 less.' },
+  { id:'hall',       name:'Market Hall',       emoji:'🏬', cost:5,  stars:2, text:'Market: you may sell 2 crops.' },
+  { id:'shipyard',   name:'Shipyard',          emoji:'⚓', cost:6,  stars:3, text:'Ship: you may load a 2nd kind of crop.' },
+  { id:'factory',    name:'Chocolate Factory', emoji:'🏭', cost:7,  stars:3, text:'Market: Cocoa sells for +2💰 more.' },
+  { id:'statue',     name:'Golden Statue',     emoji:'🗽', cost:8,  stars:5, text:'So shiny! Worth 5⭐.' },
+  { id:'palace',     name:'Sunny Palace',      emoji:'🏰', cost:10, stars:4, text:'Game end: +1⭐ for each building you own.' },
+];
+const BMAP = Object.fromEntries(BUILDINGS.map(b => [b.id, b]));
+const COLORS = ['#e5483b','#2f7de1','#2fae55','#9b4fd1','#f28c28','#e8579b','#1fb5ac'];
+const DEFAULT_NAMES = ['Captain Coral','Admiral Mango','Skipper Kiwi','Commodore Pip'];
+const LENGTHS = { quick:{ rounds:8, label:'Quick · ~30 min' }, standard:{ rounds:12, label:'Standard · ~1 hour' }, long:{ rounds:16, label:'Epic · ~80 min' } };
+const MAX_FIELDS = 9, MAX_BUILDINGS = 6;
+const GROUND = 1.0;
+
+/* =====================================================================
+   SOUND (tiny WebAudio blips — no files needed)
+   ===================================================================== */
+let AC = null, muted = false;
+function beep(freqs, dur=0.1, type='triangle', vol=0.07) {
+  if (muted || SPEED < 1) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime;
+    freqs.forEach((f, i) => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(vol, t + i*dur);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + i*dur + dur*1.6);
+      o.connect(g).connect(AC.destination); o.start(t + i*dur); o.stop(t + i*dur + dur*1.7);
+    });
+  } catch (e) {}
+}
+const SFX = {
+  pick:   () => beep([523,659,784], .08),
+  coin:   () => beep([988,1319], .07, 'square', .035),
+  build:  () => beep([220,294,392], .09, 'sawtooth', .035),
+  harvest:() => beep([660,880,990], .06),
+  ship:   () => beep([131,131,175], .28, 'sine', .12),
+  star:   () => beep([784,1047,1319], .07),
+  pop:    () => beep([440,660], .05),
+  round:  () => beep([392,523,659,784], .1),
+  win:    () => beep([523,659,784,1047,784,1047], .14),
+};
+
+/* =====================================================================
+   THREE.JS SCENE
+   ===================================================================== */
+const canvas = $('#c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8fd3f4);
+scene.fog = new THREE.Fog(0x8fd3f4, 170, 430);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 1200);
+camera.position.set(0, 95, 100);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.maxPolarAngle = 1.32;
+controls.minDistance = 12;
+controls.maxDistance = 220;
+controls.target.set(0, 0, 4);
+
+scene.add(new THREE.HemisphereLight(0xfff4dc, 0x2f6b55, 1.4));
+const sun = new THREE.DirectionalLight(0xfff0cc, 2.6);
+sun.position.set(60, 110, 45);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left:-75, right:75, top:75, bottom:-75, near:20, far:320 });
+sun.shadow.bias = -0.0006;
+sun.shadow.normalBias = 0.04;
+scene.add(sun);
+
+/* ---------- ocean ---------- */
+const oceanGeo = new THREE.PlaneGeometry(700, 700, 120, 120);
+const ocean = new THREE.Mesh(oceanGeo, new THREE.MeshStandardMaterial({
+  color:0x1aa0d8, roughness:0.25, metalness:0.05, flatShading:true, transparent:true, opacity:0.84 }));
+ocean.rotation.x = -Math.PI/2;
+ocean.receiveShadow = true;
+scene.add(ocean);
+const oPos = oceanGeo.attributes.position;
+const oBase = Float32Array.from(oPos.array);
+function animateOcean(t) {
+  const a = oPos.array;
+  for (let i = 0; i < oPos.count; i++) {
+    const x = oBase[i*3], y = oBase[i*3+1];
+    a[i*3+2] = Math.sin(x*0.07 + t*1.1)*0.28 + Math.cos(y*0.09 + t*0.8)*0.24 + Math.sin((x+y)*0.045 + t*0.5)*0.18;
+  }
+  oPos.needsUpdate = true;
+}
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshStandardMaterial({ color:0x0b5e8c, roughness:1 }));
+floor.rotation.x = -Math.PI/2; floor.position.y = -7; scene.add(floor);
+
+/* ---------- geometry kit: merges many little shapes into one low-poly mesh ---------- */
+const VC_MAT = new THREE.MeshStandardMaterial({ vertexColors:true, flatShading:true, roughness:0.85 });
+const GEO = {
+  box: new THREE.BoxGeometry(1,1,1),
+  sph: new THREE.IcosahedronGeometry(0.5, 1),
+  ico: new THREE.IcosahedronGeometry(0.5, 0),
+};
+const gcache = {};
+const cyl  = (rt, rb, h=1, seg=8) => gcache[`c${rt}|${rb}|${h}|${seg}`] ||= new THREE.CylinderGeometry(rt, rb, h, seg);
+const cone = (r, h=1, seg=8) => gcache[`k${r}|${h}|${seg}`] ||= new THREE.ConeGeometry(r, h, seg);
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
+class Kit {
+  constructor() { this.parts = []; }
+  add(geo, color, p=[0,0,0], r=[0,0,0], s=1) {
+    const g = geo.index ? geo.toNonIndexed() : geo.clone();
+    for (const name of Object.keys(g.attributes)) if (name !== 'position' && name !== 'normal') g.deleteAttribute(name);
+    const sc = typeof s === 'number' ? [s,s,s] : s;
+    _m.compose(_v.set(p[0],p[1],p[2]), _q.setFromEuler(_e.set(r[0],r[1],r[2])), _s.set(sc[0],sc[1],sc[2]));
+    g.applyMatrix4(_m);
+    _c.set(color);
+    const n = g.attributes.position.count, arr = new Float32Array(n*3);
+    for (let i = 0; i < n; i++) { arr[i*3] = _c.r; arr[i*3+1] = _c.g; arr[i*3+2] = _c.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+    this.parts.push(g);
+    return this;
+  }
+  build(shadow=true) {
+    const geo = mergeGeometries(this.parts, false);
+    this.parts.forEach(p => p.dispose());
+    const m = new THREE.Mesh(geo, VC_MAT);
+    m.castShadow = shadow; m.receiveShadow = true;
+    return m;
+  }
+}
+function blobCyl(rt, rb, h, seg, seed, amp=0.12) {
+  const g = new THREE.CylinderGeometry(rt, rb, h, seg, 1);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x);
+    const f = 1 + amp*(Math.sin(a*3 + seed)*0.6 + Math.sin(a*5 + seed*2.3)*0.4);
+    p.setX(i, x*f); p.setZ(i, z*f);
+  }
+  return g;
+}
+const rnd = (a, b) => a + Math.random()*(b-a);
+
+/* ---------- plants ---------- */
+function palmTree(k, x, y, z, s=1, nuts=true) {
+  const lean = rnd(-0.15, 0.15);
+  for (let i = 0; i < 4; i++) k.add(cyl(0.11-i*0.012, 0.13-i*0.012, 0.6, 6), i%2 ? 0x9a6a3a : 0x8a5c30, [x + lean*i*0.6*s, y + (0.3+i*0.55)*s, z], [0,0,-lean], s);
+  const tx = x + lean*2.2*s, ty = y + 2.3*s;
+  for (let a = 0; a < 7; a++) {
+    const ang = a/7*Math.PI*2 + rnd(0,.3);
+    k.add(GEO.box, a%2 ? 0x3fa548 : 0x2f8f3c, [tx + Math.cos(ang)*0.6*s, ty - 0.12*s, z + Math.sin(ang)*0.6*s], [0, -ang, -0.45], [1.3*s, 0.06*s, 0.32*s]);
+  }
+  if (nuts) for (let i = 0; i < 3; i++) k.add(GEO.sph, 0x6b4423, [tx + Math.cos(i*2.1)*0.2*s, ty - 0.3*s, z + Math.sin(i*2.1)*0.2*s], [0,0,0], 0.24*s);
+}
+function bananaTree(k, x, z) {
+  k.add(cyl(0.08, 0.12, 1.0, 6), 0x7d8f3a, [x, 0.5, z]);
+  for (let a = 0; a < 5; a++) {
+    const ang = a/5*Math.PI*2;
+    k.add(GEO.box, 0x4bb34a, [x + Math.cos(ang)*0.35, 1.05, z + Math.sin(ang)*0.35], [0, -ang, -0.5], [0.8, 0.05, 0.26]);
+  }
+  k.add(GEO.ico, 0xffd83a, [x+0.15, 0.78, z], [0,0,0.3], [0.22, 0.34, 0.22]);
+}
+function pineapple(k, x, z) {
+  k.add(cone(0.22, 0.25, 5), 0x2e7d32, [x, 0.12, z]);
+  k.add(GEO.ico, 0xf2a51c, [x, 0.32, z], [0, rnd(0,3), 0], [0.28, 0.4, 0.28]);
+  k.add(cone(0.12, 0.3, 5), 0x3fa548, [x, 0.62, z]);
+}
+function cocoaBush(k, x, z) {
+  k.add(cyl(0.06, 0.08, 0.6, 5), 0x6b4423, [x, 0.3, z]);
+  k.add(GEO.ico, 0x2f7a3a, [x, 0.85, z], [0, rnd(0,3), 0], [0.9, 0.7, 0.9]);
+  for (let i = 0; i < 3; i++) { const a = i*2.1 + rnd(0,.5); k.add(GEO.ico, i%2 ? 0xd9822b : 0x8b3f1a, [x + Math.cos(a)*0.38, 0.55, z + Math.sin(a)*0.38], [0,0,0], [0.14, 0.24, 0.14]); }
+}
+function makeField(type) {
+  const k = new Kit();
+  const soil = { banana:0x7b5a33, coconut:0xd8c48c, pineapple:0x9a6b3b, cocoa:0x5e4128 }[type];
+  k.add(GEO.box, soil, [0, 0.08, 0], [0,0,0], [3.1, 0.16, 3.1]);
+  if (type === 'pineapple') {
+    for (let r = -1; r <= 1; r++) k.add(GEO.box, 0x7a5230, [0, 0.17, r*0.95], [0,0,0], [2.9, 0.05, 0.35]);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) pineapple(k, i*0.95, j*0.95);
+  } else if (type === 'banana') {
+    for (let i = -1; i <= 1; i += 2) for (let j = -1; j <= 1; j += 2) bananaTree(k, i*0.72, j*0.72);
+  } else if (type === 'coconut') {
+    palmTree(k, -0.6, 0.1, -0.6, 0.7); palmTree(k, 0.7, 0.1, 0.5, 0.62);
+  } else {
+    for (let i = -1; i <= 1; i += 2) for (let j = -1; j <= 1; j += 2) cocoaBush(k, i*0.75, j*0.75);
+  }
+  const g = new THREE.Group(); g.add(k.build()); return g;
+}
+
+/* ---------- buildings ---------- */
+const animators = [];
+function pyramidRoof(k, color, w, d, h, y) { k.add(cone(0.71, 1, 4), color, [0, y + h/2, 0], [0, Math.PI/4, 0], [w, h, d]); }
+function makeBuilding(id) {
+  const g = new THREE.Group(), k = new Kit();
+  switch (id) {
+    case 'stand':
+      k.add(GEO.box, 0xa86b35, [0, 0.45, 0.2], [0,0,0], [2.2, 0.9, 1.0]);
+      for (const x of [-1, 1]) for (const z of [-0.5, 0.6]) k.add(cyl(0.06, 0.06, 1.9, 5), 0x6b4320, [x, 0.95, z]);
+      for (let i = 0; i < 6; i++) k.add(GEO.box, i%2 ? 0xffffff : 0xe5483b, [-0.92 + i*0.37, 1.95, 0.05], [0.25,0,0], [0.37, 0.08, 1.6]);
+      [0xffd83a, 0x3fa548, 0xe5483b, 0xf29d1c, 0x9b4fd1].forEach((c, i) => k.add(GEO.ico, c, [-0.8 + i*0.4, 1.0, 0.35], [0,0,0], 0.32));
+      break;
+    case 'hut':
+      k.add(cyl(0.95, 1.0, 1.1, 9), 0xd9b77e, [0, 0.55, 0]);
+      k.add(cone(1.4, 1.2, 9), 0xe2c25a, [0, 1.65, 0]);
+      k.add(GEO.box, 0x5a3a1c, [0, 0.4, 0.95], [0,0,0], [0.45, 0.8, 0.1]);
+      palmTree(k, 1.2, 0, -0.9, 0.55, false);
+      break;
+    case 'mapshop':
+      k.add(GEO.box, 0x8fc3e8, [0, 0.7, 0], [0,0,0], [2.0, 1.4, 1.8]);
+      pyramidRoof(k, 0xd64a3a, 2.4, 2.2, 1.0, 1.4);
+      k.add(GEO.box, 0x5a3a1c, [0, 0.45, 0.91], [0,0,0], [0.5, 0.9, 0.05]);
+      k.add(GEO.box, 0xfff3c4, [0.6, 0.9, 0.92], [0,0,0], [0.5, 0.4, 0.04]);
+      k.add(cyl(0.04, 0.04, 1.6, 5), 0x555555, [0.8, 2.6, 0]);
+      k.add(GEO.box, 0xf5b700, [1.1, 3.1, 0], [0,0,0], [0.6, 0.35, 0.04]);
+      break;
+    case 'lighthouse': {
+      for (let i = 0; i < 5; i++) k.add(cyl(0.62 - (i+1)*0.06, 0.62 - i*0.06, 0.8, 10), i%2 ? 0xe5483b : 0xffffff, [0, 0.4 + i*0.8, 0]);
+      k.add(cyl(0.55, 0.55, 0.12, 10), 0x333333, [0, 4.05, 0]);
+      k.add(cone(0.55, 0.6, 10), 0xe5483b, [0, 4.95, 0]);
+      const lamp = new THREE.Mesh(cyl(0.35, 0.35, 0.55, 10), new THREE.MeshStandardMaterial({ color:0xffee88, emissive:0xffcc33, emissiveIntensity:1.5 }));
+      lamp.position.y = 4.38; g.add(lamp);
+      animators.push(t => { if (lamp.parent) lamp.material.emissiveIntensity = 1 + Math.sin(t*3)*0.8; });
+      break;
+    }
+    case 'mill': {
+      k.add(GEO.box, 0xf1e3c2, [-0.3, 0.8, 0], [0,0,0], [1.8, 1.6, 1.8]);
+      pyramidRoof(k, 0x8b5a2b, 2.2, 2.2, 0.9, 1.6);
+      k.add(GEO.box, 0x4aa8e0, [0.9, 0.12, 0], [0,0,0], [0.5, 0.2, 2.6]);
+      const wk = new Kit();
+      wk.add(cyl(0.9, 0.9, 0.18, 12), 0x8b5a2b, [0,0,0], [0,0,Math.PI/2]);
+      for (let i = 0; i < 8; i++) { const a = i/8*Math.PI*2; wk.add(GEO.box, 0x6b4320, [0, Math.cos(a)*0.95, Math.sin(a)*0.95], [a,0,0], [0.3, 0.1, 0.45]); }
+      const wheel = wk.build(); wheel.position.set(0.85, 1.0, 0); g.add(wheel);
+      animators.push((t, dt) => { wheel.rotation.x -= dt*1.2; });
+      break;
+    }
+    case 'school':
+      k.add(GEO.box, 0xc8553d, [0, 0.7, 0], [0,0,0], [2.4, 1.4, 1.7]);
+      pyramidRoof(k, 0x4e5d6c, 2.8, 2.1, 0.8, 1.4);
+      k.add(GEO.box, 0xf1e3c2, [0, 2.3, 0], [0,0,0], [0.6, 0.8, 0.6]);
+      k.add(cone(0.5, 0.7, 4), 0x4e5d6c, [0, 3.05, 0], [0, Math.PI/4, 0]);
+      k.add(GEO.ico, 0xf5b700, [0, 2.25, 0.3], [0,0,0], 0.3);
+      for (const x of [-0.7, 0.7]) k.add(GEO.box, 0xbfe3ff, [x, 0.8, 0.86], [0,0,0], [0.45, 0.45, 0.04]);
+      break;
+    case 'hall':
+      k.add(GEO.box, 0xe9d8a6, [0, 0.12, 0], [0,0,0], [2.8, 0.24, 2.4]);
+      k.add(GEO.box, 0xfff3d6, [0, 0.85, -0.3], [0,0,0], [2.5, 1.3, 1.5]);
+      for (let i = 0; i < 4; i++) k.add(cyl(0.12, 0.12, 1.3, 6), 0xffffff, [-1.0 + i*0.67, 0.85, 0.8]);
+      k.add(GEO.box, 0xf28c28, [0, 1.6, 0.1], [0,0,0], [2.8, 0.2, 2.3]);
+      pyramidRoof(k, 0xf28c28, 2.6, 2.2, 0.7, 1.7);
+      break;
+    case 'shipyard':
+      k.add(GEO.box, 0xa0703f, [0, 0.12, 0], [0,0,0], [2.8, 0.24, 2.6]);
+      for (let i = 0; i < 5; i++) k.add(GEO.box, 0x8b5a2b, [-1 + i*0.5, 0.75, 0], [0,0,0], [0.12, 1.0, 1.6 - Math.abs(i-2)*0.3]);
+      k.add(GEO.box, 0x6b4320, [0, 0.35, 0], [0,0,0], [2.4, 0.15, 0.2]);
+      k.add(cyl(0.1, 0.12, 3, 6), 0x6b4320, [1.2, 1.5, -1.0]);
+      k.add(GEO.box, 0x6b4320, [0.6, 2.9, -1.0], [0,0,0], [1.4, 0.12, 0.12]);
+      k.add(GEO.box, 0x888888, [0.1, 2.4, -1.0], [0,0,0], [0.05, 0.9, 0.05]);
+      break;
+    case 'factory': {
+      k.add(GEO.box, 0x8b4a2b, [0, 0.8, 0], [0,0,0], [2.5, 1.6, 1.9]);
+      for (let i = 0; i < 3; i++) k.add(cone(0.71, 1, 4), 0x5a2e18, [-0.83 + i*0.83, 1.95, 0], [0, Math.PI/4, 0], [0.85, 0.7, 1.9]);
+      k.add(cyl(0.22, 0.28, 2.2, 8), 0x7a3a22, [0.9, 2.6, -0.5]);
+      k.add(GEO.box, 0xffd9a0, [-0.5, 0.9, 0.96], [0,0,0], [0.9, 0.4, 0.04]);
+      const puffMat = new THREE.MeshStandardMaterial({ color:0xf3efe9, transparent:true, opacity:0.8, flatShading:true });
+      const puffs = [0,1,2].map(i => { const p = new THREE.Mesh(GEO.ico, puffMat); g.add(p); return p; });
+      animators.push(t => puffs.forEach((p, i) => { const f = (t*0.4 + i/3) % 1; p.position.set(0.9 + f*0.6, 3.8 + f*2.2, -0.5); p.scale.setScalar(0.4 + f*0.8); }));
+      break;
+    }
+    case 'statue':
+      k.add(GEO.box, 0xbfb6a8, [0, 0.3, 0], [0,0,0], [1.8, 0.6, 1.8]);
+      k.add(GEO.box, 0xd8d0c2, [0, 0.9, 0], [0,0,0], [1.1, 0.6, 1.1]);
+      k.add(cyl(0.3, 0.4, 1.3, 8), 0xf5c518, [0, 1.85, 0]);
+      k.add(GEO.sph, 0xf5c518, [0, 2.75, 0], [0,0,0], 0.55);
+      k.add(GEO.box, 0xf5c518, [0.4, 2.85, 0], [0,0,-0.4], [0.18, 1.1, 0.18]);
+      k.add(GEO.ico, 0xffe066, [0.65, 3.5, 0], [0,0,0], 0.42);
+      break;
+    case 'palace':
+      k.add(GEO.box, 0xfff6e6, [0, 0.9, 0], [0,0,0], [2.4, 1.8, 2.2]);
+      for (const x of [-1.2, 1.2]) for (const z of [-1.1, 1.1]) {
+        k.add(cyl(0.32, 0.36, 2.6, 8), 0xfff0d0, [x, 1.3, z]);
+        k.add(GEO.sph, 0x1fb5ac, [x, 2.75, z], [0,0,0], 0.7);
+      }
+      k.add(GEO.sph, 0xf5c518, [0, 2.0, 0], [0,0,0], [1.6, 1.5, 1.6]);
+      k.add(cyl(0.03, 0.03, 0.9, 4), 0x555555, [0, 3.1, 0]);
+      k.add(GEO.box, 0xe5483b, [0.25, 3.4, 0], [0,0,0], [0.5, 0.3, 0.04]);
+      k.add(GEO.box, 0x8b5a2b, [0, 0.5, 1.11], [0,0,0], [0.6, 1.0, 0.05]);
+      break;
+  }
+  g.add(k.build());
+  return g;
+}
+
+/* ---------- people, crates, coins ---------- */
+function figure(k, x, z, color, y=GROUND) {
+  k.add(cyl(0.2, 0.28, 0.7, 7), color, [x, y + 0.35, z]);
+  k.add(GEO.sph, 0xf2c49b, [x, y + 0.88, z], [0,0,0], 0.36);
+  k.add(cone(0.32, 0.18, 8), 0xe8c872, [x, y + 1.1, z]);
+}
+function crate(k, x, y, z, color, s=0.55) {
+  k.add(GEO.box, color, [x, y + s/2, z], [0,0,0], s);
+  k.add(GEO.box, 0x8b5a2b, [x, y + s - 0.02, z], [0,0,0], [s*1.04, 0.06, s*1.04]);
+}
+
+/* ---------- labels / floating text ---------- */
+function textCanvas(text, size=48, bg='rgba(255,248,230,0.95)', fg='#3b2a1a', border='#8b5a2b') {
+  const c = document.createElement('canvas'), ctx = c.getContext('2d');
+  const font = `600 ${size}px Fredoka, system-ui, sans-serif`;
+  ctx.font = font;
+  const w = Math.ceil(ctx.measureText(text).width + size*0.9), h = Math.ceil(size*1.5);
+  c.width = w; c.height = h;
+  ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (bg) {
+    ctx.fillStyle = bg; ctx.strokeStyle = border; ctx.lineWidth = size*0.1;
+    const r = h*0.4, p = ctx.lineWidth/2;
+    ctx.beginPath(); ctx.roundRect(p, p, w - 2*p, h - 2*p, r); ctx.fill(); ctx.stroke();
+  }
+  ctx.fillStyle = fg; ctx.fillText(text, w/2, h/2 + size*0.04);
+  return c;
+}
+function makeLabel(text, height=1.6, opts={}) {
+  const c = textCanvas(text, 48, opts.bg, opts.fg, opts.border);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true, depthWrite:false }));
+  s.scale.set(height * c.width / c.height, height, 1);
+  s.renderOrder = 10;
+  return s;
+}
+function setLabel(sprite, text, height=1.6, opts={}) {
+  const c = textCanvas(text, 48, opts.bg, opts.fg, opts.border);
+  sprite.material.map.dispose();
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  sprite.material.map = tex; sprite.material.needsUpdate = true;
+  sprite.scale.set(height * c.width / c.height, height, 1);
+}
+function floatText(pos, text) {
+  if (!text) return;
+  const s = makeLabel(text, 2.2, { bg:'rgba(255,255,255,0.9)', border:'#f5b700' });
+  s.position.copy(pos);
+  s.material.depthTest = false;
+  scene.add(s);
+  const y0 = pos.y;
+  tween(1800, k => { s.position.y = y0 + k*5; s.material.opacity = k < 0.7 ? 1 : 1 - (k-0.7)/0.3; }, x => x)
+    .then(() => { scene.remove(s); s.material.map.dispose(); s.material.dispose(); });
+}
+
+/* ---------- tweens ---------- */
+const tweens = [];
+const easeInOut = x => x < .5 ? 2*x*x : 1 - Math.pow(-2*x + 2, 2)/2;
+const easeOutBack = x => 1 + 2.7*Math.pow(x-1, 3) + 1.7*Math.pow(x-1, 2);
+function tween(dur, fn, ease=easeInOut) {
+  return new Promise(res => tweens.push({ t0:performance.now(), dur:dur*SPEED, fn, ease, res }));
+}
+function popIn(obj) { obj.scale.setScalar(0.01); tween(600, k => obj.scale.setScalar(Math.max(0.01, k)), easeOutBack); }
+
+/* =====================================================================
+   WORLD: central harbour town, ships, clouds, player islands
+   ===================================================================== */
+const world = { islands:[], ships:[], marker:null };
+const SHIP_HOMES = [new THREE.Vector3(-10.5, 0, 21), new THREE.Vector3(0, 0, 23), new THREE.Vector3(10.5, 0, 21)];
+const SHIP_COLORS = [0xe5483b, 0x2f7de1, 0x2fae55];
+
+function buildTown() {
+  const k = new Kit();
+  k.add(blobCyl(18, 21, 1, 24, 0.4), 0xe9d49b, [0, -1.9, 0]);
+  k.add(blobCyl(13, 15, 3, 24, 0.4), 0xf1d9a0, [0, -1, 0]);
+  k.add(blobCyl(10.5, 11.2, 0.5, 24, 0.4, 0.08), 0x7cc35a, [0, 0.75, 0]);
+  // town hall
+  k.add(GEO.box, 0xfff3d6, [0, GROUND + 1.4, -3], [0,0,0], [5, 2.8, 3.4]);
+  pyramidRoof(k, 0xd64a3a, 5.6, 4, 1.6, GROUND + 2.8);
+  k.add(GEO.box, 0xfff3d6, [0, GROUND + 4.6, -3], [0,0,0], [1.3, 2, 1.3]);
+  k.add(cone(1.0, 1.4, 4), 0xd64a3a, [0, GROUND + 6.3, -3], [0, Math.PI/4, 0]);
+  k.add(cyl(0.45, 0.45, 0.06, 12), 0xffffff, [0, GROUND + 4.9, -2.32], [Math.PI/2, 0, 0]);
+  k.add(GEO.box, 0x6b4320, [0, GROUND + 0.8, -1.28], [0,0,0], [1, 1.6, 0.06]);
+  for (const x of [-1.6, 1.6]) k.add(GEO.box, 0xbfe3ff, [x, GROUND + 1.6, -1.28], [0,0,0], [0.7, 0.7, 0.05]);
+  // market tents
+  [[-5, 2.5, 0xe5483b], [-1.8, 4.2, 0x2f7de1], [1.8, 4.2, 0xf5b700], [5, 2.5, 0x2fae55]].forEach(([x, z, c]) => {
+    k.add(GEO.box, 0xa86b35, [x, GROUND + 0.4, z], [0,0,0], [1.8, 0.8, 1.2]);
+    for (const dx of [-0.8, 0.8]) k.add(cyl(0.05, 0.05, 1.8, 5), 0x6b4320, [x + dx, GROUND + 0.9, z]);
+    k.add(cone(0.71, 1, 4), c, [x, GROUND + 2.1, z], [0, Math.PI/4, 0], [2.6, 0.8, 2.0]);
+    CK.forEach((t, i) => k.add(GEO.ico, CROPS[t].color, [x - 0.6 + i*0.4, GROUND + 0.95, z + 0.2], [0,0,0], 0.3));
+  });
+  // houses
+  [[-7, -4, 0x8fc3e8], [7, -4, 0xf2a5c0], [-7.5, -0.5, 0xffe08a], [7.5, -0.5, 0xb8e08a], [-4, -7, 0xf1e3c2], [4, -7, 0xd9b77e]].forEach(([x, z, c]) => {
+    k.add(GEO.box, c, [x, GROUND + 0.75, z], [0,0,0], [1.8, 1.5, 1.6]);
+    k.add(cone(0.71, 1, 4), 0xb5452f, [x, GROUND + 1.95, z], [0, Math.PI/4, 0], [2.2, 0.9, 2.0]);
+    k.add(GEO.box, 0x6b4320, [x, GROUND + 0.4, z + 0.81], [0,0,0], [0.4, 0.8, 0.04]);
+  });
+  // docks to each ship
+  SHIP_HOMES.forEach(h => {
+    const len = h.z - 13.5;
+    k.add(GEO.box, 0xa0703f, [h.x, 0.65, 11 + len/2], [0,0,0], [1.8, 0.2, len + 4]);
+    for (let z = 10; z < h.z - 1.5; z += 2.2) for (const dx of [-0.85, 0.85]) k.add(cyl(0.12, 0.12, 2.6, 6), 0x6b4320, [h.x + dx, -0.4, z]);
+  });
+  // palms & rocks
+  for (let i = 0; i < 9; i++) {
+    const a = Math.PI*1.05 + i/8*Math.PI*0.9 + rnd(-.1,.1);
+    palmTree(k, Math.cos(a)*rnd(9.5, 11.5), 0.6, Math.sin(a)*rnd(9.5, 11.5) + 1, rnd(1.0, 1.3));
+  }
+  palmTree(k, -10.5, 0.5, 6, 1.2); palmTree(k, 11, 0.5, 5, 1.1);
+  for (let i = 0; i < 6; i++) { const a = rnd(0, Math.PI*2); k.add(GEO.ico, 0x9a948a, [Math.cos(a)*14.5, 0.1, Math.sin(a)*14.5], [rnd(0,3), rnd(0,3), 0], rnd(1, 2)); }
+  scene.add(k.build());
+  // big flag
+  const flag = new THREE.Mesh(GEO.box, new THREE.MeshStandardMaterial({ color:0xf5b700, flatShading:true }));
+  flag.scale.set(1.4, 0.8, 0.05); flag.position.set(0.7, GROUND + 8.2, -3);
+  const pole = new THREE.Mesh(cyl(0.05, 0.05, 2, 5), VC_MAT); scene.add(flag);
+  animators.push(t => { flag.rotation.y = Math.sin(t*3)*0.25; });
+  const poleK = new Kit(); poleK.add(cyl(0.05, 0.05, 1.8, 5), 0x555555, [0, GROUND + 7.9, -3]); scene.add(poleK.build());
+  void pole;
+}
+
+function buildShip(i) {
+  const g = new THREE.Group();
+  const shape = new THREE.Shape();
+  shape.moveTo(-2.9, 1.0); shape.lineTo(3.5, 1.25); shape.lineTo(2.5, -0.55); shape.lineTo(-2.5, -0.55); shape.closePath();
+  const hullGeo = new THREE.ExtrudeGeometry(shape, { depth:2.3, bevelEnabled:false });
+  hullGeo.translate(0, 0, -1.15);
+  const k = new Kit();
+  k.add(hullGeo, 0x7a4a24);
+  k.add(GEO.box, SHIP_COLORS[i], [0.2, 0.75, 1.16], [0,0,0.04], [5.8, 0.25, 0.04]);
+  k.add(GEO.box, SHIP_COLORS[i], [0.2, 0.75, -1.16], [0,0,0.04], [5.8, 0.25, 0.04]);
+  k.add(GEO.box, 0xc89a62, [0.1, 0.98, 0], [0,0,0], [5.6, 0.08, 2.1]);
+  k.add(GEO.box, 0x8b5a2b, [-2.4, 1.5, 0], [0,0,0], [1.1, 1.0, 2.1]);
+  k.add(cyl(0.08, 0.11, 5.2, 6), 0x5a3a1c, [0.6, 3.5, 0]);
+  k.add(GEO.box, 0xfffaf0, [0.6, 3.5, 0.12], [0,0,0], [3.0, 2.4, 0.08]);
+  k.add(GEO.box, 0xfffaf0, [0.6, 5.3, 0.12], [0,0,0], [2.0, 1.0, 0.08]);
+  k.add(GEO.box, 0x8b5a2b, [0.6, 4.75, 0.05], [0,0,0], [3.2, 0.1, 0.1]);
+  k.add(GEO.box, SHIP_COLORS[i], [0.6, 6.3, 0.3], [0,0,0], [0.05, 0.4, 0.6]);
+  k.add(cyl(0.05, 0.05, 2.2, 5), 0x5a3a1c, [4.0, 1.7, 0], [0, 0, -1.1]);
+  g.add(k.build());
+  const cargo = new THREE.Group(); g.add(cargo);
+  const label = makeLabel('⛵ empty', 1.5); label.position.set(0.5, 7.6, 0); g.add(label);
+  g.position.copy(SHIP_HOMES[i]);
+  scene.add(g);
+  return { group:g, cargo, label, home:SHIP_HOMES[i].clone(), sailing:false };
+}
+function updateShip(i) {
+  const S = G.ships[i], w = world.ships[i];
+  w.cargo.clear();
+  if (S.load > 0) {
+    const k = new Kit();
+    for (let j = 0; j < S.load; j++) crate(k, -2.0 + Math.floor(j/2)*0.68 + (Math.floor(j/2) >= 3 ? 0.9 : 0), 1.02, j%2 ? 0.45 : -0.45, CROPS[S.type].color, 0.6);
+    w.cargo.add(k.build());
+  }
+  setLabel(w.label, S.type ? `${CROPS[S.type].emoji} ${S.load}/${S.cap}` : `⛵ 0/${S.cap}`, 1.5);
+}
+
+const CLOUD_MAT = new THREE.MeshStandardMaterial({ color:0xffffff, emissive:0xbfd8e6, emissiveIntensity:0.6, flatShading:true, transparent:true, opacity:0.85 });
+function buildClouds() {
+  for (let i = 0; i < 10; i++) {
+    const k = new Kit();
+    const n = 3 + Math.floor(Math.random()*3);
+    for (let j = 0; j < n; j++) k.add(GEO.ico, 0xffffff, [j*2.2 - n, rnd(-.4, .6), rnd(-1, 1)], [rnd(0,3), rnd(0,3), 0], rnd(2.5, 4));
+    const m = k.build(false);
+    m.material = CLOUD_MAT;
+    m.position.set(rnd(-200, 200), rnd(62, 75), rnd(-200, 60));
+    const sp = rnd(1.5, 3);
+    scene.add(m);
+    animators.push((t, dt) => { m.position.x += dt*sp; if (m.position.x > 220) m.position.x = -220; });
+  }
+}
+
+/* ---------- player islands ---------- */
+const ISLAND_ANGLES = { 2:[-140, -40], 3:[-170, -90, -10], 4:[-195, -125, -55, 15] };
+function islandPose(i, n) {
+  const R = n === 2 ? 36 : 40, a = ISLAND_ANGLES[n][i]*Math.PI/180;
+  return new THREE.Vector3(Math.cos(a)*R, 0, Math.sin(a)*R);
+}
+const fieldPos = i => new THREE.Vector3(-7.4 + (i%3)*3.4, GROUND, -3.6 + Math.floor(i/3)*3.6);
+const bldPos   = i => new THREE.Vector3(3.4 + (i%2)*3.6, GROUND, -3.6 + Math.floor(i/2)*3.6);
+
+function buildIsland(P, n) {
+  const g = new THREE.Group();
+  const pos = islandPose(P.id, n);
+  g.position.copy(pos);
+  g.rotation.y = Math.atan2(-pos.x, -pos.z);   // dock faces the harbour town
+  const seed = P.id*1.7 + 1;
+  const k = new Kit();
+  k.add(blobCyl(17, 19, 1, 22, seed), 0xe9d49b, [0, -1.9, 0]);
+  k.add(blobCyl(13, 15, 3, 22, seed), 0xf1d9a0, [0, -1, 0]);
+  k.add(blobCyl(11, 11.8, 0.5, 22, seed, 0.08), 0x7cc35a, [0, 0.75, 0]);
+  for (let i = 0; i < MAX_FIELDS; i++) { const p = fieldPos(i); k.add(GEO.box, 0x68ad4b, [p.x, GROUND + 0.01, p.z], [0,0,0], [3.1, 0.04, 3.1]); }
+  for (let i = 0; i < MAX_BUILDINGS; i++) { const p = bldPos(i); k.add(GEO.box, 0xcdbfa6, [p.x, GROUND + 0.04, p.z], [0,0,0], [3.0, 0.1, 3.0]); }
+  // dock
+  k.add(GEO.box, 0xa0703f, [0, 0.65, 11.6], [0,0,0], [3.4, 0.22, 5.2]);
+  for (const z of [10, 12, 14]) for (const x of [-1.6, 1.6]) k.add(cyl(0.13, 0.13, 2.6, 6), 0x6b4320, [x, -0.4, z]);
+  // palms on the far shore
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI*1.08 + i/5*Math.PI*0.84 + rnd(-.08, .08), r = rnd(11.4, 12.4);
+    palmTree(k, Math.cos(a)*r, 0.5, Math.sin(a)*r, rnd(1.0, 1.35));
+  }
+  palmTree(k, -10.5, 0.5, 5.5, 1.1); palmTree(k, 10.6, 0.5, 5, 1.0);
+  for (let i = 0; i < 4; i++) { const a = rnd(0, Math.PI*2); k.add(GEO.ico, 0x9a948a, [Math.cos(a)*14, 0.1, Math.sin(a)*14], [rnd(0,3), rnd(0,3), 0], rnd(0.8, 1.6)); }
+  // flagpole
+  k.add(cyl(0.07, 0.07, 6, 6), 0x555555, [0, GROUND + 3, -8.4]);
+  g.add(k.build());
+  const flag = new THREE.Mesh(GEO.box, new THREE.MeshStandardMaterial({ color:P.color, flatShading:true }));
+  flag.scale.set(1.6, 1.0, 0.05); flag.position.set(0.8, GROUND + 5.4, -8.4); g.add(flag);
+  animators.push(t => { flag.rotation.y = Math.sin(t*3 + P.id)*0.3; });
+  const label = makeLabel(P.name, 2.2, { bg:'rgba(255,248,230,0.95)', border:P.color });
+  label.position.set(0, GROUND + 8.4, -8.4); g.add(label);
+  const dyn = new THREE.Group(); g.add(dyn);
+  scene.add(g);
+  return { group:g, pos, fieldObjs:[], bldObjs:[], dyn, label };
+}
+const islandWorld = (i, local) => world.islands[i].group.localToWorld(local.clone());
+
+function staffedIdx(P) {
+  return P.fields.map((t, i) => i)
+    .sort((a, b) => CROPS[P.fields[b]].value - CROPS[P.fields[a]].value || a - b)
+    .slice(0, Math.min(P.workers, P.fields.length));
+}
+function syncIsland(P) {
+  const W = world.islands[P.id];
+  P.fields.forEach((t, i) => {
+    if (W.fieldObjs[i]) return;
+    const f = makeField(t); f.position.copy(fieldPos(i)); W.group.add(f); W.fieldObjs[i] = f; popIn(f);
+  });
+  P.buildings.forEach((id, i) => {
+    if (W.bldObjs[i]) return;
+    const b = makeBuilding(id); b.position.copy(bldPos(i)); b.rotation.y = 0; W.group.add(b); W.bldObjs[i] = b; popIn(b);
+  });
+  // dynamic bits: workers, crates, coins
+  W.dyn.clear();
+  const k = new Kit();
+  const staffed = staffedIdx(P);
+  staffed.forEach(i => { const p = fieldPos(i); figure(k, p.x + 1.15, p.z + 1.15, P.color); });
+  const idle = P.workers - staffed.length;
+  for (let j = 0; j < Math.min(idle, 8); j++) figure(k, -3.2 - (j%4)*0.85, 8.3 + Math.floor(j/4)*0.9, P.color, 0.5);
+  CK.forEach((t, ti) => {
+    for (let j = 0; j < Math.min(P.crops[t], 12); j++) crate(k, -1.15 + ti*0.77, 0.76 + Math.floor(j/4)*0.58, 10.0 + (j%4)*0.75, CROPS[t].color, 0.55);
+  });
+  for (let j = 0; j < Math.min(P.coins, 30); j++) k.add(cyl(0.35, 0.35, 0.1, 10), 0xffc928, [2.8 + Math.floor(j/10)*0.8, GROUND + 0.05 + (j%10)*0.11, 7.8]);
+  if (k.parts.length) W.dyn.add(k.build());
+}
+function syncAll() { G.players.forEach(syncIsland); G.ships.forEach((s, i) => updateShip(i)); renderUI(); }
+
+function buildMarker() {
+  const k = new Kit();
+  k.add(cone(0.9, 1.6, 4), 0xf5b700, [0, 0, 0], [Math.PI, 0, 0]);
+  k.add(GEO.ico, 0xffe066, [0, 1.2, 0], [0,0,0], 0.9);
+  const m = k.build(false);
+  scene.add(m); m.visible = false;
+  animators.push(t => { m.position.y = (m.userData.y || 14) + Math.sin(t*3)*0.6; m.rotation.y = t*1.5; });
+  return m;
+}
+function placeMarker(i) {
+  const m = world.marker; if (!m) return;
+  if (i == null) { m.visible = false; return; }
+  const p = world.islands[i].pos;
+  m.visible = true; m.position.x = p.x; m.position.z = p.z; m.userData.y = 14;
+}
+
+/* ---------- camera helpers ---------- */
+let autoCam = true, camTween = 0;
+function focusOn(target, camPos, dur=1100) {
+  if (!autoCam) return;
+  const id = ++camTween;
+  const t0 = controls.target.clone(), c0 = camera.position.clone();
+  tween(dur, k => { if (id !== camTween) return; controls.target.lerpVectors(t0, target, k); camera.position.lerpVectors(c0, camPos, k); });
+}
+function islandCam(i) {
+  const p = world.islands[i].pos;
+  const dir = p.clone().setY(0).normalize().negate();
+  return { target:p.clone().setY(1).addScaledVector(dir, 6), cam:p.clone().addScaledVector(dir, 36).add(new THREE.Vector3(0, 30, 0)) };
+}
+function focusIsland(i, force=false) { const v = islandCam(i); if (force) { const a = autoCam; autoCam = true; focusOn(v.target, v.cam); autoCam = a; } else focusOn(v.target, v.cam); }
+function focusOverview(force=false) {
+  const a = autoCam; if (force) autoCam = true;
+  focusOn(new THREE.Vector3(0, 0, 2), new THREE.Vector3(0, 98, 92)); autoCam = a;
+}
+function focusHarbor() { focusOn(new THREE.Vector3(0, 1, 16), new THREE.Vector3(0, 24, 50)); }
+
+/* ---------- render loop ---------- */
+let attract = true;
+const clock = new THREE.Clock();
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w/h;
+  camera.fov = w < h ? 60 : 42;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime, now = performance.now();
+  for (let i = tweens.length - 1; i >= 0; i--) {
+    const tw = tweens[i], k = tw.dur <= 0 ? 1 : Math.min(1, (now - tw.t0)/tw.dur);
+    tw.fn(tw.ease(k));
+    if (k >= 1) { tweens.splice(i, 1); tw.res(); }
+  }
+  animateOcean(t);
+  animators.forEach(f => f(t, dt));
+  world.ships.forEach((s, i) => { s.group.position.y = Math.sin(t*1.3 + i*2)*0.18 - 0.1; s.group.rotation.z = Math.sin(t*0.9 + i)*0.035; s.group.rotation.x = Math.sin(t*1.1 + i)*0.02; });
+  if (attract) { const a = t*0.05; camera.position.set(Math.sin(a)*95, 55, Math.cos(a)*95); controls.target.set(0, 0, 0); camera.lookAt(0, 0, 0); }
+  else controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+buildTown();
+for (let i = 0; i < 3; i++) world.ships.push(buildShip(i));
+buildClouds();
+world.marker = buildMarker();
+frame();
+
+/* =====================================================================
+   GAME STATE & RULES
+   ===================================================================== */
+let G = null;
+const ABORT = Symbol('abort');
+function alive(g) { if (G !== g || !g) throw ABORT; }
+async function wait(g, ms) { await sleep(ms*SPEED); alive(g); }
+const has = (P, id) => P.buildings.includes(id);
+const orderFrom = i => G.players.map((_, k) => G.players[(i + k) % G.players.length]);
+const plural = (t, n) => n === 1 ? CROPS[t].name : CROPS[t].plural;
+
+function randomCrop() {
+  const tot = CK.reduce((s, t) => s + CROPS[t].weight, 0);
+  let r = Math.random()*tot;
+  for (const t of CK) { r -= CROPS[t].weight; if (r <= 0) return t; }
+  return 'banana';
+}
+function scoreOf(P) {
+  const bld = P.buildings.reduce((s, id) => s + BMAP[id].stars, 0);
+  const palace = has(P, 'palace') ? P.buildings.length : 0;
+  const coin = Math.floor(P.coins/3);
+  return { ship:P.stars, bld, palace, coin, total:P.stars + bld + palace + coin };
+}
+
+function newGame(cfg) {
+  const n = cfg.players.length;
+  G = {
+    players: cfg.players.map((p, i) => ({
+      id:i, name:p.name, color:p.color, ai:p.ai, level:p.level,
+      coins:3, stars:0, workers:2, fields:['banana', 'coconut'], buildings:[],
+      crops:{ banana:0, coconut:0, pineapple:0, cocoa:0 },
+    })),
+    round:1, maxRounds:cfg.rounds, start:0, pickIndex:0, picksPerRound: n === 2 ? 3 : n,
+    current:null,
+    cards: ACTIONS.map(a => ({ id:a.id, bonus:0, taken:false, by:null })),
+    offer: [], ships: [0, 1, 2].map(i => ({ cap:n + 1 + i, type:null, load:0 })),
+    startTime: Date.now(), over:false, log:[],
+  };
+  world.islands.forEach(w => scene.remove(w.group));
+  world.islands = G.players.map(P => buildIsland(P, n));
+  world.ships.forEach(s => s.group.position.copy(s.home));
+  syncAll();
+}
+
+/* ---------- UI rendering ---------- */
+function renderUI() {
+  if (!G) return;
+  // top bar
+  let pips = '';
+  for (let i = 0; i < G.picksPerRound; i++) pips += `<i class="${i < G.pickIndex ? 'done' : ''}"></i>`;
+  $('#roundInfo').innerHTML = `Round ${G.round}/${G.maxRounds}<span class="pips">${pips}</span>`;
+  // players
+  $('#players').innerHTML = G.players.map(P => {
+    const s = scoreOf(P);
+    return `<div class="pcard panel ${G.current === P.id ? 'current' : ''}" style="--pc:${P.color}" data-i="${P.id}">
+      <div class="ph"><span class="pname">${esc(P.name)}</span>${P.ai ? '<span title="Computer captain">🤖</span>' : ''}${G.start === P.id ? '<span title="Picks first this round">👑</span>' : ''}<span class="pscore" title="Stars so far">⭐ ${s.total}</span></div>
+      <div class="pstats"><span title="Coins">💰 ${P.coins}</span><span title="Workers">👷 ${P.workers}</span><span title="Fields">🌱 ${P.fields.length}/${MAX_FIELDS}</span></div>
+      <div class="pcrops">${CK.map(t => `<span class="${P.crops[t] ? '' : 'zero'}" title="${CROPS[t].plural}">${CROPS[t].emoji}${P.crops[t]}</span>`).join('')}</div>
+      <div class="pblds">${P.buildings.map(id => `<span title="${BMAP[id].name}: ${BMAP[id].text}">${BMAP[id].emoji}</span>`).join('') || '<i>no buildings yet</i>'}</div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.pcard').forEach(el => el.onclick = () => { if (attract) return; focusIsland(+el.dataset.i, true); });
+  // cards
+  $('#cards').innerHTML = G.cards.map(c => {
+    const A = ACTIONS.find(a => a.id === c.id), by = c.by != null ? G.players[c.by] : null;
+    return `<div class="card ${c.taken ? 'taken' : ''} ${pickResolver ? 'pickable' : ''}" data-id="${c.id}" title="${A.text}">
+      ${c.bonus ? `<div class="bonus">+${c.bonus}💰</div>` : ''}
+      <div class="ce">${A.emoji}</div><div class="cn">${A.name}</div><div class="cd">${A.text}</div>
+      ${by ? `<div class="by" style="--pc:${by.color}">${esc(by.name)}</div>` : ''}
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.card').forEach(el => el.onclick = () => {
+    const c = G.cards.find(c => c.id === el.dataset.id);
+    if (pickResolver && !c.taken) { const r = pickResolver; pickResolver = null; r(c.id); }
+  });
+}
+function log(html, P) {
+  const div = document.createElement('div');
+  div.innerHTML = html;
+  if (P) div.style.setProperty('--pc', P.color);
+  const list = $('#logList'); list.prepend(div);
+  while (list.children.length > 60) list.lastChild.remove();
+}
+const who = P => `<b style="color:${P.color}">${esc(P.name)}</b>`;
+let bannerTimer = 0;
+function banner(text, ms=1600) {
+  const b = $('#banner'); b.textContent = text; b.classList.add('show');
+  clearTimeout(bannerTimer); bannerTimer = setTimeout(() => b.classList.remove('show'), ms*Math.max(SPEED, 0.2));
+}
+function hidePrompt() { $('#prompt').classList.remove('show'); }
+function showInfo(P, html) {
+  const el = $('#prompt');
+  el.innerHTML = `<div class="phd" style="--pc:${P.color}"><span class="dot"></span><span><b>${esc(P.name)}</b>, ${html}</span></div>`;
+  el.classList.add('show');
+}
+function ask(P, { title, text, options, skip }) {
+  return new Promise(res => {
+    const el = $('#prompt');
+    el.innerHTML = `<div class="phd" style="--pc:${P.color}"><span class="dot"></span><b>${esc(P.name)}</b> — ${title}</div>
+      <div class="ptext">${text}</div><div class="opts"></div>${skip ? `<div class="pfoot"><button class="btn ghost small skip">${skip}</button></div>` : ''}`;
+    const box = el.querySelector('.opts');
+    options.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'opt'; b.disabled = !!o.disabled;
+      b.innerHTML = `<span class="oe">${o.emoji}</span><span class="ol">${o.label}</span><span class="os">${o.sub || ''}</span>`;
+      b.onclick = () => done(o.value);
+      box.appendChild(b);
+    });
+    if (skip) el.querySelector('.skip').onclick = () => done(null);
+    el.classList.add('show'); SFX.pop();
+    pendingAsk = () => res(ABORT);
+    function done(v) { pendingAsk = null; el.classList.remove('show'); res(v); }
+  });
+}
+let pickResolver = null, pendingAsk = null;
+
+async function decide(P, spec, aiFn) {
+  const g = G;
+  focusIsland(P.id);
+  if (P.ai) {
+    await wait(g, 850);
+    return aiFn(spec.options.filter(o => !o.disabled), P);
+  }
+  const v = await ask(P, spec);
+  alive(g);
+  if (v === ABORT) throw ABORT;
+  return v;
+}
+
+/* ---------- AI ---------- */
+function shipOptions(P) {
+  const opts = [];
+  for (const t of CK) {
+    const have = P.crops[t]; if (!have) continue;
+    let idx = G.ships.findIndex(s => s.type === t);
+    if (idx >= 0) { if (G.ships[idx].load >= G.ships[idx].cap) continue; }
+    else {
+      const empties = G.ships.map((s, i) => i).filter(i => !G.ships[i].type);
+      if (!empties.length) continue;
+      const fit = empties.filter(i => G.ships[i].cap >= have).sort((a, b) => G.ships[a].cap - G.ships[b].cap);
+      idx = fit.length ? fit[0] : empties.sort((a, b) => G.ships[b].cap - G.ships[a].cap)[0];
+    }
+    const S = G.ships[idx];
+    opts.push({ type:t, ship:idx, amount:Math.min(have, S.cap - S.load) });
+  }
+  return opts;
+}
+function buildCost(P, b, isPicker) { return Math.max(1, b.cost - (isPicker ? 1 : 0) - (has(P, 'school') ? 1 : 0)); }
+function aiBuildScore(P, b) {
+  const left = G.maxRounds - G.round;
+  let s = b.stars*1.6 + b.cost*0.35;
+  if (b.id === 'palace') s += P.buildings.length*1.2;
+  if (b.id === 'factory' && !P.fields.includes('cocoa')) s -= 4;
+  if (['hut', 'mapshop', 'school', 'mill', 'stand', 'hall'].includes(b.id)) s += Math.min(left, 6)*0.35 - 1;
+  if (b.id === 'hut' && P.workers >= P.fields.length) s -= 1.5;
+  if (b.id === 'lighthouse' || b.id === 'shipyard') s += Math.min(left, 6)*0.4;
+  return s;
+}
+function aiScoreCard(P, id) {
+  const staffed = Math.min(P.workers, P.fields.length);
+  const total = CK.reduce((s, t) => s + P.crops[t], 0);
+  switch (id) {
+    case 'explore': return P.fields.length < MAX_FIELDS ? 1.8 + (P.workers > P.fields.length ? 2 : 0) : 0.2;
+    case 'settle':  return P.fields.length > P.workers ? 2.4 + (P.fields.length - P.workers)*0.4 : 0.5;
+    case 'build': {
+      const ok = BUILDINGS.filter(b => !has(P, b.id) && buildCost(P, b, true) <= P.coins && P.buildings.length < MAX_BUILDINGS);
+      return ok.length ? 2 + Math.max(...ok.map(b => b.stars))*0.7 : 0.3;
+    }
+    case 'harvest': return staffed*0.95 + 0.8 - (total > 9 ? 1.5 : 0);
+    case 'market': {
+      if (!total) return 0.2;
+      const best = Math.max(...CK.filter(t => P.crops[t]).map(t => CROPS[t].value + (has(P, 'factory') && t === 'cocoa' ? 2 : 0)));
+      return best + 1 + (has(P, 'hall') ? 1.5 : 0) - (P.coins > 10 ? 2 : 0);
+    }
+    case 'ship': {
+      const o = shipOptions(P);
+      return o.length ? Math.max(...o.map(x => x.amount)) + 1.2 + (G.round >= G.maxRounds - 2 ? 1.5 : 0) : 0.1;
+    }
+  }
+  return 0;
+}
+function aiPick(P) {
+  const noise = P.level === 'easy' ? 3 : 0.8;
+  let best = null, bs = -Infinity;
+  for (const c of G.cards) if (!c.taken) {
+    const s = aiScoreCard(P, c.id) + c.bonus*1.1 + Math.random()*noise;
+    if (s > bs) { bs = s; best = c.id; }
+  }
+  return best;
+}
+const AI = {
+  explore: opts => {
+    if (!opts.length) return null;
+    return opts.map(o => ({ o, s:CROPS[o.crop].value + Math.random()*2 })).sort((a, b) => b.s - a.s)[0].o.value;
+  },
+  build: (opts, P) => {
+    if (!opts.length) return null;
+    if (P.level === 'easy' && Math.random() < 0.25) return null;
+    return opts.map(o => ({ o, s:aiBuildScore(P, BMAP[o.value]) + Math.random() })).sort((a, b) => b.s - a.s)[0].o.value;
+  },
+  market: (opts, P) => {
+    if (!opts.length) return null;
+    // keep crops if a ship would happily take them and we're comfortable on coins
+    const sorted = opts.slice().sort((a, b) => b.price - a.price);
+    if (P.coins >= 12 && G.round < G.maxRounds) return null;
+    return sorted[0].value;
+  },
+  ship: opts => opts.length ? opts.slice().sort((a, b) => b.amount - a.amount || CROPS[b.value].value - CROPS[a.value].value)[0].value : null,
+};
+
+/* ---------- actions ---------- */
+async function doExplore(chooser) {
+  const g = G;
+  for (const P of orderFrom(chooser)) {
+    const isC = P.id === chooser, gains = [];
+    if (isC) { P.workers++; gains.push('+1 👷'); }
+    if (has(P, 'mapshop')) { P.coins++; gains.push('+1 💰'); }
+    if (gains.length) { floatText(islandWorld(P.id, new THREE.Vector3(0, 5, 3)), gains.join(' ')); syncIsland(P); renderUI(); }
+    if (P.fields.length >= MAX_FIELDS) { log(`${who(P)}'s island is full of fields!`, P); continue; }
+    if (!G.offer.length) continue;
+    const options = G.offer.map((t, i) => ({ value:i, crop:t, emoji:CROPS[t].emoji, label:`${CROPS[t].name} field`, sub:`Sells for ${CROPS[t].value}💰 each` }));
+    const choice = await decide(P, { title:'🧭 Explore', text:'Pick a new field for your island!', options, skip:'No thanks' }, AI.explore);
+    alive(g);
+    if (choice != null) {
+      const t = G.offer.splice(choice, 1)[0];
+      P.fields.push(t);
+      SFX.pop();
+      log(`${who(P)} found a ${CROPS[t].emoji} ${CROPS[t].name} field.`, P);
+      syncIsland(P); renderUI();
+      await wait(g, 350);
+    }
+  }
+}
+async function doSettle(chooser) {
+  const g = G;
+  focusOverview();
+  for (const P of orderFrom(chooser)) {
+    const n = 1 + (P.id === chooser ? 1 : 0) + (has(P, 'hut') ? 1 : 0);
+    P.workers += n;
+    floatText(islandWorld(P.id, new THREE.Vector3(0, 5, 3)), `+${n} 👷`);
+    log(`${who(P)} welcomes ${n} new worker${n > 1 ? 's' : ''}.`, P);
+    syncIsland(P);
+  }
+  SFX.pop(); renderUI();
+  await wait(g, 1400);
+}
+async function doBuild(chooser) {
+  const g = G;
+  for (const P of orderFrom(chooser)) {
+    const isC = P.id === chooser;
+    if (P.buildings.length >= MAX_BUILDINGS) continue;
+    const options = BUILDINGS.filter(b => !has(P, b.id)).map(b => {
+      const cost = buildCost(P, b, isC);
+      return { value:b.id, emoji:b.emoji, label:b.name, sub:`<b>${cost}💰 → ${b.stars}⭐</b><br>${b.text}`, disabled: cost > P.coins };
+    });
+    if (!options.some(o => !o.disabled)) { log(`${who(P)} can't afford a building yet.`, P); continue; }
+    const choice = await decide(P, { title:'🔨 Build', text:`You have <b>${P.coins}💰</b>. Choose a building (or save your coins).`, options, skip:'Save my coins' }, AI.build);
+    alive(g);
+    if (choice) {
+      const b = BMAP[choice], cost = buildCost(P, b, isC);
+      P.coins -= cost; P.buildings.push(b.id);
+      SFX.build();
+      log(`${who(P)} built a ${b.emoji} ${b.name} for ${cost}💰.`, P);
+      syncIsland(P); renderUI();
+      floatText(islandWorld(P.id, bldPos(P.buildings.length - 1).add(new THREE.Vector3(0, 4, 0))), `${b.emoji} +${b.stars}⭐`);
+      await wait(g, 600);
+    }
+  }
+}
+async function doHarvest(chooser) {
+  const g = G;
+  focusOverview();
+  for (const P of orderFrom(chooser)) {
+    const prod = {};
+    staffedIdx(P).forEach(i => { const t = P.fields[i]; prod[t] = (prod[t] || 0) + 1; });
+    const types = Object.keys(prod).sort((a, b) => CROPS[b].value - CROPS[a].value);
+    if (types.length) {
+      if (P.id === chooser) prod[types[0]]++;
+      if (has(P, 'mill')) prod[types[0]]++;
+    }
+    const parts = [];
+    for (const t of types) { P.crops[t] += prod[t]; parts.push(`+${prod[t]}${CROPS[t].emoji}`); }
+    floatText(islandWorld(P.id, new THREE.Vector3(-4, 5, 0)), parts.join(' ') || 'no workers 😢');
+    log(`${who(P)} harvested ${parts.join(' ') || 'nothing (no workers on fields)'}.`, P);
+    syncIsland(P);
+  }
+  SFX.harvest(); renderUI();
+  await wait(g, 1500);
+}
+async function doMarket(chooser) {
+  const g = G;
+  for (const P of orderFrom(chooser)) {
+    const sales = has(P, 'hall') ? 2 : 1;
+    let pickerBonus = P.id === chooser;
+    for (let s = 0; s < sales; s++) {
+      const priceOf = t => CROPS[t].value + (pickerBonus ? 1 : 0) + (has(P, 'stand') ? 1 : 0) + (has(P, 'factory') && t === 'cocoa' ? 2 : 0);
+      const options = CK.filter(t => P.crops[t] > 0).map(t => ({ value:t, price:priceOf(t), emoji:CROPS[t].emoji, label:`Sell 1 ${CROPS[t].name}`, sub:`+${priceOf(t)}💰 (you have ${P.crops[t]})` }));
+      if (!options.length) { if (s === 0) log(`${who(P)} has nothing to sell.`, P); break; }
+      const choice = await decide(P, { title:`💰 Market${sales > 1 ? ` (sale ${s + 1} of ${sales})` : ''}`, text:'Sell a crop for coins?', options, skip:'Keep my crops' }, AI.market);
+      alive(g);
+      if (!choice) break;
+      const price = priceOf(choice);
+      P.crops[choice]--; P.coins += price; pickerBonus = false;
+      SFX.coin();
+      floatText(islandWorld(P.id, new THREE.Vector3(2.8, 5, 7.8)), `+${price} 💰`);
+      log(`${who(P)} sold ${CROPS[choice].emoji} for ${price}💰.`, P);
+      syncIsland(P); renderUI();
+      await wait(g, 400);
+    }
+  }
+}
+async function doShip(chooser) {
+  const g = G;
+  for (const P of orderFrom(chooser)) {
+    const loads = has(P, 'shipyard') ? 2 : 1, used = [];
+    let first = true;
+    for (let l = 0; l < loads; l++) {
+      const opts = shipOptions(P).filter(o => !used.includes(o.type));
+      if (!opts.length) { if (l === 0) log(`${who(P)} has nothing that fits on a ship.`, P); break; }
+      const bonus = (first && P.id === chooser ? 1 : 0) + (first && has(P, 'lighthouse') ? 1 : 0);
+      const options = opts.map(o => ({ value:o.type, amount:o.amount, emoji:CROPS[o.type].emoji, label:`Load ${o.amount} ${plural(o.type, o.amount)}`, sub:`onto the ${['red', 'blue', 'green'][o.ship]} ship → <b>+${o.amount + bonus}⭐</b>` }));
+      const choice = await decide(P, { title:`⛵ Ship${loads > 1 ? ` (load ${l + 1} of ${loads})` : ''}`, text:'Load crops onto a ship. Every crop = 1⭐!', options, skip:'Not now' }, AI.ship);
+      alive(g);
+      if (!choice) break;
+      const o = opts.find(x => x.type === choice), S = G.ships[o.ship];
+      S.type = choice; S.load += o.amount; P.crops[choice] -= o.amount;
+      const stars = o.amount + bonus;
+      P.stars += stars; used.push(choice); first = false;
+      SFX.star();
+      floatText(world.ships[o.ship].group.position.clone().add(new THREE.Vector3(0, 5, 0)), `+${stars}⭐`);
+      log(`${who(P)} shipped ${o.amount} ${CROPS[choice].emoji} for ${stars}⭐.`, P);
+      updateShip(o.ship); syncIsland(P); renderUI();
+      focusHarbor();
+      await wait(g, 700);
+    }
+  }
+  const full = G.ships.map((s, i) => i).filter(i => G.ships[i].load >= G.ships[i].cap);
+  if (full.length) {
+    focusHarbor();
+    banner(full.length > 1 ? '⛵ Full ships sail away!' : '⛵ A full ship sails away!');
+    await Promise.all(full.map(sailAway));
+    alive(g);
+  }
+}
+async function sailAway(i) {
+  const w = world.ships[i], h = w.home;
+  SFX.ship();
+  await tween(2000, k => { w.group.position.z = h.z + k*80; w.group.position.x = h.x + k*k*12*(i - 1); }, x => x*x);
+  if (!G) return;
+  G.ships[i].load = 0; G.ships[i].type = null; updateShip(i);
+  await tween(1600, k => { w.group.position.z = h.z + 80*(1 - k); w.group.position.x = h.x; }, x => 1 - (1 - x)*(1 - x));
+}
+
+/* ---------- main loop ---------- */
+async function gameLoop() {
+  const g = G, n = G.players.length;
+  try {
+    focusOverview(true);
+    banner('🌴 Welcome to Palm Harbor!', 2000);
+    await wait(g, 1800);
+    while (true) {
+      while (G.offer.length < n + 2) G.offer.push(randomCrop());
+      for (G.pickIndex = 0; G.pickIndex < G.picksPerRound; G.pickIndex++) {
+        const P = G.players[(G.start + G.pickIndex) % n];
+        G.current = P.id; placeMarker(P.id); renderUI();
+        focusIsland(P.id);
+        let id;
+        if (P.ai) {
+          showInfo(P, 'is thinking… 🤔');
+          await wait(g, 1100);
+          id = aiPick(P);
+        } else {
+          showInfo(P, 'it\'s your turn! Pick an action card below 👇');
+          id = await new Promise(r => { pickResolver = r; renderUI(); });
+          alive(g);
+        }
+        hidePrompt();
+        const card = G.cards.find(c => c.id === id), A = ACTIONS.find(a => a.id === id);
+        card.taken = true; card.by = P.id;
+        const el = document.querySelector(`.card[data-id="${id}"]`); if (el) el.classList.add('flash');
+        SFX.pick();
+        let msg = `${who(P)} picked ${A.emoji} <b>${A.name}</b>`;
+        if (card.bonus) { P.coins += card.bonus; msg += ` and grabbed ${card.bonus} lucky 💰`; SFX.coin(); }
+        card.bonus = 0;
+        log(msg + '.', P);
+        banner(`${P.name}: ${A.emoji} ${A.name}!`, 1400);
+        renderUI(); syncIsland(P);
+        await wait(g, 900);
+        await ({ explore:doExplore, settle:doSettle, build:doBuild, harvest:doHarvest, market:doMarket, ship:doShip })[id](P.id);
+        alive(g);
+        hidePrompt();
+      }
+      G.pickIndex = G.picksPerRound;
+      G.cards.forEach(c => { if (!c.taken) c.bonus++; c.taken = false; c.by = null; });
+      if (G.round >= G.maxRounds) break;
+      G.round++;
+      G.start = (G.start + 1) % n;
+      G.pickIndex = 0;
+      log(`<i>— Round ${G.round} begins. Unpicked cards got +1 lucky 💰 —</i>`);
+      renderUI();
+      SFX.round();
+      banner(G.round === G.maxRounds ? `🔔 Last round!` : `🌅 Round ${G.round}`, 1700);
+      focusOverview();
+      await wait(g, 1700);
+    }
+    endGame();
+  } catch (e) {
+    if (e !== ABORT) { console.error(e); throw e; }
+  }
+}
+
+function endGame() {
+  G.over = true; G.current = null; placeMarker(null); renderUI();
+  const ranked = G.players.map(P => ({ P, s:scoreOf(P) })).sort((a, b) => b.s.total - a.s.total || b.P.coins - a.P.coins);
+  const win = ranked[0];
+  const mins = Math.round((Date.now() - G.startTime)/60000);
+  $('#endPanel').innerHTML = `
+    <div class="winner">🏆 <span style="color:${win.P.color}">${esc(win.P.name)}</span> wins!</div>
+    <p style="text-align:center">What a voyage! You played for about ${mins} minute${mins === 1 ? '' : 's'}.</p>
+    <table class="rtable"><tr><th></th><th>Captain</th><th>⛵ Shipped</th><th>🏠 Buildings</th><th>🏰 Palace</th><th>💰→⭐</th><th>Total</th></tr>
+    ${ranked.map((r, i) => `<tr><td>${['🥇', '🥈', '🥉', '🎖️'][i]}</td><td style="color:${r.P.color};font-weight:700">${esc(r.P.name)}</td><td>${r.s.ship}</td><td>${r.s.bld}</td><td>${r.s.palace}</td><td>${r.s.coin}</td><td><b>⭐ ${r.s.total}</b></td></tr>`).join('')}
+    </table>
+    <div style="display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap">
+      <button class="btn ghost" id="viewBtn">🏝️ Look around</button><button class="btn big" id="againBtn">⛵ Play again</button>
+    </div>`;
+  $('#endModal').classList.remove('hidden');
+  $('#againBtn').onclick = () => { $('#endModal').classList.add('hidden'); toSetup(); };
+  $('#viewBtn').onclick = () => { $('#endModal').classList.add('hidden'); showInfo(win.P, 'is the champion captain! 🏆 <button class="btn small" id="reopenEnd">Scores</button>'); $('#reopenEnd').onclick = () => { hidePrompt(); $('#endModal').classList.remove('hidden'); }; };
+  SFX.win();
+  confetti();
+  focusIsland(win.P.id, true);
+  window.__result = ranked.map(r => ({ name:r.P.name, ...r.s }));
+}
+function confetti() {
+  if (SPEED < 1) return;
+  for (let i = 0; i < 140; i++) {
+    const d = document.createElement('div');
+    d.className = 'confetti';
+    d.style.left = Math.random()*100 + 'vw';
+    d.style.background = COLORS[i % COLORS.length];
+    d.style.animationDuration = rnd(2.5, 5) + 's';
+    d.style.animationDelay = rnd(0, 1.5) + 's';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 7000);
+  }
+}
+
+/* =====================================================================
+   SETUP SCREEN & BUTTONS
+   ===================================================================== */
+const setup = {
+  count: 3, length: 'standard',
+  players: DEFAULT_NAMES.map((name, i) => ({ name, color:COLORS[i], kind: i < 2 ? 'human' : 'smart' })),
+};
+function renderSetup() {
+  document.querySelectorAll('#countSeg button').forEach(b => b.classList.toggle('on', +b.dataset.n === setup.count));
+  $('#lenSeg').innerHTML = Object.entries(LENGTHS).map(([k, v]) => `<button data-k="${k}" class="${k === setup.length ? 'on' : ''}">${v.label}</button>`).join('');
+  document.querySelectorAll('#lenSeg button').forEach(b => b.onclick = () => { setup.length = b.dataset.k; renderSetup(); });
+  $('#playerRows').innerHTML = setup.players.slice(0, setup.count).map((p, i) => `
+    <div class="prow" data-i="${i}">
+      <div class="swatch" style="background:${p.color}" title="Change colour"></div>
+      <input value="${esc(p.name)}" maxlength="18" aria-label="Captain name">
+      <div class="seg">${[['human', '👤 Player'], ['easy', '🤖 Easy bot'], ['smart', '🤖 Smart bot']].map(([k, l]) => `<button data-k="${k}" class="${p.kind === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    </div>`).join('');
+  document.querySelectorAll('.prow').forEach(row => {
+    const p = setup.players[+row.dataset.i];
+    row.querySelector('input').oninput = e => p.name = e.target.value;
+    row.querySelector('.swatch').onclick = () => {
+      const used = setup.players.slice(0, setup.count).map(q => q.color);
+      let ci = COLORS.indexOf(p.color);
+      do { ci = (ci + 1) % COLORS.length; } while (used.includes(COLORS[ci]) && COLORS[ci] !== p.color);
+      p.color = COLORS[ci]; renderSetup();
+    };
+    row.querySelectorAll('.seg button').forEach(b => b.onclick = () => { p.kind = b.dataset.k; renderSetup(); });
+  });
+}
+document.querySelectorAll('#countSeg button').forEach(b => b.onclick = () => { setup.count = +b.dataset.n; renderSetup(); });
+
+function startGame(cfg) {
+  attract = false;
+  $('#setup').classList.add('hidden');
+  $('#hud').classList.remove('hidden');
+  $('#logList').innerHTML = '';
+  newGame(cfg);
+  log('<i>— Round 1 begins. Good luck, captains! —</i>');
+  gameLoop();
+}
+$('#startBtn').onclick = () => {
+  const players = setup.players.slice(0, setup.count).map((p, i) => ({
+    name: (p.name || '').trim() || DEFAULT_NAMES[i], color:p.color, ai:p.kind !== 'human', level:p.kind,
+  }));
+  startGame({ players, rounds:LENGTHS[setup.length].rounds });
+};
+function toSetup() {
+  if (pendingAsk) pendingAsk();
+  pickResolver = null; pendingAsk = null;
+  G = null;
+  hidePrompt(); placeMarker(null);
+  world.islands.forEach(w => scene.remove(w.group)); world.islands = [];
+  world.ships.forEach((s, i) => { s.group.position.copy(s.home); s.cargo.clear(); setLabel(s.label, '⛵ empty', 1.5); });
+  $('#hud').classList.add('hidden');
+  $('#setup').classList.remove('hidden');
+  attract = true;
+  renderSetup();
+}
+
+// help content
+$('#helpActions').innerHTML = ACTIONS.map(a => `<li>${a.emoji} <b>${a.name}</b> — ${a.text}</li>`).join('');
+$('#helpBuildings').innerHTML = '<tr><th></th><th>Building</th><th>Cost</th><th>Stars</th><th>What it does</th></tr>' +
+  BUILDINGS.map(b => `<tr><td>${b.emoji}</td><td><b>${b.name}</b></td><td>${b.cost}💰</td><td>${b.stars}⭐</td><td>${b.text}</td></tr>`).join('') +
+  `<tr><td colspan="5"><small>You can own up to ${MAX_BUILDINGS} buildings (one of each) and ${MAX_FIELDS} fields.</small></td></tr>`;
+const openHelp = () => $('#help').classList.remove('hidden');
+$('#howBtn').onclick = openHelp; $('#helpBtn').onclick = openHelp;
+$('#helpClose').onclick = () => $('#help').classList.add('hidden');
+$('#help').onclick = e => { if (e.target.id === 'help') $('#help').classList.add('hidden'); };
+$('#camBtn').onclick = () => focusOverview(true);
+$('#autoCamBtn').onclick = () => { autoCam = !autoCam; $('#autoCamBtn').textContent = autoCam ? '🎥 On' : '🎥 Off'; };
+$('#muteBtn').onclick = () => { muted = !muted; $('#muteBtn').textContent = muted ? '🔇' : '🔊'; };
+$('#quitBtn').onclick = () => { if (confirm('Leave this game and start a new one?')) toSetup(); };
+setInterval(() => {
+  if (!G || G.over) return;
+  const s = Math.floor((Date.now() - G.startTime)/1000);
+  $('#timer').textContent = `⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2, '0')}`;
+}, 1000);
+
+renderSetup();
+if (DEMO) {
+  startGame({ players:[0, 1, 2, 3].map(i => ({ name:DEFAULT_NAMES[i], color:COLORS[i], ai:true, level:i % 2 ? 'easy' : 'smart' })), rounds:+(params.get('rounds') || 12) });
+}
+window.__game = () => G;
+window.__view = { camera, controls, setAuto:v => autoCam = v, focusIsland, focusOverview, focusHarbor };
+</script>
+</body>
+</html>
