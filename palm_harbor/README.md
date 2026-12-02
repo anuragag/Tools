@@ -20,6 +20,8 @@ On a phone, use "Add to Home Screen" to get a full-screen app icon.
 3. Pick the branch that contains `palm_harbor/` and the `/ (root)` folder, then click **Save**.
 4. After a minute or two the game is live at `https://anuragag.github.io/Tools/palm_harbor/`.
 
+## How you play together
+
 - **Multiplayer:** hot-seat (pass-and-play). Players share one screen, such as a laptop, a tablet or a TV.
 - **Computer captains:** you can fill any seat with an Easy bot or a Smart bot, so you can play solo or with a small group.
 - Drag to spin the camera, scroll or pinch to zoom, and tap a captain's card to fly to their island.
