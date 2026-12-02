@@ -6,8 +6,19 @@ A standard game lasts about **1 hour**. There is also a 30-minute quick mode and
 
 ## Play
 
-Open `index.html` in a modern browser. It is a single file and needs no build step.
-three.js and the font load from a CDN, so you need an internet connection.
+- **Online:** https://anuragag.github.io/Tools/palm_harbor/ (via GitHub Pages; see below)
+- **Locally:** open `index.html` in a modern browser. It is a single file with no build step.
+  three.js and the font load from a CDN, so you need an internet connection.
+
+Works on phones and tablets in both portrait and landscape.
+On a phone, use "Add to Home Screen" to get a full-screen app icon.
+
+### Hosting on GitHub Pages
+
+1. On GitHub, go to **Settings → Pages**.
+2. Under **Build and deployment**, choose **Deploy from a branch**.
+3. Pick the branch that contains `palm_harbor/` and the `/ (root)` folder, then click **Save**.
+4. After a minute or two the game is live at `https://anuragag.github.io/Tools/palm_harbor/`.
 
 - **Multiplayer:** hot-seat (pass-and-play). Players share one screen, such as a laptop, a tablet or a TV.
 - **Computer captains:** you can fill any seat with an Easy bot or a Smart bot, so you can play solo or with a small group.

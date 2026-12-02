@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b9fd6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Palm Harbor">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌴</text></svg>">
 <title>Palm Harbor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,7 +18,7 @@
   --sea:#1b9fd6; --gold:#f5b700; --green:#3c9d4f; --shadow:0 6px 18px rgba(60,35,10,.35);
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);background:#8fd3f4;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);background:#8fd3f4;-webkit-tap-highlight-color:transparent}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 button{font-family:inherit;color:inherit}
 .panel{background:var(--parch);border:3px solid var(--wood);border-radius:16px;box-shadow:var(--shadow)}
@@ -36,7 +42,7 @@ button{font-family:inherit;color:inherit}
 .seg button.on{background:#ffd45c;font-weight:700;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
 .prow{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
 .prow .swatch{width:34px;height:34px;border-radius:50%;border:3px solid var(--wood2);cursor:pointer;flex:none}
-.prow input{flex:1;min-width:120px;font:inherit;font-size:17px;padding:7px 10px;border:2px solid var(--wood);border-radius:10px;background:#fffaf0}
+.prow input{-webkit-user-select:text;user-select:text;flex:1;min-width:120px;font:inherit;font-size:17px;padding:7px 10px;border:2px solid var(--wood);border-radius:10px;background:#fffaf0}
 .prow .seg{flex:0 0 auto}
 .prow .seg button{padding:6px 8px;font-size:14px;min-width:0}
 .setup-actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
@@ -93,11 +99,11 @@ button{font-family:inherit;color:inherit}
 #banner{position:fixed;top:30%;left:50%;transform:translate(-50%,-50%) scale(.6);font-size:42px;font-weight:700;color:#fff;text-shadow:0 3px 0 var(--wood2),0 0 20px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.3s;text-align:center;white-space:nowrap;z-index:15}
 #banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .modal{position:fixed;inset:0;background:rgba(30,20,10,.45);display:flex;align-items:center;justify-content:center;padding:14px;z-index:30}
-.modal .panel{width:min(760px,100%);max-height:100%;overflow:auto;padding:18px 22px}
+.modal .panel{width:min(760px,100%);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;max-height:100%;overflow:auto;padding:18px 22px}
 .modal h2{margin:0 0 6px;color:var(--wood2)}
 .modal h3{margin:14px 0 4px;color:var(--wood2)}
 .modal p,.modal li{font-size:16px;line-height:1.4}
-.rtable{width:100%;border-collapse:collapse;font-size:15px}
+.rtable{width:100%;display:block;overflow-x:auto;border-collapse:collapse;font-size:15px}
 .rtable td,.rtable th{border-bottom:1px dashed #c9ad73;padding:4px 6px;text-align:left}
 .winner{font-size:34px;text-align:center;margin:4px 0 10px}
 .confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:40;pointer-events:none;animation:fall linear forwards}
@@ -120,6 +126,78 @@ button{font-family:inherit;color:inherit}
   .opt{flex-basis:120px}
   #banner{font-size:28px}
   .hint{display:none}
+}
+/* ---------- phones (portrait) ---------- */
+@media (max-width:600px){
+  .screen{padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}
+  .setup-panel{padding:14px 14px 16px}
+  .setup-panel h1{font-size:32px}
+  .tag{font-size:14px;margin:4px 0 10px}
+  .row{margin:8px 0}
+  .prow{gap:6px;padding:6px 0;border-bottom:1px dashed #d8c08a}
+  .prow .seg{flex:1 1 100%}
+  .prow .seg button{padding:7px 4px;font-size:13px}
+  #lenSeg button{font-size:13px;padding:8px 4px}
+  .setup-actions .btn{flex:1}
+  .btn.big{font-size:20px;padding:10px 16px}
+  #topbar{left:4px;right:4px;transform:none;top:max(4px,env(safe-area-inset-top));justify-content:space-between;gap:4px;padding:3px 6px;font-size:13px}
+  #topbar .btn.small{font-size:13px;padding:4px 6px}
+  #timer{display:none}
+  .pips i{width:7px;height:7px}
+  #players{top:calc(max(4px,env(safe-area-inset-top)) + 42px);gap:6px;padding:2px}
+  .pcard{min-width:118px;flex:1 0 118px;padding:4px 7px 5px;border-left-width:7px;border-width:2px;border-radius:12px;font-size:12px}
+  .pcard .ph{font-size:13px}
+  .pscore{font-size:12px;padding:0 4px}
+  .pstats,.pcrops{gap:4px 6px;font-size:12px;margin-top:1px;flex-wrap:wrap}
+  .pblds{font-size:13px;min-height:0;letter-spacing:1px;margin-top:1px}
+  .pblds i{font-size:10px}
+  #cards{bottom:max(4px,env(safe-area-inset-bottom))}
+  .card{min-height:66px;border-width:2px;border-radius:10px;padding:4px 2px}
+  .card .ce{font-size:24px}
+  .card .cn{font-size:11.5px}
+  .card .bonus{font-size:11px;top:-10px;right:-4px;padding:0 4px}
+  .card .by{font-size:9px;padding:0 4px;max-width:100%}
+  #prompt{bottom:calc(max(4px,env(safe-area-inset-bottom)) + 76px);width:calc(100vw - 8px);padding:8px 9px 9px;border-width:2px;max-height:min(58vh,calc(100% - 240px))}
+  .phd{font-size:15px;gap:6px}
+  .ptext{font-size:13.5px;margin:2px 0 6px}
+  .opts{gap:5px}
+  .opt{flex:1 1 calc(50% - 5px);max-width:none;flex-direction:row;flex-wrap:wrap;align-items:center;text-align:left;gap:0 6px;padding:5px 7px;border-width:2px}
+  .opt .oe{font-size:22px}
+  .opt .ol{font-size:13.5px;flex:1}
+  .opt .os{flex:1 1 100%;text-align:left;font-size:11px;line-height:1.2}
+  .pfoot{margin-top:5px}
+  #banner{font-size:24px;white-space:normal;width:90vw}
+  .modal{padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}
+  .modal .panel{padding:14px}
+  .modal p,.modal li{font-size:14.5px}
+  .winner{font-size:26px}
+}
+/* ---------- phones (landscape): players on the left, cards + prompt on the right ---------- */
+@media (max-height:500px) and (orientation:landscape){
+  #topbar{top:4px;left:auto;right:max(4px,env(safe-area-inset-right));transform:none;padding:2px 6px;gap:4px;font-size:13px}
+  #topbar .title,#timer{display:none}
+  #topbar .btn.small{font-size:12px;padding:3px 6px}
+  #players{top:4px;left:max(4px,env(safe-area-inset-left));right:auto;width:180px;flex-direction:column;overflow-y:auto;overflow-x:hidden;max-height:calc(100% - 8px)}
+  .pcard{min-width:0;flex:none;padding:3px 6px 4px;font-size:11.5px;border-width:2px;border-left-width:7px}
+  .pcard .ph{font-size:12.5px}
+  .pstats,.pcrops{gap:5px;font-size:11.5px}
+  .pblds{font-size:12px;min-height:0}
+  #cards{left:calc(max(4px,env(safe-area-inset-left)) + 190px);right:max(4px,env(safe-area-inset-right));bottom:4px;gap:4px}
+  .card{flex:1;width:auto;min-height:54px;padding:3px 2px;border-width:2px}
+  .card .ce{font-size:20px}
+  .card .cn{font-size:11px}
+  .card .cd{display:none}
+  .card .by{font-size:9px}
+  #prompt{left:calc(50% + 95px);bottom:66px;width:min(620px,calc(100vw - 210px));max-height:calc(100% - 112px);padding:6px 8px 8px;border-width:2px}
+  .phd{font-size:14px}
+  .ptext{font-size:13px;margin:2px 0 5px}
+  .opt{flex:1 1 calc(33% - 5px);max-width:none;flex-direction:row;flex-wrap:wrap;align-items:center;text-align:left;gap:0 5px;padding:4px 6px;border-width:2px}
+  .opt .oe{font-size:20px}
+  .opt .ol{font-size:12.5px;flex:1}
+  .opt .os{flex:1 1 100%;text-align:left;font-size:10.5px}
+  #banner{font-size:24px}
+  .setup-panel h1{font-size:30px}
+  .modal .panel{padding:12px 16px}
 }
 </style>
 </head>
@@ -193,6 +271,7 @@ button{font-family:inherit;color:inherit}
 <!-- ================= END ================= -->
 <div id="endModal" class="modal hidden"><div class="panel" id="endPanel"></div></div>
 
+<script async src="https://cdn.jsdelivr.net/npm/es-module-shims@1.8.2/dist/es-module-shims.js"></script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -269,6 +348,7 @@ function beep(freqs, dur=0.1, type='triangle', vol=0.07) {
     });
   } catch (e) {}
 }
+addEventListener('pointerdown', () => { try { if (AC && AC.state === 'suspended') AC.resume(); } catch (e) {} }, { passive:true });
 const SFX = {
   pick:   () => beep([523,659,784], .08),
   coin:   () => beep([988,1319], .07, 'square', .035),
@@ -286,7 +366,8 @@ const SFX = {
    ===================================================================== */
 const canvas = $('#c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
+renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 1.5 : 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -309,14 +390,14 @@ scene.add(new THREE.HemisphereLight(0xfff4dc, 0x2f6b55, 1.4));
 const sun = new THREE.DirectionalLight(0xfff0cc, 2.6);
 sun.position.set(60, 110, 45);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left:-75, right:75, top:75, bottom:-75, near:20, far:320 });
 sun.shadow.bias = -0.0006;
 sun.shadow.normalBias = 0.04;
 scene.add(sun);
 
 /* ---------- ocean ---------- */
-const oceanGeo = new THREE.PlaneGeometry(700, 700, 120, 120);
+const oceanGeo = new THREE.PlaneGeometry(700, 700, MOBILE ? 70 : 120, MOBILE ? 70 : 120);
 const ocean = new THREE.Mesh(oceanGeo, new THREE.MeshStandardMaterial({
   color:0x1aa0d8, roughness:0.25, metalness:0.05, flatShading:true, transparent:true, opacity:0.84 }));
 ocean.rotation.x = -Math.PI/2;
@@ -552,7 +633,7 @@ function textCanvas(text, size=48, bg='rgba(255,248,230,0.95)', fg='#3b2a1a', bo
   if (bg) {
     ctx.fillStyle = bg; ctx.strokeStyle = border; ctx.lineWidth = size*0.1;
     const r = h*0.4, p = ctx.lineWidth/2;
-    ctx.beginPath(); ctx.roundRect(p, p, w - 2*p, h - 2*p, r); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(p, p, w - 2*p, h - 2*p, r); else ctx.rect(p, p, w - 2*p, h - 2*p); ctx.fill(); ctx.stroke();
   }
   ctx.fillStyle = fg; ctx.fillText(text, w/2, h/2 + size*0.04);
   return c;
@@ -817,7 +898,7 @@ function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w/h;
-  camera.fov = w < h ? 60 : 42;
+  camera.fov = w < h ? (w < 600 ? 66 : 60) : 42;
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
@@ -893,7 +974,7 @@ function renderUI() {
   // top bar
   let pips = '';
   for (let i = 0; i < G.picksPerRound; i++) pips += `<i class="${i < G.pickIndex ? 'done' : ''}"></i>`;
-  $('#roundInfo').innerHTML = `Round ${G.round}/${G.maxRounds}<span class="pips">${pips}</span>`;
+  $('#roundInfo').innerHTML = `${innerWidth < 600 ? 'R' : 'Round '}${G.round}/${G.maxRounds}<span class="pips">${pips}</span>`;
   // players
   $('#players').innerHTML = G.players.map(P => {
     const s = scoreOf(P);
@@ -1097,7 +1178,7 @@ async function doBuild(chooser) {
     const options = BUILDINGS.filter(b => !has(P, b.id)).map(b => {
       const cost = buildCost(P, b, isC);
       return { value:b.id, emoji:b.emoji, label:b.name, sub:`<b>${cost}💰 → ${b.stars}⭐</b><br>${b.text}`, disabled: cost > P.coins };
-    });
+    }).sort((a, b) => (a.disabled ? 1 : 0) - (b.disabled ? 1 : 0));
     if (!options.some(o => !o.disabled)) { log(`${who(P)} can't afford a building yet.`, P); continue; }
     const choice = await decide(P, { title:'🔨 Build', text:`You have <b>${P.coins}💰</b>. Choose a building (or save your coins).`, options, skip:'Save my coins' }, AI.build);
     alive(g);
