@@ -172,7 +172,7 @@ main>*{pointer-events:auto}
 .card textarea{resize:vertical}
 .card .msg{min-height:0;padding:0}
 /* win */
-.win{position:fixed;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100% - 24px),720px);max-height:calc(100% - 90px);margin-top:30px;overflow:auto;background:var(--glass);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:clamp(18px,4vw,34px);display:grid;gap:16px;justify-items:center;text-align:center}
+.win{position:fixed;z-index:2;left:50%;top:calc(var(--barh,74px) + 4px);bottom:12px;transform:translateX(-50%);width:min(calc(100% - 24px),720px);height:fit-content;max-height:calc(100% - var(--barh,74px) - 16px);margin:auto 0;overflow:auto;background:var(--glass);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:clamp(18px,4vw,34px);display:grid;gap:16px;justify-items:center;text-align:center}
 .win h2{font-size:clamp(34px,6vw,52px)}
 .win>p{margin:0;font-size:17px;color:var(--mute)}
 .win>p b{color:var(--brass)}
@@ -603,7 +603,9 @@ function modal(){
  return `<div class="modal"><div class="card" role="dialog" aria-modal="true">${h}</div></div>`;
 }
 let lastView="";
-function sceneSync(){
+function barH(){const b=document.querySelector(".bar");if(b)document.documentElement.style.setProperty("--barh",b.offsetHeight-14+"px")}
+addEventListener("resize",barH);
+function sceneSync(){barH();
  const VS=window.VaultScene;if(!VS||!VS.ok)return;const L={},letters={},done={};
  K.forEach((k,i)=>{const st=S.rooms[k];done[k]=st.done;letters[k]=F[S.fw].w[i].toUpperCase();L[k]={n:R[k].n,sub:st.done?`Key ${letters[k]} found`:`${R[k].kind} · ${st.r}/${R[k].rounds}`,done:st.done}});
  const n=K.filter(k=>done[k]).length;L.vault={n:"Vault door",sub:n<4?`${n} of 4 keys`:"Ready to open",done:n===4};
