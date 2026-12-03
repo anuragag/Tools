@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Word Vault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE   occasion: a bright, cheeky escape-room board game for a 10-year-old
+   IDEA    a cartoon vault mansion: four coloured doors each hide a lettered key; the keys crack the great vault
+   PICTURE the steel vault door with four key slots and the four arched doors; inside, each room is a toy puzzle (dials, potions, gears, wires)
+   COLOUR  cobalt wallpaper ground, thick ink outlines, sunshine yellow, tomato, teal, amber, bubblegum pink
+   TYPE    Lilita One display + Nunito text
+   LAYOUT  laptop: vault left, owl and doors right; phone: title, vault, doors 2x2; rooms are one ink-outlined game board */
+:root{color-scheme:light;--wall:#2346e0;--ink:#1a1240;--paper:#fff;--sun:#ffd23f;--ok:#14b86e;--bad:#ff4d3d;--soft:#f1efff}
+:root[data-theme=dark]{--wall:#1a33b0}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background-color:var(--wall);background-image:radial-gradient(circle at 14px 14px,rgba(255,255,255,.1) 2.5px,transparent 3.5px);background-size:28px 28px;color:#fff;font:600 16px/1.5 "Nunito",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+h1,h2,h3{font-family:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;max-width:1240px;margin:0 auto;padding:14px max(16px,4vw) 6px}
+.logo{font-size:clamp(30px,5.5vw,44px);flex:1 1 auto;text-shadow:0 4px 0 var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:rgba(255,255,255,.16);border:0;border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px;white-space:nowrap;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.chip b{font-variant-numeric:tabular-nums}
+button.chip:hover{background:rgba(255,255,255,.26)}
+main{max-width:1240px;margin:0 auto;padding:10px max(16px,4vw) 40px}
+.big{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 26px;background:var(--sun);color:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink);font-weight:900;font-size:18px;transition:transform .08s,box-shadow .08s}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.big:disabled{background:#c9c6dd;cursor:default;transform:none}
+.big.ghost{background:#fff}
+.link{background:none;border:0;color:#fff;text-decoration:underline;font-weight:800;padding:10px;min-height:44px}
+/* hub */
+.hub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:center;padding-top:8px}
+.vbox{display:grid;justify-items:center;gap:18px}
+.vault{width:min(100%,430px);height:auto;display:block;filter:drop-shadow(0 6px 0 var(--ink))}
+.vault.ready{animation:glow 1.6s ease-in-out infinite}
+.vl{font:30px "Lilita One",sans-serif;fill:#fff;paint-order:stroke;stroke:#1a1240;stroke-width:5px}
+.vn{font:15px "Lilita One",sans-serif;fill:#fff}
+.wheel{transform-origin:150px 150px;transform-box:view-box}
+.vault.open .wheel{animation:spin 1.2s cubic-bezier(.5,0,.3,1) forwards}
+.owlrow{display:flex;align-items:flex-end;gap:12px;margin-bottom:18px}
+.owl{width:96px;flex:none;height:auto}
+.owl .lid{transform-origin:50px 40px;transform-box:view-box;animation:blink 5s infinite}
+.bubble{position:relative;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:12px 16px;margin:0 0 18px;font-weight:800;font-size:17px}
+.bubble::before{content:"";position:absolute;left:-14px;bottom:14px;border:10px solid transparent;border-right:14px solid var(--ink);border-left:0}
+.doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}
+.door{background:none;border:0;padding:0;display:grid;gap:4px;text-align:center;color:#fff}
+.arch{position:relative;display:block;height:clamp(130px,19vw,190px);background:var(--c);border:4px solid var(--ink);border-radius:999px 999px 12px 12px;box-shadow:0 6px 0 var(--ink);transition:transform .15s}
+.door:hover .arch{transform:translateY(-4px) rotate(-1deg)}
+.panel{position:absolute;inset:16% 20% 26%;border:3px solid rgba(26,18,64,.22);border-radius:999px 999px 8px 8px;display:grid;place-items:center;background:rgba(255,255,255,.12)}
+.panel svg{width:46%;max-width:56px;fill:#fff}
+.knob{position:absolute;right:9%;top:56%;width:16px;height:16px;border-radius:50%;background:var(--sun);border:3px solid var(--ink)}
+.gotkey{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);background:var(--sun);color:var(--ink);border:3px solid var(--ink);border-radius:12px;font:24px "Lilita One",sans-serif;padding:0 12px}
+.door.done .panel{opacity:.55}
+.dn{font:22px "Lilita One",sans-serif;margin-top:8px}
+.ds{font-size:14px;font-weight:800;opacity:.9}
+.st{color:var(--sun);font-size:20px;letter-spacing:2px}.st .off{color:rgba(255,255,255,.3)}
+.foot{text-align:center;margin:18px 0 0}
+/* rooms */
+.room,.win{background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);overflow:hidden;max-width:900px;margin:8px auto 0}
+.rtop{display:flex;align-items:center;gap:10px;background:var(--c);border-bottom:4px solid var(--ink);padding:10px 12px}
+.rt{flex:1;text-align:center}
+.rt h2{font-size:clamp(24px,4.5vw,34px)}
+.pips{display:flex;justify-content:center;gap:6px;margin-top:4px}
+.pips i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:rgba(255,255,255,.5)}
+.pips i.on{background:var(--ink)}.pips i.now{background:#fff}
+.back,.hint{min-height:44px;background:#fff;border:3px solid var(--ink);border-radius:12px;font-weight:900;padding:4px 10px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.hint svg{width:22px}
+.hint b{background:var(--ink);color:#fff;border-radius:8px;padding:0 7px;font-size:14px}
+.goal{margin:0;padding:14px clamp(14px,3vw,28px) 0;font-weight:800;font-size:17px;text-align:center}
+.stage{padding:14px clamp(12px,3vw,28px) 6px;display:grid;justify-items:center;gap:14px}
+.msg{min-height:3em;margin:0;padding:4px clamp(14px,3vw,28px) 18px;text-align:center;font-weight:800}
+.lbl{font-size:14px;font-weight:900;color:#5b5480;margin:0}
+.clue{background:var(--soft);border:3px solid var(--ink);border-radius:16px;padding:10px 18px;text-align:center;width:min(100%,520px)}
+.def{font:clamp(22px,4vw,28px)/1.15 "Lilita One",sans-serif;margin:2px 0}
+.meta{margin:0;font-weight:800;color:#5b5480}
+.lockbody{position:relative;isolation:isolate;background:var(--ink);border-radius:22px;padding:14px 10px;margin-top:40px;width:min(100%,540px)}
+.lockbody::before{content:"";position:absolute;left:50%;top:-38px;width:120px;height:52px;transform:translateX(-50%);border:12px solid #9aa2b8;border-bottom:0;border-radius:60px 60px 0 0;z-index:-1}
+.dials{display:flex;gap:5px;justify-content:center}
+.dial{flex:1 1 0;max-width:60px;display:grid;gap:4px}
+.dial button{border:0;border-radius:8px;background:#3a2f78;color:#fff;min-height:38px;font-size:14px;padding:0}
+.dial .lw{min-height:62px;background:linear-gradient(#fff,#e4e0f7);color:var(--ink);font:clamp(22px,6vw,32px) "Lilita One",sans-serif;text-transform:uppercase}
+.dial.ok .lw{background:var(--ok);color:#fff}
+.dial.ok button:not(.win){opacity:.3}
+.potwrap{position:relative;width:min(100%,360px);text-align:center}
+.potlabel{display:grid;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 14px;position:relative;z-index:1;margin-bottom:-8px}
+.potlabel b{font:clamp(26px,5vw,34px) "Lilita One",sans-serif;text-transform:uppercase;color:var(--c)}
+.potlabel span{font-weight:800;font-size:15px}
+.pot{width:100%;height:auto;display:block}
+.bub{animation:rise 1.2s ease-in infinite}
+.bottles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(100%,560px)}
+.bottle{background:none;border:0;padding:0;display:grid;justify-items:center;gap:2px}
+.bottle svg{width:58px;height:auto;transition:transform .3s}
+.bottle:hover svg{transform:rotate(-8deg)}
+.tag{background:#fff;border:3px solid var(--ink);border-radius:10px;padding:4px 8px;font-weight:900;font-size:15px;overflow-wrap:anywhere;width:100%}
+.bottle.used{opacity:.3}.bottle.used svg{transform:translateY(-10px) rotate(-130deg)}
+.bottle.gone{opacity:.35;filter:grayscale(1)}.bottle.gone .tag{text-decoration:line-through}
+.count,.sent{margin:0;font-weight:800}
+.clockrow{display:flex;align-items:center;gap:16px;width:min(100%,640px)}
+.clk{width:96px;flex:none}
+.clk .hm,.clk .mn{transform-origin:50px 50px;transform-box:view-box}
+.clk.go .mn{animation:spin .5s linear 3}.clk.go .hm{animation:spin 1.5s linear}
+.sent{font-size:clamp(19px,3.6vw,24px);line-height:1.4;background:var(--soft);border:3px solid var(--ink);border-radius:16px;padding:12px 16px;flex:1}
+.blank{display:inline-block;min-width:5.5em;border-bottom:4px dashed var(--c);height:1.1em;vertical-align:-2px}
+.blank.fill{height:auto;border:0;background:var(--c);color:var(--ink);border-radius:8px;padding:0 8px;min-width:0}
+.gears{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,560px)}
+.gear{display:flex;align-items:center;gap:10px;min-height:58px;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:6px 12px;font-weight:900;font-size:18px;text-align:left;overflow-wrap:anywhere}
+.gear .cog{width:34px;flex:none;color:var(--c)}
+.gear:hover .cog{transform:rotate(30deg)}
+.gear.gone{opacity:.35;box-shadow:none;text-decoration:line-through}
+.gear.spin{background:var(--c)}.gear.spin .cog{color:var(--ink);animation:spin .6s linear infinite}
+.bulbs{display:flex;gap:14px;justify-content:center}
+.bulb{width:42px;height:auto}
+.bulb.on{animation:pop .4s}
+.wires{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;width:min(100%,560px)}
+.col{display:grid;gap:10px;align-content:start}
+.col .lbl{text-align:center}
+.plug{position:relative;min-height:54px;background:var(--soft);border:3px solid var(--ink);border-radius:14px;font-weight:900;font-size:18px;padding:6px 10px;overflow-wrap:anywhere}
+.plug::after{content:"";position:absolute;top:50%;right:-11px;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#9aa2b8;border:3px solid var(--ink)}
+.plug.r::after{right:auto;left:-11px}
+.plug.sel{background:var(--c);transform:scale(1.04)}
+.plug.m{background:var(--m);color:var(--ink)}.plug.m::after{background:var(--sun)}
+.fwrap{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:24px;align-items:center;width:100%}
+.fwrap .vault{width:100%}
+.fwrap .goal{padding:0;text-align:left}
+.slots,.tiles{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.slot,.tile{width:64px;height:72px;border-radius:14px;font:36px "Lilita One",sans-serif;display:grid;place-items:center}
+.slot{background:var(--soft);border:3px dashed var(--ink)}
+.slot.full{border-style:solid;background:var(--sun)}
+.tile{background:var(--sun);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
+.tile:disabled{opacity:.2;box-shadow:none}
+/* modal */
+.modal{position:fixed;inset:0;z-index:40;background:rgba(14,10,50,.66);display:grid;place-items:center;padding:16px;animation:fade .2s}
+.card{background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);padding:22px;width:min(100%,460px);max-height:calc(100% - 16px);overflow:auto;text-align:center;display:grid;gap:12px;justify-items:center;animation:pop .3s}
+.card h3{font-size:clamp(26px,5vw,32px)}
+.card p{margin:0}
+.card .owl{width:110px}
+.tips{text-align:left;margin:0;padding-left:20px;font-weight:800}
+.wc{display:grid;gap:6px;justify-items:center}
+.wc h3{font-size:clamp(36px,8vw,48px);color:#e0352a}
+.pos{font-style:italic;color:#5b5480}
+.ex{background:var(--soft);border-radius:12px;padding:10px 14px}
+.sa span{font-weight:900;color:#5b5480}
+.pairs{display:grid;gap:10px;width:100%}
+.pairs div{background:var(--soft);border-radius:12px;padding:8px 12px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;align-items:baseline}
+.pairs small{flex-basis:100%;color:#5b5480;font-size:14px}
+.key{width:min(100%,240px)}
+.kl{font:34px "Lilita One",sans-serif;fill:#1a1240}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.haul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;width:100%;text-align:left}
+.haul div{background:var(--soft);border:2px solid var(--ink);border-radius:12px;padding:8px 12px}
+.haul b{display:block;font:20px "Lilita One",sans-serif}
+.haul span{font-size:14px}
+/* win */
+.win{padding:clamp(18px,4vw,36px);display:grid;gap:18px;justify-items:center;text-align:center}
+.wtop{display:flex;align-items:center;gap:18px;text-align:left;flex-wrap:wrap;justify-content:center}
+.wtop h2{font-size:clamp(32px,6vw,52px);color:#e0352a}
+.wtop p{margin:6px 0 0;font-size:17px}
+.wstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;width:100%}
+.wstats div{background:var(--sun);border:3px solid var(--ink);border-radius:16px;padding:10px;display:grid}
+.wstats b{font:clamp(28px,5vw,38px) "Lilita One",sans-serif;white-space:nowrap}
+.wstats span{font-weight:800;font-size:14px}
+#fx i{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;z-index:60;pointer-events:none;animation:fall 3s linear forwards}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{50%{filter:drop-shadow(0 6px 0 var(--ink)) drop-shadow(0 0 22px #ffd23f)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes rise{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-26px);opacity:0}}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes fade{from{opacity:0}}
+@keyframes fall{to{transform:translateY(112vh) rotate(900deg)}}
+@media(max-width:760px){.hub{grid-template-columns:minmax(0,1fr)}.vault{width:min(78vw,330px)}.owl{width:76px}.bubble{font-size:16px}}
+@media(max-width:560px){.chip{font-size:14px;padding:6px 10px}.stats{gap:6px}.fwrap{grid-template-columns:minmax(0,1fr);justify-items:center}.fwrap .vault{width:180px}.fwrap .goal{text-align:center}.slots,.tiles{justify-content:center}.clockrow{flex-direction:column}.clk{width:76px}.back span,.hint span{display:none}.gear{font-size:16px;gap:6px;padding:6px 8px}.plug{font-size:16px}.slot,.tile{width:56px;height:64px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1 class="logo">The Word Vault</h1>
+  <div class="stats">
+    <span class="chip">Time <b id="time">00:00</b></span>
+    <span class="chip">Keys <b id="keys">0/4</b></span>
+    <button class="chip" data-act="journal" id="jbtn">Journal <b id="jn">0</b></button>
+    <button class="chip" data-act="snd" id="snd">Sound on</button>
+  </div>
+</header>
+<main id="app"><p>Unlocking the vault…</p></main>
+<div id="fx"></div>
+<script>
+{
+// ---------- word bank ----------
+const W=[
+{w:"ancient",d:"very, very old",s:["old","antique"],a:"modern",g:"old",x:"The explorers found the ___ map, crumbling after three thousand years."},
+{w:"enormous",d:"extremely big",s:["huge","gigantic"],a:"tiny",g:"big",x:"The ___ whale was longer than two school buses."},
+{w:"fragile",d:"easily broken",s:["delicate","breakable"],a:"sturdy",g:"break",x:"Carry the glass ornament gently, because it is very ___."},
+{w:"cautious",d:"careful to stay away from danger",s:["careful","wary"],a:"reckless",g:"careful",x:"Being ___, Grandpa tested the ice three times before stepping onto the pond."},
+{w:"generous",d:"happy to give and share with others",s:["giving","unselfish"],a:"selfish",g:"give",x:"Our ___ neighbor baked cookies for every house on the street."},
+{w:"reluctant",d:"not wanting to do something",s:["unwilling","hesitant"],a:"eager",g:"unwilling",x:"Sam was ___ to jump into the freezing pool and stood on the edge for ages."},
+{w:"vivid",d:"very bright, strong and clear",s:["bright","colorful"],a:"dull",g:"bright",x:"She painted a ___ sunset full of fiery orange and hot pink."},
+{w:"peculiar",d:"strange or unusual",s:["odd","weird"],a:"ordinary",g:"strange",x:"A ___ purple smoke that smelled like socks drifted out of the cupboard."},
+{w:"scarce",d:"hard to find because there is not much of it",s:["rare","limited"],a:"plentiful",g:"rare",x:"Water was ___ in the desert, so the camels drank every last drop."},
+{w:"abundant",d:"more than enough; lots and lots",s:["plentiful","ample"],a:"rare",g:"lots",x:"Apples were so ___ this fall that we gave bags of them away."},
+{w:"courageous",d:"brave and not afraid of danger",s:["brave","fearless"],a:"cowardly",g:"brave",x:"The ___ firefighter rushed into the smoky building to save the kitten."},
+{w:"furious",d:"extremely angry",s:["angry","enraged"],a:"calm",g:"angry",x:"Dad was ___ when the puppy chewed up his brand-new shoes."},
+{w:"timid",d:"shy and easily frightened",s:["shy","fearful"],a:"bold",g:"careful fear",x:"The ___ mouse squeaked and hid every time someone said hello."},
+{w:"gleeful",d:"full of happy, bubbly joy",s:["joyful","delighted"],a:"gloomy",g:"happy excited",x:"The ___ kids cheered and danced when they heard about the snow day."},
+{w:"drowsy",d:"sleepy and slow",s:["sleepy","groggy"],a:"alert",g:"tired",x:"After the huge lunch, I felt ___ and kept yawning in class."},
+{w:"hilarious",d:"extremely funny",s:["funny","comical"],a:"serious",g:"funny",x:"The clown's ___ tricks made the whole crowd laugh until they cried."},
+{w:"conceal",p:"verb",d:"to hide something so it can't be seen",s:["hide","cover"],a:"reveal",g:"hide",x:"The pirate tried to ___ the treasure chest under a pile of sand."},
+{w:"vanish",p:"verb",d:"to disappear suddenly",s:["disappear","fade"],a:"appear",g:"hide",x:"With a puff of smoke, the magician made the rabbit ___."},
+{w:"investigate",p:"verb",d:"to look closely at something to find out the facts",s:["examine","inspect"],a:"ignore",g:"think",x:"The detective came to ___ the case of the missing diamond."},
+{w:"rapid",d:"very fast",s:["fast","speedy"],a:"slow",g:"speed",x:"The ___ river swept the paper boat away in seconds."},
+{w:"ferocious",d:"fierce and scary",s:["fierce","savage"],a:"gentle",g:"fierce angry",x:"A ___ dragon roared and guarded the castle gate."},
+{w:"immense",d:"extremely large",s:["vast","massive"],a:"tiny",g:"big",x:"From the plane we could see the ___ ocean stretching in every direction."},
+{w:"triumph",p:"noun",d:"a great win or success",s:["victory","success"],a:"defeat",g:"win",x:"Winning the championship was a huge ___ for our little team."},
+{w:"ponder",p:"verb",d:"to think about something carefully",s:["consider","reflect"],a:"",g:"think",x:"Before making a wish, take a moment to ___ what you really want."},
+{w:"sturdy",d:"strong and solid; hard to break",s:["strong","solid"],a:"flimsy",g:"strong",x:"We built a ___ treehouse that could hold five kids and a dog."},
+{w:"eager",d:"really wanting to do something",s:["keen","excited"],a:"reluctant",g:"eager excited",x:"Maya was so ___ to start art class that she showed up an hour early."},
+{w:"weary",d:"very tired after working hard",s:["tired","exhausted"],a:"energetic",g:"tired",x:"After hiking all day, the ___ travelers fell asleep by the campfire."},
+{w:"mischievous",d:"playfully naughty",s:["naughty","impish"],a:"well-behaved",g:"trick",x:"The ___ monkey snatched the zookeeper's hat and ran off giggling."},
+{w:"precise",d:"exact and correct in every detail",s:["exact","accurate"],a:"careless",g:"exact careful",x:"The archer's ___ shot hit the very center of the target."},
+{w:"bewildered",d:"very confused",s:["confused","puzzled"],a:"",g:"confuse",x:"The ___ tourist turned the map around and around, totally lost."},
+{w:"obstacle",p:"noun",d:"something that blocks your way",s:["barrier","hurdle"],a:"",g:"block",x:"The fallen tree was a big ___ on the hiking trail."},
+{w:"dazzling",d:"so bright or amazing it's hard to look at",s:["sparkling","brilliant"],a:"dull",g:"bright amazing",x:"The queen's ___ crown glittered under the lights."},
+{w:"grumpy",d:"in a bad, cranky mood",s:["cranky","grouchy"],a:"cheerful",g:"angry",x:"The ___ troll grumbled and refused to let anyone cross his bridge."},
+{w:"curious",d:"wanting to know or learn about something",s:["inquisitive","nosy"],a:"uninterested",g:"eager",x:"The ___ kitten poked its nose into every box to see what was inside."},
+{w:"cunning",d:"clever at tricking others",s:["sly","crafty"],a:"",g:"trick",x:"The ___ fox tricked the crow into dropping its cheese."},
+{w:"miniature",d:"much smaller than usual",s:["tiny","mini"],a:"giant",g:"small",x:"She built a ___ village for her toy train set."},
+{w:"hasty",d:"done too quickly, without enough care",s:["rushed","hurried"],a:"careful",g:"speed",x:"Her ___ homework was full of mistakes because she finished it in two minutes."},
+{w:"elated",d:"extremely happy and excited",s:["thrilled","overjoyed"],a:"miserable",g:"happy excited",x:"Mia was ___ when her lost kitten finally came home."},
+{w:"baffle",p:"verb",d:"to confuse someone completely",s:["puzzle","bewilder"],a:"",g:"confuse",x:"This tricky riddle will ___ even the smartest wizard."},
+{w:"resilient",d:"able to bounce back after something hard",s:["tough","hardy"],a:"",g:"strong",x:"The ___ little plant kept growing even after the storm flattened it."},
+{w:"famished",d:"extremely hungry",s:["starving","ravenous"],a:"full",g:"hungry",x:"After soccer practice, I was so ___ that I ate three sandwiches."},
+{w:"anxious",d:"worried and nervous",s:["worried","nervous"],a:"relaxed",g:"worry fear",x:"Leo felt ___ the night before his big piano recital."},
+{w:"remarkable",d:"so unusual or great that people notice it",s:["amazing","extraordinary"],a:"ordinary",g:"amazing strange",x:"The parrot that could sing the whole alphabet was truly ___."},
+{w:"devour",p:"verb",d:"to eat something hungrily and quickly",s:["gobble","wolf"],a:"nibble",g:"hungry",x:"The hungry bear began to ___ the honey straight from the hive."},
+{w:"loyal",d:"always faithful to your friends",s:["faithful","devoted"],a:"disloyal",g:"loyal",x:"My ___ dog waits by the door every day until I get home."},
+{w:"blunder",p:"noun",d:"a silly or careless mistake",s:["mistake","error"],a:"",g:"mistake",x:"Forgetting the cake at the birthday party was a big ___."}
+];
+W.forEach(o=>{o.p=o.p||"adjective"});
+const F=[{w:"bold",d:"brave and confident"},{w:"vast",d:"huge and wide, like the sky or the ocean"},{w:"calm",d:"peaceful and not upset"},{w:"wary",d:"watchful and careful about danger"},{w:"glum",d:"sad and gloomy"},{w:"lush",d:"full of thick, healthy green plants"},{w:"zeal",d:"great energy and excitement for something"},{w:"meek",d:"quiet, gentle and shy"},{w:"rash",d:"acting too fast without thinking"},{w:"dire",d:"very serious or terrible"}];
+const R={
+ lib:{n:"The Library",kind:"Letter lock",c:"#ff5a3c",rounds:3,goal:"Read the clue, then spin each dial to spell the secret word."},
+ lab:{n:"Potion Lab",kind:"Twin potions",c:"#19c2b0",rounds:3,goal:"Pour in the 2 potions that mean the SAME as the word on the cauldron."},
+ clock:{n:"Clock Tower",kind:"Missing gear",c:"#ffb020",rounds:3,goal:"Pick the gear whose word fits the sentence."},
+ power:{n:"Power Room",kind:"Opposite wires",c:"#ff6fb0",rounds:2,goal:"Tap a word, then tap its OPPOSITE to connect the wire."}};
+const K=["lib","lab","clock","power"];
+const COLS=["#ff6fb0","#19c2b0","#ffb020","#8f7bff","#ff5a3c","#4cc3ff"];
+const AB="abcdefghijklmnopqrstuvwxyz";
+// ---------- helpers ----------
+const $=s=>document.querySelector(s);
+const rand=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const tags=o=>o.g.split(" ");
+const rel=(a,b)=>tags(a).some(t=>tags(b).includes(t));
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const fmt=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");
+const stars=n=>`<span class="st" aria-label="${n} of 3 stars">${"★".repeat(n)}<span class="off">${"★".repeat(3-n)}</span></span>`;
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S=null,fx=null,busy=false;
+const cur=()=>S.rooms[S.room].p;
+const learn=w=>{if(!S.learned.includes(w))S.learned.push(w)};
+// ---------- pictures ----------
+const OWL=`<svg class="owl" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="95" rx="28" ry="4" fill="rgba(0,0,0,.25)"/><path d="M26 30 20 10l16 12zM74 30l6-20-16 12z" fill="#8a5a3c"/><path d="M22 44Q20 92 50 92Q80 92 78 44Q78 20 50 20Q22 20 22 44z" fill="#8a5a3c" stroke="#1a1240" stroke-width="3"/><ellipse cx="50" cy="68" rx="18" ry="20" fill="#f6dca6"/><path d="M38 62q4 4 8 0m4 0q4 4 8 0M42 72q4 4 8 0m-0 0q4 4 8 0" fill="none" stroke="#d8b26c" stroke-width="2"/><path d="M22 50Q10 70 28 84Q32 64 22 50zM78 50Q90 70 72 84Q68 64 78 50z" fill="#6b3f25"/><g class="lid"><circle cx="38" cy="40" r="11" fill="#fff"/><circle cx="62" cy="40" r="11" fill="#fff"/><circle cx="40" cy="41" r="5" fill="#1a1240"/><circle cx="60" cy="41" r="5" fill="#1a1240"/><circle cx="41.5" cy="39.5" r="1.6" fill="#fff"/><circle cx="61.5" cy="39.5" r="1.6" fill="#fff"/></g><circle cx="38" cy="40" r="13" fill="none" stroke="#ffd23f" stroke-width="3"/><circle cx="62" cy="40" r="13" fill="none" stroke="#ffd23f" stroke-width="3"/><path d="M51 40h-2" stroke="#ffd23f" stroke-width="3"/><path d="M45 50h10l-5 8z" fill="#ffb020" stroke="#1a1240" stroke-width="2" stroke-linejoin="round"/><path d="M26 22 50 12l24 10-24 10z" fill="#1a1240"/><path d="M50 22l20 4v10" fill="none" stroke="#ffd23f" stroke-width="2.5"/><circle cx="70" cy="37" r="3" fill="#ffd23f"/><path d="M40 92v4m6-4v4m8-4v4m6-4v4" stroke="#ffb020" stroke-width="3" stroke-linecap="round"/></svg>`;
+const icon={
+ lib:`<svg viewBox="0 0 48 48"><path d="M5 11c7-4 13-4 19 1v28c-6-5-12-5-19-1z"/><path d="M43 11c-7-4-13-4-19 1v28c6-5 12-5 19-1z" opacity=".7"/></svg>`,
+ lab:`<svg viewBox="0 0 48 48"><path d="M18 5h12v4h-2v11l11 17a4 4 0 0 1-3.4 6H10.4A4 4 0 0 1 7 37l11-17V9h-2z" opacity=".6"/><path d="M13 31h22l4 6a4 4 0 0 1-3.4 6H10.4A4 4 0 0 1 7 37z"/></svg>`,
+ clock:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="none" stroke="#fff" stroke-width="5"/><path d="M24 13v12l8 5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`,
+ power:`<svg viewBox="0 0 48 48"><path d="M28 3 9 27h13l-4 18 21-26H25z"/></svg>`};
+const BULB=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z" fill="#ffd23f" stroke="#1a1240" stroke-width="2"/><path d="M9 21h6" stroke="#1a1240" stroke-width="2" stroke-linecap="round"/></svg>`;
+const BIG=on=>`<svg class="bulb ${on?"on":""}" viewBox="0 0 40 56" aria-hidden="true">${on?'<circle cx="20" cy="18" r="19" fill="#ffd23f" opacity=".45"/>':""}<path d="M20 4a14 14 0 0 0-8 25.5V38h16v-8.5A14 14 0 0 0 20 4z" fill="${on?"#ffd23f":"#e7e4f4"}" stroke="#1a1240" stroke-width="3"/><rect x="12" y="38" width="16" height="10" rx="2" fill="#9aa2b8" stroke="#1a1240" stroke-width="3"/></svg>`;
+const FLASK=c=>`<svg viewBox="0 0 60 80" aria-hidden="true"><rect x="22" y="2" width="16" height="9" rx="3" fill="#a0673e" stroke="#1a1240" stroke-width="3"/><path d="M14 50h32l8 12a8 8 0 0 1-7 12H13a8 8 0 0 1-7-12z" fill="${c}"/><path d="M24 11h12v17l16 30a10 10 0 0 1-9 15H17a10 10 0 0 1-9-15l16-30z" fill="none" stroke="#1a1240" stroke-width="4" stroke-linejoin="round"/><circle cx="22" cy="60" r="3" fill="#fff" opacity=".8"/><path d="M30 18v12" stroke="#1a1240" stroke-opacity=".15" stroke-width="4"/></svg>`;
+const POT=(c,n)=>`<svg class="pot" viewBox="0 0 220 140" aria-hidden="true"><ellipse cx="110" cy="133" rx="80" ry="6" fill="rgba(0,0,0,.15)"/><path d="M60 112l-10 18M160 112l10 18" stroke="#1a1240" stroke-width="9" stroke-linecap="round"/><path d="M28 46Q22 120 110 122Q198 120 192 46Z" fill="#1a1240"/><path d="M44 62Q44 106 94 113" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="7" stroke-linecap="round"/><ellipse cx="110" cy="46" rx="86" ry="16" fill="#3a2f78" stroke="#1a1240" stroke-width="4"/><ellipse cx="110" cy="48" rx="72" ry="10" fill="${c}"/>${n?[0,1,2].map(i=>`<circle class="bub" style="animation-delay:${i*.4}s" cx="${82+i*28}" cy="44" r="${7-i*2}" fill="${c}" stroke="#1a1240" stroke-width="2"/>`).join(""):""}</svg>`;
+const GEAR=(()=>{let d="";const n=8;for(let i=0;i<n*2;i++){const r=i%2?13:19,a1=i/(n*2)*Math.PI*2,a2=(i+1)/(n*2)*Math.PI*2;d+=`${i?"L":"M"}${(20+r*Math.cos(a1)).toFixed(1)} ${(20+r*Math.sin(a1)).toFixed(1)}L${(20+r*Math.cos(a2)).toFixed(1)} ${(20+r*Math.sin(a2)).toFixed(1)}`}return `<svg class="cog" viewBox="0 0 40 40" aria-hidden="true"><path d="${d}Z" fill="currentColor" stroke="#1a1240" stroke-width="2"/><circle cx="20" cy="20" r="5" fill="#fff" stroke="#1a1240" stroke-width="2"/></svg>`})();
+const CLOCK=g=>`<svg class="clk ${g?"go":""}" viewBox="0 0 100 104" aria-hidden="true"><circle cx="50" cy="54" r="45" fill="#1a1240"/><circle cx="50" cy="50" r="44" fill="#fff" stroke="#1a1240" stroke-width="6"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<circle cx="${(50+34*Math.sin(a)).toFixed(1)}" cy="${(50-34*Math.cos(a)).toFixed(1)}" r="${i%3?2:4}" fill="#1a1240"/>`}).join("")}<g class="hm"><path d="M50 50V30" stroke="#1a1240" stroke-width="6" stroke-linecap="round"/></g><g class="mn"><path d="M50 50 70 64" stroke="#ffb020" stroke-width="5" stroke-linecap="round"/></g><circle cx="50" cy="50" r="5" fill="#1a1240"/></svg>`;
+const KEY=(c,l)=>`<svg class="key" viewBox="0 0 200 100" aria-hidden="true"><path d="M86 42h104v16h-14v20h-14V58h-12v14h-14V58H86z" fill="${c}" stroke="#1a1240" stroke-width="6" stroke-linejoin="round"/><circle cx="50" cy="50" r="40" fill="${c}" stroke="#1a1240" stroke-width="6"/><circle cx="50" cy="50" r="24" fill="#fff" stroke="#1a1240" stroke-width="4"/><text x="50" y="62" text-anchor="middle" class="kl">${l}</text></svg>`;
+function vaultSVG(){
+ const fw=F[S.fw].w,n=K.filter(k=>S.rooms[k].done).length;
+ let b="";for(let i=0;i<16;i++){const a=i/16*Math.PI*2;b+=`<circle cx="${(150+137*Math.cos(a)).toFixed(1)}" cy="${(150+137*Math.sin(a)).toFixed(1)}" r="4.5" fill="#dde1ea" stroke="#3b4260" stroke-width="2"/>`}
+ const slots=K.map((k,i)=>{const a=(-90+90*i)*Math.PI/180,x=150+86*Math.cos(a),y=150+86*Math.sin(a),got=S.rooms[k].done;
+  return `<circle cx="${x}" cy="${y}" r="27" fill="${got?R[k].c:"#323a58"}" stroke="#1a1240" stroke-width="4"/>`+(got?`<text x="${x}" y="${y+11}" text-anchor="middle" class="vl">${fw[i].toUpperCase()}</text>`:`<circle cx="${x}" cy="${y-5}" r="6" fill="#0d1022"/><path d="M${x-4} ${y-2}h8l2 13h-12z" fill="#0d1022"/>`)}).join("");
+ const sp=[45,135,225,315].map(d=>{const a=d*Math.PI/180,x=150+56*Math.cos(a),y=150+56*Math.sin(a);return `<line x1="150" y1="150" x2="${x}" y2="${y}" stroke="#b07a0e" stroke-width="9" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="9" fill="url(#br)" stroke="#8a5d06" stroke-width="3"/>`}).join("");
+ return `<svg viewBox="0 0 300 300" class="vault ${n===4?"ready":""}" role="img" aria-label="Vault door with ${n} of 4 keys"><defs><radialGradient id="st" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f6f8fc"/><stop offset="1" stop-color="#8a93ab"/></radialGradient><linearGradient id="br" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#e0a21a"/></linearGradient></defs><circle cx="150" cy="150" r="146" fill="#3b4260" stroke="#1a1240" stroke-width="4"/><circle cx="150" cy="150" r="128" fill="url(#st)"/>${b}<circle cx="150" cy="150" r="116" fill="none" stroke="#9aa2b8" stroke-width="3"/><path d="M52 118A100 100 0 0 1 118 52" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/>${slots}<g class="wheel">${sp}<circle cx="150" cy="150" r="30" fill="url(#br)" stroke="#8a5d06" stroke-width="4"/><circle cx="150" cy="150" r="17" fill="#1a1240"/><text x="150" y="156" text-anchor="middle" class="vn">${n}/4</text></g></svg>`;
+}
+// ---------- game setup ----------
+function fresh(){
+ const pool=shuffle(W.map((_,i)=>i)),used=new Set(),fits=(r,i)=>r.every(j=>!rel(W[j],W[i]));
+ const power=[[],[]];
+ for(const r of power)for(const i of pool){
+  if(r.length===4)break;const o=W[i];
+  if(used.has(i)||!o.a||!fits(r,i))continue;
+  if(r.some(j=>W[j].a===o.a||W[j].a===o.w||W[j].w===o.a))continue;
+  r.push(i);used.add(i)}
+ const take=(n,f)=>{const r=[];for(const i of pool){if(r.length===n)break;if(used.has(i)||!f(W[i])||!fits(r,i))continue;r.push(i);used.add(i)}return r};
+ const words={lib:take(3,o=>o.w.length<=8),lab:take(3,()=>1),clock:take(3,()=>1),power};
+ const s={v:1,screen:"hub",room:null,words,fw:rand(F.length),hints:3,t:0,learned:[],pending:{kind:"intro"},msg:"",say:"",fin:null,muted:S?S.muted:false,rooms:{}};
+ K.forEach(k=>{s.rooms[k]={r:0,m:0,done:false,stars:0,p:null}});
+ return s;
+}
+function mk(k,r){
+ if(k==="power"){const L=S.words.power[r];return{L,R:shuffle(L.slice()),sel:null,done:[]}}
+ const i=S.words[k][r],o=W[i];
+ if(k==="lib"){const opts=[...o.w].map(ch=>{const s=new Set([ch]);while(s.size<4)s.add(AB[rand(26)]);return shuffle([...s])});
+  return{i,opts,idx:opts.map((op,j)=>{let x=rand(4);if(op[x]===o.w[j])x=(x+1)%4;return x}),ok:opts.map(()=>false)}}
+ if(k==="lab"){const ban=new Set(W.filter(q=>rel(q,o)).flatMap(q=>[q.w,...q.s]));
+  const d=[...new Set(shuffle(W.filter(q=>!rel(q,o)).flatMap(q=>q.s)))].filter(x=>!ban.has(x)&&x!==o.a).slice(0,o.a?3:4);
+  if(o.a)d.push(o.a);
+  return{i,b:shuffle([...o.s.map(t=>({t,ok:1})),...d.map(t=>({t,ok:0}))]).map((x,j)=>({...x,c:COLS[j],gone:0,used:0}))}}
+ const pool=shuffle(W.filter(q=>q!==o&&!rel(q,o)));
+ const d=[...pool.filter(q=>q.p===o.p),...pool.filter(q=>q.p!==o.p)].slice(0,3).map(q=>q.w);
+ return{i,o:shuffle([o.w,...d]).map(t=>({t,ok:t===o.w,gone:0})),got:0};
+}
+// ---------- sound ----------
+let ac=null;
+function tone(f,d,type="triangle",at=0,v=.12){if(S.muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const sfx={tap:()=>tone(700,.05,"triangle",0,.07),pour:()=>{tone(440,.1);tone(880,.15,"triangle",.08)},ok:()=>[523,659,784].forEach((f,i)=>tone(f,.2,"triangle",i*.09)),bad:()=>{tone(180,.22,"sawtooth",0,.06);tone(130,.3,"sawtooth",.1,.06)},key:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.25,"triangle",i*.1)),win:()=>[392,523,659,784,659,784,1047].forEach((f,i)=>tone(f,.3,"square",i*.13,.05))};
+function confetti(n){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const box=$("#fx");for(let i=0;i<n;i++){const d=document.createElement("i");d.style.left=Math.random()*100+"vw";d.style.background=COLS[i%COLS.length];d.style.animationDuration=(2+Math.random()*2)+"s";d.style.animationDelay=(Math.random()*.6)+"s";box.appendChild(d);setTimeout(()=>d.remove(),5200)}}
+// ---------- screens ----------
+function hub(){
+ const n=K.filter(k=>S.rooms[k].done).length,left=4-n;
+ const say=S.say||(n===4?"All four keys! Tap the vault and crack the secret word.":n?`${n} key${n>1?"s":""} found, ${left} to go. Pick another door!`:"Hoo! Four rooms, four keys, one vault. Pick any door to begin.");
+ return `<section class="hub"><div class="vbox">${vaultSVG()}<button class="big" data-act="vault" id="vbtn" ${n<4?"disabled":""}>${n<4?`Find ${left} more key${left>1?"s":""}`:"Open the vault"}</button></div>
+ <div class="hall"><div class="owlrow">${OWL}<p class="bubble">${say}</p></div>
+ <div class="doors">${K.map(k=>{const r=R[k],st=S.rooms[k];return `<button class="door ${st.done?"done":""}" style="--c:${r.c}" data-act="door" data-k="${k}" id="door-${k}"><span class="arch"><span class="panel">${icon[k]}</span><span class="knob"></span>${st.done?`<span class="gotkey">${F[S.fw].w[K.indexOf(k)].toUpperCase()}</span>`:""}</span><span class="dn">${r.n}</span><span class="ds">${st.done?stars(st.stars):r.kind+(st.r?` · ${st.r} of ${r.rounds} solved`:` · ${r.rounds} puzzles`)}</span></button>`}).join("")}</div>
+ <p class="foot"><button class="link" data-act="restart">Start a new game</button></p></div></section>`;
+}
+function topBar(name){return `<div class="rtop"><button class="back" data-act="back" id="back">‹ <span>Hallway</span></button><div class="rt"><h2>${name}</h2>${S.screen==="room"?`<div class="pips">${Array.from({length:R[S.room].rounds},(_,i)=>`<i class="${i<S.rooms[S.room].r?"on":i===S.rooms[S.room].r?"now":""}"></i>`).join("")}</div>`:""}</div><button class="hint" data-act="hint" id="hint">${BULB}<span>Hint</span><b>${S.hints}</b></button></div>`}
+function room(){
+ const k=S.room,r=R[k],P=cur();let body="";
+ if(k==="lib"){const o=W[P.i];
+  body=`<div class="clue"><p class="lbl">Clue</p><p class="def">${cap(o.d)}</p><p class="meta">${o.w.length} letters · ${o.p}</p></div>
+  <div class="lockbody"><div class="dials">${P.opts.map((op,j)=>{const dis=P.ok[j]?"disabled":"";return `<div class="dial ${P.ok[j]?"ok":""}"><button data-act="dial" data-j="${j}" data-d="-1" id="du-${j}" aria-label="Dial ${j+1} back" ${dis}>▲</button><button class="lw" data-act="dial" data-j="${j}" data-d="1" id="dw-${j}" aria-label="Dial ${j+1} shows ${op[P.idx[j]]}" ${dis}>${op[P.idx[j]]}</button><button data-act="dial" data-j="${j}" data-d="1" id="dd-${j}" aria-label="Dial ${j+1} forward" ${dis}>▼</button></div>`}).join("")}</div></div>
+  <button class="big" data-act="try" id="try">Try the lock</button>`}
+ if(k==="lab"){const o=W[P.i],n=P.b.filter(b=>b.used).length,liq=["#7b6bd6","#ff6fb0","#ffd23f"][n];
+  body=`<div class="potwrap"><div class="potlabel"><b>${o.w}</b><span>means ${o.d}</span></div>${POT(liq,n)}</div>
+  <div class="bottles">${P.b.map((b,j)=>`<button class="bottle ${b.used?"used":""} ${b.gone?"gone":""}" data-act="bottle" data-j="${j}" id="bt-${j}" ${b.used||b.gone?"disabled":""}>${FLASK(b.c)}<span class="tag">${b.t}</span></button>`).join("")}</div>
+  <p class="count">${n} of 2 potions poured</p>`}
+ if(k==="clock"){const o=W[P.i];
+  body=`<div class="clockrow">${CLOCK(P.got)}<p class="sent">${o.x.replace("___",`<span class="blank ${P.got?"fill":""}">${P.got?o.w:""}</span>`)}</p></div>
+  <div class="gears">${P.o.map((g,j)=>`<button class="gear ${g.gone?"gone":""} ${g.ok&&P.got?"spin":""}" data-act="gear" data-j="${j}" id="gr-${j}" ${g.gone||P.got?"disabled":""}>${GEAR}<span>${g.t}</span></button>`).join("")}</div>`}
+ if(k==="power"){const m=i=>P.done.indexOf(i);
+  body=`<div class="bulbs">${[0,1,2,3].map(i=>BIG(i<P.done.length)).join("")}</div>
+  <div class="wires"><div class="col"><p class="lbl">Word</p>${P.L.map((i,j)=>`<button class="plug ${m(i)>=0?"m":""} ${P.sel===j?"sel":""}" style="--m:${COLS[m(i)]||"#fff"}" data-act="L" data-j="${j}" id="pl-${j}" ${m(i)>=0?"disabled":""}>${W[i].w}</button>`).join("")}</div>
+  <div class="col"><p class="lbl">Opposite</p>${P.R.map((i,j)=>`<button class="plug r ${m(i)>=0?"m":""}" style="--m:${COLS[m(i)]||"#fff"}" data-act="Rt" data-j="${j}" id="pr-${j}" ${m(i)>=0?"disabled":""}>${W[i].a}</button>`).join("")}</div></div>`}
+ return `<section class="room" style="--c:${r.c}">${topBar(r.n)}<p class="goal">${r.goal}</p><div class="stage">${body}</div><p class="msg" aria-live="polite">${S.msg}</p></section>`;
+}
+function fin(){
+ const f=F[S.fw],Fi=S.fin;
+ return `<section class="room" style="--c:#ffd23f">${topBar("The Great Vault")}<div class="stage"><div class="fwrap">${vaultSVG()}<div><p class="goal">Your four keys hold four letters. Arrange them into a word that means:</p><p class="def">${cap(f.d)}</p>
+ <div class="slots">${[0,1,2,3].map(s=>{const t=Fi.slots[s];return `<button class="slot ${t!=null?"full":""}" data-act="slot" data-j="${s}" id="sl-${s}" aria-label="Slot ${s+1}${t!=null?": "+Fi.tiles[t]:""}" ${t==null?"disabled":""}>${t!=null?Fi.tiles[t].toUpperCase():""}</button>`}).join("")}</div>
+ <div class="tiles">${Fi.tiles.map((c,j)=>`<button class="tile" data-act="tile" data-j="${j}" id="tl-${j}" ${Fi.slots.includes(j)?"disabled":""}>${c.toUpperCase()}</button>`).join("")}</div></div></div></div>
+ <p class="msg" aria-live="polite">${S.msg}</p></section>`;
+}
+const mini=w=>{const o=W.find(q=>q.w===w)||F.find(q=>q.w===w);return `<div><b>${o.w}</b><span>${cap(o.d)}</span></div>`};
+function win(){
+ const st=K.reduce((a,k)=>a+S.rooms[k].stars,0),best=store.get("wv-best");
+ return `<section class="win"><div class="wtop">${OWL}<div><h2>You escaped the Word Vault!</h2><p>The secret word was <b>${F[S.fw].w.toUpperCase()}</b>: ${F[S.fw].d}.</p></div></div>
+ <div class="wstats"><div><b>${fmt(S.t)}</b><span>escape time</span></div><div><b>${st}/12</b><span>stars</span></div><div><b>${S.learned.length}</b><span>words mastered</span></div><div><b>${best?fmt(best):"–"}</b><span>best time</span></div></div>
+ <h3>Your word haul</h3><div class="haul">${S.learned.map(mini).join("")}</div>
+ <button class="big" data-act="again" id="again">Escape again with new words</button></section>`;
+}
+function wordCard(o){return `<div class="wc"><h3>${o.w}</h3><p class="pos">${o.p}</p><p class="def">${cap(o.d)}</p><p class="ex">“${o.x.replace("___",`<b>${o.w}</b>`)}”</p><p class="sa"><span>Same as:</span> ${o.s.join(", ")}${o.a?` &nbsp;<span>Opposite:</span> ${o.a}`:""}</p></div>`}
+function modal(){
+ const p=S.pending;if(!p)return "";let h="";
+ if(p.kind==="intro")h=`${OWL}<h3>You're locked in!</h3><p>Professor Lexicon, the word-loving owl, has trapped you inside the Word Vault. Four rooms each hide a key with a secret letter. Solve the word puzzles, grab all four keys, then crack the vault to escape.</p><ul class="tips"><li>Tackle the rooms in any order.</li><li>You get 3 hints for the whole game. Spend them wisely!</li><li>Fewer mistakes earn more stars.</li></ul><button class="big" data-act="close">Let me out!</button>`;
+ if(p.kind==="word")h=`<p class="lbl">Word unlocked</p>${wordCard(W[p.i])}<button class="big" data-act="next">Next</button>`;
+ if(p.kind==="pairs")h=`<p class="lbl">Power restored</p><div class="pairs">${p.L.map(i=>`<div><b>${W[i].w}</b><span>is the opposite of</span><b>${W[i].a}</b><small>${cap(W[i].w)}: ${W[i].d}</small></div>`).join("")}</div><button class="big" data-act="next">Next</button>`;
+ if(p.kind==="key"){const i=K.indexOf(p.k),left=K.filter(k=>!S.rooms[k].done).length;h=`${KEY(R[p.k].c,F[S.fw].w[i].toUpperCase())}<h3>You found the ${R[p.k].n.replace("The ","")} key!</h3><p>It has the letter <b>${F[S.fw].w[i].toUpperCase()}</b> stamped on it.</p>${stars(S.rooms[p.k].stars)}<p>${left?`${left} more key${left>1?"s":""} to find.`:"That's all four! Head to the vault."}</p><button class="big" data-act="close">Back to the hallway</button>`}
+ if(p.kind==="journal")h=`<h3>Word journal</h3>${S.learned.length?`<div class="haul">${S.learned.map(mini).join("")}</div>`:"<p>Every word you solve gets written here. Go crack some puzzles!</p>"}<button class="big" data-act="close">Close</button>`;
+ if(p.kind==="restart")h=`<h3>Start a new game?</h3><p>You'll get a fresh set of words, and this escape will be lost.</p><div class="row"><button class="big" data-act="again">New game</button><button class="big ghost" data-act="close">Keep playing</button></div>`;
+ return `<div class="modal"><div class="card" role="dialog" aria-modal="true">${h}</div></div>`;
+}
+function render(){
+ const fid=document.activeElement&&document.activeElement.id;
+ const m=S.screen;
+ $("#app").innerHTML=(m==="hub"?hub():m==="room"?room():m==="final"?fin():win())+modal();
+ $("#time").textContent=fmt(S.t);
+ $("#keys").textContent=K.filter(k=>S.rooms[k].done).length+"/4";
+ $("#jn").textContent=S.learned.length;
+ $("#snd").textContent=S.muted?"Sound off":"Sound on";
+ if(fx){const e=$(fx.s);if(e){e.classList.remove(fx.c);void e.offsetWidth;e.classList.add(fx.c)}fx=null}
+ const mb=$(".modal .big");
+ if(mb)mb.focus({preventScroll:true});else if(fid&&document.getElementById(fid)&&!document.getElementById(fid).disabled)document.getElementById(fid).focus({preventScroll:true});
+ store.set("wv-state",S);
+}
+// ---------- game logic ----------
+function miss(sel,t){if(S.screen==="room")S.rooms[S.room].m++;else S.fin.m++;S.msg=t;fx={s:sel,c:"shake"};sfx.bad()}
+function solved(i){busy=false;sfx.ok();learn(W[i].w);S.msg="";S.pending={kind:"word",i};render()}
+function advance(){
+ const k=S.room,st=S.rooms[k];st.r++;S.msg="";
+ if(st.r>=R[k].rounds){st.done=true;st.p=null;st.stars=st.m<=2?3:st.m<=5?2:1;S.screen="hub";S.room=null;S.pending={kind:"key",k};sfx.key();confetti(40)}
+ else{st.p=mk(k,st.r);S.pending=null}
+ render();
+}
+function powerDone(P){P.L.forEach(i=>learn(W[i].w));busy=true;render();setTimeout(()=>{busy=false;sfx.ok();S.pending={kind:"pairs",L:P.L};render()},700)}
+function checkF(){
+ const Fi=S.fin,f=F[S.fw].w;if(Fi.slots.length<4)return render();
+ const g=Fi.slots.map(t=>Fi.tiles[t]).join("");
+ if(g===f){busy=true;learn(f);S.msg="Click… clunk… CLANG!";render();const v=$(".vault");v&&v.classList.add("open");sfx.win();
+  setTimeout(()=>{busy=false;const b=store.get("wv-best");if(!b||S.t<b)store.set("wv-best",S.t);S.screen="win";render();scrollTo(0,0);confetti(150)},1400)}
+ else{miss(".slots",`"${g.toUpperCase()}" isn't it. The wheel won't budge. Try another order!`);busy=true;render();setTimeout(()=>{busy=false;Fi.slots=[];render()},900)}
+}
+const act={
+ door(b){const k=b.dataset.k,st=S.rooms[k];sfx.tap();
+  if(st.done){S.say=`You already have the ${R[k].n.replace("The ","")} key. Try a door without one!`;return render()}
+  S.say="";S.screen="room";S.room=k;S.msg="";if(!st.p)st.p=mk(k,st.r);render();scrollTo(0,0)},
+ back(){S.screen="hub";S.room=null;S.msg="";sfx.tap();render()},
+ vault(){S.screen="final";S.msg="";if(!S.fin){const f=F[S.fw].w;let t=[...f];for(let n=0;n<20&&t.join("")===f;n++)shuffle(t);S.fin={tiles:t,slots:[],m:0}}sfx.tap();render();scrollTo(0,0)},
+ hint(){
+  if(S.hints<1){S.msg="No hints left. You've got this!";return render()}
+  S.hints--;sfx.tap();
+  if(S.screen==="final"){const Fi=S.fin,f=F[S.fw].w;let k=0;while(k<Fi.slots.length&&Fi.tiles[Fi.slots[k]]===f[k])k++;Fi.slots=Fi.slots.slice(0,k);Fi.slots.push(Fi.tiles.findIndex((c,j)=>c===f[k]&&!Fi.slots.includes(j)));S.msg=`Hint: letter ${k+1} is ${f[k].toUpperCase()}.`;return checkF()}
+  const P=cur(),k=S.room;
+  if(k==="lib"){const o=W[P.i],j=P.ok.indexOf(false);P.idx[j]=P.opts[j].indexOf(o.w[j]);P.ok[j]=true;S.msg=`Hint: dial ${j+1} is ${o.w[j].toUpperCase()}.`;if(!P.ok.includes(false))return solved(P.i)}
+  if(k==="lab"){const x=P.b.find(b=>!b.ok&&!b.gone);if(x){x.gone=1;S.msg=`Hint: "${x.t}" is a dud. Cross it off!`}else{S.hints++;S.msg="Only true matches are left. Pour them in!"}}
+  if(k==="clock"){const x=P.o.find(g=>!g.ok&&!g.gone);if(x){x.gone=1;S.msg=`Hint: "${x.t}" doesn't fit.`}else{S.hints++;S.msg="Only one gear left. Tap it!"}}
+  if(k==="power"){const i=P.L.find(i=>!P.done.includes(i));P.done.push(i);P.sel=null;S.msg=`Hint: ${W[i].w} is the opposite of ${W[i].a}.`;if(P.done.length===4)return powerDone(P)}
+  render()},
+ dial(b,j){const P=cur();P.idx[j]=(P.idx[j]+ +b.dataset.d+4)%4;sfx.tap();render()},
+ try(){const P=cur(),o=W[P.i];let n=0;P.opts.forEach((op,j)=>{if(op[P.idx[j]]===o.w[j]){P.ok[j]=true;n++}});
+  if(n===o.w.length)return solved(P.i);
+  miss(".lockbody",`Clunk! ${n} of ${o.w.length} dials clicked into place (the green ones). Think about the clue and spin the rest.`);render()},
+ bottle(b,j){const P=cur(),x=P.b[j],o=W[P.i];
+  if(x.ok){x.used=1;sfx.pour();S.msg=`Glug! "${x.t}" means the same as ${o.w}.`;if(P.b.every(y=>!y.ok||y.used)){busy=true;render();return setTimeout(()=>solved(P.i),800)}return render()}
+  x.gone=1;miss(".potwrap",`Fizzle! "${x.t}" doesn't mean ${o.w}.${x.t===o.a?" In fact, it's the opposite!":""}`);render()},
+ gear(b,j){const P=cur(),g=P.o[j],o=W[P.i];
+  if(g.ok){P.got=1;S.msg="The gears whirr to life!";busy=true;render();return setTimeout(()=>solved(P.i),1000)}
+  g.gone=1;const q=W.find(z=>z.w===g.t);miss(".sent",`Grrrind! "${g.t}" means ${q.d}. That doesn't fit here.`);render()},
+ L(b,j){const P=cur();P.sel=j;sfx.tap();S.msg=`Now tap the opposite of "${W[P.L[j]].w}".`;render()},
+ Rt(b,j){const P=cur();if(P.sel==null){S.msg="First tap a word on the left side.";return render()}
+  const l=P.L[P.sel],r=P.R[j];
+  if(l===r){P.done.push(l);P.sel=null;S.msg=`Zap! "${W[l].w}" and "${W[l].a}" are opposites.`;tone(880,.12);tone(1320,.15,"triangle",.08);if(P.done.length===4)return powerDone(P);return render()}
+  miss(".wires",`Sparks! "${W[l].w}" and "${W[r].a}" are not opposites.`);render()},
+ tile(b,j){const Fi=S.fin;if(Fi.slots.length>=4)return;Fi.slots.push(j);sfx.tap();S.msg="";checkF()},
+ slot(b,j){S.fin.slots.splice(j,1);sfx.tap();render()},
+ next(){advance()},
+ close(){const p=S.pending;S.pending=p&&p.kind==="journal"?p.prev||null:null;if(p&&p.kind==="key")S.say="";render()},
+ journal(){if(S.pending&&S.pending.kind==="journal")return;S.pending={kind:"journal",prev:S.pending};render()},
+ snd(){S.muted=!S.muted;render();sfx.tap()},
+ restart(){S.pending={kind:"restart"};render()},
+ again(){S=fresh();S.pending=null;render();scrollTo(0,0)}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled||busy)return;const f=act[b.dataset.act];if(f)f(b,+b.dataset.j)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.pending&&S.pending.kind!=="word"&&S.pending.kind!=="pairs"&&S.pending.kind!=="intro")act.close()});
+function start(d){
+ const saved=store.get("wv-state");
+ S=d&&d.rooms?d:saved&&saved.v===1&&saved.rooms?saved:fresh();
+ render();
+ setInterval(()=>{if(S.screen!=="win"&&!(S.pending&&S.pending.kind==="intro")&&document.visibilityState==="visible"){S.t++;$("#time").textContent=fmt(S.t);if(S.t%5===0)store.set("wv-state",S)}},1000);
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
