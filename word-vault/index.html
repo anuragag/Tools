@@ -172,6 +172,8 @@ main{max-width:1240px;margin:0 auto;padding:10px max(16px,4vw) 40px}
 .card input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:3px solid var(--ink);border-radius:12px;color:var(--ink);background:#fff}
 .card input:focus-visible{outline:4px solid var(--sun)}
 .card .msg{min-height:0;padding:0}
+.card textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:3px solid var(--ink);border-radius:12px;color:var(--ink);background:#fff;resize:vertical}
+.link.dark{color:var(--ink);padding:4px;min-height:0}
 /* win */
 .win{padding:clamp(18px,4vw,36px);display:grid;gap:18px;justify-items:center;text-align:center}
 .wtop{display:flex;align-items:center;gap:18px;text-align:left;flex-wrap:wrap;justify-content:center}
@@ -219,8 +221,8 @@ const W=[
 {w:"cautious",d:"careful to stay away from danger",s:["careful","wary"],a:"reckless",g:"careful",x:"Being ___, Grandpa tested the ice three times before stepping onto the pond."},
 {w:"generous",d:"happy to give and share with others",s:["giving","unselfish"],a:"selfish",g:"give",x:"Our ___ neighbor baked cookies for every house on the street."},
 {w:"reluctant",d:"not wanting to do something",s:["unwilling","hesitant"],a:"eager",g:"unwilling",x:"Sam was ___ to jump into the freezing pool and stood on the edge for ages."},
-{w:"vivid",d:"very bright, strong and clear",s:["bright","colorful"],a:"dull",g:"bright",x:"She painted a ___ sunset full of fiery orange and hot pink."},
-{w:"peculiar",d:"strange or unusual",s:["odd","weird"],a:"ordinary",g:"strange",x:"A ___ purple smoke that smelled like socks drifted out of the cupboard."},
+{w:"vivid",d:"very bright, strong and clear",s:["bright","colorful"],a:"dull",g:"bright",x:"Her painting of the sunset was ___, full of fiery orange and hot pink."},
+{w:"peculiar",d:"strange or unusual",s:["odd","weird"],a:"ordinary",g:"strange",x:"The ___ purple smoke that smelled like socks drifted out of the cupboard."},
 {w:"scarce",d:"hard to find because there is not much of it",s:["rare","limited"],a:"plentiful",g:"rare",x:"Water was ___ in the desert, so the camels drank every last drop."},
 {w:"abundant",d:"more than enough; lots and lots",s:["plentiful","ample"],a:"rare",g:"lots",x:"Apples were so ___ this fall that we gave bags of them away."},
 {w:"courageous",d:"brave and not afraid of danger",s:["brave","fearless"],a:"cowardly",g:"brave",x:"The ___ firefighter rushed into the smoky building to save the kitten."},
@@ -233,11 +235,11 @@ const W=[
 {w:"vanish",p:"verb",d:"to disappear suddenly",s:["disappear","fade"],a:"appear",g:"hide",x:"With a puff of smoke, the magician made the rabbit ___."},
 {w:"investigate",p:"verb",d:"to look closely at something to find out the facts",s:["examine","inspect"],a:"ignore",g:"think",x:"The detective came to ___ the case of the missing diamond."},
 {w:"rapid",d:"very fast",s:["fast","speedy"],a:"slow",g:"speed",x:"The ___ river swept the paper boat away in seconds."},
-{w:"ferocious",d:"fierce and scary",s:["fierce","savage"],a:"gentle",g:"fierce angry",x:"A ___ dragon roared and guarded the castle gate."},
+{w:"ferocious",d:"fierce and scary",s:["fierce","savage"],a:"gentle",g:"fierce angry",x:"The ___ dragon roared and guarded the castle gate."},
 {w:"immense",d:"extremely large",s:["vast","massive"],a:"tiny",g:"big",x:"From the plane we could see the ___ ocean stretching in every direction."},
 {w:"triumph",p:"noun",d:"a great win or success",s:["victory","success"],a:"defeat",g:"win",x:"Winning the championship was a huge ___ for our little team."},
 {w:"ponder",p:"verb",d:"to think about something carefully",s:["consider","reflect"],a:"",g:"think",x:"Before making a wish, take a moment to ___ what you really want."},
-{w:"sturdy",d:"strong and solid; hard to break",s:["strong","solid"],a:"flimsy",g:"strong",x:"We built a ___ treehouse that could hold five kids and a dog."},
+{w:"sturdy",d:"strong and solid; hard to break",s:["strong","solid"],a:"flimsy",g:"strong",x:"Our treehouse is so ___ that it can hold five kids and a dog."},
 {w:"eager",d:"really wanting to do something",s:["keen","excited"],a:"reluctant",g:"eager excited",x:"Maya was so ___ to start art class that she showed up an hour early."},
 {w:"weary",d:"very tired after working hard",s:["tired","exhausted"],a:"energetic",g:"tired",x:"After hiking all day, the ___ travelers fell asleep by the campfire."},
 {w:"mischievous",d:"playfully naughty",s:["naughty","impish"],a:"well-behaved",g:"trick",x:"The ___ monkey snatched the zookeeper's hat and ran off giggling."},
@@ -248,7 +250,7 @@ const W=[
 {w:"grumpy",d:"in a bad, cranky mood",s:["cranky","grouchy"],a:"cheerful",g:"angry",x:"The ___ troll grumbled and refused to let anyone cross his bridge."},
 {w:"curious",d:"wanting to know or learn about something",s:["inquisitive","nosy"],a:"uninterested",g:"eager",x:"The ___ kitten poked its nose into every box to see what was inside."},
 {w:"cunning",d:"clever at tricking others",s:["sly","crafty"],a:"",g:"trick",x:"The ___ fox tricked the crow into dropping its cheese."},
-{w:"miniature",d:"much smaller than usual",s:["tiny","mini"],a:"giant",g:"small",x:"She built a ___ village for her toy train set."},
+{w:"miniature",d:"much smaller than usual",s:["tiny","mini"],a:"giant",g:"small",x:"She built the ___ village for her toy trains, with houses no bigger than her thumb."},
 {w:"hasty",d:"done too quickly, without enough care",s:["rushed","hurried"],a:"careful",g:"speed",x:"Her ___ homework was full of mistakes because she finished it in two minutes."},
 {w:"elated",d:"extremely happy and excited",s:["thrilled","overjoyed"],a:"miserable",g:"happy excited",x:"Mia was ___ when her lost kitten finally came home."},
 {w:"baffle",p:"verb",d:"to confuse someone completely",s:["puzzle","bewilder"],a:"",g:"confuse",x:"This tricky riddle will ___ even the smartest wizard."},
@@ -260,7 +262,7 @@ const W=[
 {w:"loyal",d:"always faithful to your friends",s:["faithful","devoted"],a:"disloyal",g:"loyal",x:"My ___ dog waits by the door every day until I get home."},
 {w:"blunder",p:"noun",d:"a silly or careless mistake",s:["mistake","error"],a:"",g:"mistake",x:"Forgetting the cake at the birthday party was a big ___."},
 {w:"clumsy",d:"moving in an awkward way that bumps or drops things",s:["awkward","bumbling"],a:"graceful",g:"clumsy",x:"The ___ giant tripped over his own feet and knocked down a fence."},
-{w:"cozy",d:"warm, comfy and snug",s:["snug","comfy"],a:"uncomfortable",g:"cozy",x:"We read stories in a ___ blanket fort by the fireplace."},
+{w:"cozy",d:"warm, comfy and snug",s:["snug","comfy"],a:"uncomfortable",g:"cozy",x:"Our blanket fort by the fireplace was warm and ___."},
 {w:"polite",d:"having good manners",s:["courteous","respectful"],a:"rude",g:"manners",x:"The ___ boy said please and thank you all through dinner."},
 {w:"rude",d:"not polite; having bad manners",s:["impolite","disrespectful"],a:"polite",g:"manners",x:"It is ___ to talk with your mouth full of spaghetti."},
 {w:"swift",d:"moving very quickly",s:["quick","nimble"],a:"slow",g:"speed",x:"The ___ cheetah caught up to the gazelle in seconds."},
@@ -269,7 +271,7 @@ const W=[
 {w:"shiver",p:"verb",d:"to shake because you are cold or scared",s:["shudder","tremble"],a:"",g:"shake",x:"Without our coats, we began to ___ in the icy wind."},
 {w:"gather",p:"verb",d:"to bring things together into one place",s:["collect","assemble"],a:"scatter",g:"collect",x:"Let's ___ sticks so we can build a campfire."},
 {w:"damp",d:"a little bit wet",s:["moist","soggy"],a:"dry",g:"wet",x:"My socks were still ___ after the rainy walk."},
-{w:"hollow",d:"empty on the inside",s:["empty","vacant"],a:"solid",g:"empty",x:"The owl lived in a ___ tree trunk."},
+{w:"hollow",d:"empty on the inside",s:["empty","vacant"],a:"solid",g:"empty",x:"The owl lived inside the ___ trunk of an old oak tree."},
 {w:"glance",p:"verb",d:"to take a very quick look",s:["peek","glimpse"],a:"stare",g:"look",x:"I only had time to ___ at the map before the bus drove off."},
 {w:"frantic",d:"wild with worry or hurry",s:["frenzied","panicked"],a:"calm",g:"worry",x:"The ___ mother searched everywhere for her lost toddler."},
 {w:"stubborn",d:"refusing to change your mind",s:["headstrong","mulish"],a:"flexible",g:"stubborn",x:"The ___ mule refused to move, no matter how hard we pulled."},
@@ -287,19 +289,125 @@ const W=[
 {w:"jubilant",d:"full of joy because of a success",s:["triumphant","overjoyed"],a:"sorrowful",g:"happy excited",x:"The ___ fans cheered as their team lifted the cup."},
 {w:"scrutinize",p:"verb",d:"to look at something very closely",s:["examine","inspect"],a:"overlook",g:"think",x:"The jeweler began to ___ the diamond through a tiny magnifying glass."},
 {w:"ambitious",d:"having big goals and working hard to reach them",s:["determined","driven"],a:"unmotivated",g:"goal",x:"The ___ young scientist dreamed of landing a rocket on Mars."},
-{w:"novice",p:"noun",d:"a beginner at something",s:["beginner","newcomer"],a:"expert",g:"beginner",x:"As a ___ at skateboarding, Leo fell off a lot at first."},
+{w:"novice",p:"noun",d:"a beginner at something",s:["beginner","newcomer"],a:"expert",g:"beginner",x:"Leo was new to skateboarding, so as the team's ___ he fell off a lot at first."},
 {w:"vigilant",d:"watching carefully for danger",s:["watchful","alert"],a:"careless",g:"careful",x:"The ___ guard dog noticed every sound in the night."},
 {w:"candid",d:"honest and direct",s:["frank","truthful"],a:"dishonest",g:"honest",x:"Thanks for being ___ and telling me the truth about my wobbly drawing."},
 {w:"benevolent",d:"kind and wanting to help others",s:["kindhearted","charitable"],a:"cruel",g:"give",x:"The ___ king opened the castle gates to feed hungry travelers."},
 {w:"conspicuous",d:"very easy to notice",s:["noticeable","obvious"],a:"hidden",g:"notice",x:"With his bright orange hat, Max was ___ in the crowd."},
-{w:"frugal",d:"careful not to waste money",s:["thrifty","economical"],a:"wasteful",g:"money",x:"Being ___, Nana saved every coupon and never wasted a penny."}
+{w:"frugal",d:"careful not to waste money",s:["thrifty","economical"],a:"wasteful",g:"money",x:"Being ___, Nana saved every coupon and never wasted a penny."},
+{w:"chilly",l:1,d:"rather cold",s:["cool","nippy"],a:"warm",g:"cold",x:"Put on a sweater, because the evening air is ___."},
+{w:"scorching",l:1,d:"very, very hot",s:["blazing","sweltering"],a:"freezing",g:"hot",x:"The sand was so ___ that we hopped all the way to the water."},
+{w:"filthy",l:1,d:"very dirty",s:["grimy","grubby"],a:"spotless",g:"dirty",x:"After rolling in the mud, the dog was absolutely ___."},
+{w:"spotless",l:1,d:"perfectly clean",s:["gleaming","unstained"],a:"filthy",g:"clean",x:"The kitchen was ___ after we scrubbed every corner."},
+{w:"tidy",l:1,d:"neat and in order",s:["neat","orderly"],a:"messy",g:"clean",x:"Mom smiled when she saw my ___ bedroom with every toy put away."},
+{w:"feast",l:1,p:"noun",d:"a big, special meal",s:["banquet","spread"],a:"",g:"food",x:"For the holiday, Grandpa cooked a huge ___ with turkey and three pies."},
+{w:"nibble",l:1,p:"verb",d:"to eat with tiny bites",s:["munch","peck"],a:"gulp",g:"eat",x:"The rabbit began to ___ on a carrot, one tiny bite at a time."},
+{w:"giggle",l:1,p:"verb",d:"to laugh in a silly, bubbly way",s:["chuckle","snicker"],a:"",g:"laugh",x:"The twins began to ___ when the puppy licked their toes."},
+{w:"wobbly",l:1,d:"shaky and not steady",s:["shaky","unsteady"],a:"steady",g:"shake",x:"My baby tooth was so ___ that it fell out at lunch."},
+{w:"proud",l:1,d:"feeling good about something you did",s:["pleased","satisfied"],a:"ashamed",g:"proud",x:"Leah felt ___ when she finally rode her bike without training wheels."},
+{w:"jealous",l:1,d:"upset because someone has something you want",s:["envious","resentful"],a:"content",g:"jealous",x:"Tom felt ___ when his best friend got the exact bike he wanted."},
+{w:"lonely",l:1,d:"sad because you are alone",s:["alone","isolated"],a:"sociable",g:"sad lonely",x:"The new kid felt ___ until someone asked her to play tag."},
+{w:"clever",l:1,d:"smart and quick to learn",s:["smart","brainy"],a:"foolish",g:"smart",x:"The ___ crow dropped pebbles into the jar to raise the water."},
+{w:"foolish",l:1,d:"silly and not sensible",s:["silly","unwise"],a:"wise",g:"foolish",x:"It was ___ to go swimming right before the thunderstorm."},
+{w:"wise",l:1,d:"knowing a lot and making good choices",s:["sensible","thoughtful"],a:"foolish",g:"smart wise",x:"The ___ old turtle always knew the safest path through the swamp."},
+{w:"gentle",l:1,d:"kind, soft and careful",s:["tender","mild"],a:"rough",g:"kind soft",x:"Be ___ when you hold the baby chick in your hands."},
+{w:"rough",l:1,d:"bumpy and not smooth",s:["bumpy","coarse"],a:"smooth",g:"rough",x:"The ___ bark scratched my hands as I climbed the tree."},
+{w:"sticky",l:1,d:"covered with something gluey",s:["gooey","tacky"],a:"",g:"sticky",x:"My fingers were ___ after eating the honey sandwich."},
+{w:"noisy",l:1,d:"making lots of loud sounds",s:["loud","rowdy"],a:"quiet",g:"loud",x:"The ___ party next door kept us awake all night."},
+{w:"silent",l:1,d:"making no sound at all",s:["hushed","soundless"],a:"noisy",g:"quiet",x:"The classroom went ___ when the principal walked in."},
+{w:"crowded",l:1,d:"packed with too many people or things",s:["packed","jammed"],a:"empty",g:"full",x:"The bus was so ___ that we had to stand the whole way."},
+{w:"delicious",l:1,d:"tasting really good",s:["tasty","yummy"],a:"disgusting",g:"taste",x:"Grandma's ___ apple pie disappeared in five minutes."},
+{w:"disgusting",l:1,d:"really gross",s:["gross","revolting"],a:"delicious",g:"yuck",x:"The ___ smell of rotten eggs filled the whole room."},
+{w:"grab",l:1,p:"verb",d:"to take hold of something quickly",s:["snatch","grasp"],a:"release",g:"take",x:"Quick, ___ the rope before the boat floats away!"},
+{w:"toss",l:1,p:"verb",d:"to throw lightly",s:["throw","fling"],a:"catch",g:"throw",x:"Please ___ the ball gently to your little sister."},
+{w:"scurry",l:1,p:"verb",d:"to move quickly with small steps",s:["scamper","scuttle"],a:"",g:"move speed",x:"The mice began to ___ across the floor when the lights came on."},
+{w:"stroll",l:1,p:"verb",d:"to walk slowly and calmly",s:["amble","saunter"],a:"hurry",g:"walk slow",x:"On Sundays we like to ___ through the park and feed the ducks."},
+{w:"explore",l:1,p:"verb",d:"to travel around a place to discover things",s:["roam","search"],a:"",g:"explore",x:"Let's ___ the cave and see where the tunnel goes."},
+{w:"repair",l:1,p:"verb",d:"to fix something that is broken",s:["fix","mend"],a:"break",g:"fix",x:"Dad used glue to ___ the broken vase."},
+{w:"sob",l:1,p:"verb",d:"to cry loudly",s:["weep","wail"],a:"laugh",g:"cry",x:"The toddler began to ___ when his ice cream fell on the ground."},
+{w:"boast",l:1,p:"verb",d:"to brag about yourself",s:["brag","show off"],a:"",g:"brag",x:"Jake likes to ___ about how fast he can run."},
+{w:"rescue",l:1,p:"verb",d:"to save someone from danger",s:["save","free"],a:"abandon",g:"help",x:"The lifeguard swam out to ___ the swimmer caught in the waves."},
+{w:"protect",l:1,p:"verb",d:"to keep safe from harm",s:["guard","shield"],a:"endanger",g:"help",x:"Wear a helmet to ___ your head when you ride."},
+{w:"fluffy",l:1,d:"soft, light and puffy",s:["fuzzy","downy"],a:"",g:"soft",x:"The ___ kitten looked like a little cloud of fur."},
+{w:"slippery",l:1,d:"smooth or wet and hard to hold or stand on",s:["slick","slithery"],a:"",g:"slip",x:"Be careful, the ___ ice made everyone slide around."},
+{w:"tangled",l:1,d:"twisted together in a messy knot",s:["knotted","twisted"],a:"",g:"tangle",x:"My kite string got ___ in the tree branches."},
+{w:"sparkle",l:1,p:"verb",d:"to shine with little flashes of light",s:["glitter","twinkle"],a:"",g:"shine",x:"The stars began to ___ as the sky grew dark."},
+{w:"nasty",l:1,d:"very unpleasant or mean",s:["horrid","mean"],a:"pleasant",g:"mean",x:"The ___ witch cackled as she locked the children in the tower."},
+{w:"cheerful",l:1,d:"happy and bright",s:["sunny","chirpy"],a:"gloomy",g:"happy",x:"The ___ mail carrier whistled a song on every street."},
+{w:"brief",l:1,d:"lasting a short time",s:["short","fleeting"],a:"lengthy",g:"short",x:"Our break was ___, and then we got straight back to work."},
+{w:"dash",l:1,p:"verb",d:"to run fast for a short distance",s:["sprint","race"],a:"crawl",g:"move speed",x:"When the bell rang, the kids began to ___ out to recess."},
+{w:"greedy",l:1,d:"wanting more than your fair share",s:["grabby","piggish"],a:"generous",g:"greedy",x:"The ___ dragon wanted every coin in the kingdom for himself."},
+{w:"honest",l:1,d:"always telling the truth",s:["truthful","sincere"],a:"dishonest",g:"honest",x:"George was ___ and admitted that he broke the window."},
+{w:"fib",l:1,p:"noun",d:"a small lie",s:["lie","untruth"],a:"truth",g:"lie",x:"Saying you brushed your teeth when you didn't is telling a little ___."},
+{w:"fortunate",l:2,d:"lucky",s:["lucky","blessed"],a:"unlucky",g:"lucky",x:"We were ___ to find a parking spot right next to the zoo gate."},
+{w:"hesitate",l:2,p:"verb",d:"to pause because you are unsure",s:["pause","waver"],a:"",g:"unwilling",x:"Don't ___ to ask for help if you get stuck."},
+{w:"astonished",l:2,d:"very surprised",s:["amazed","stunned"],a:"unimpressed",g:"surprise",x:"We were ___ when the magician pulled a goose out of his hat."},
+{w:"disguise",l:2,p:"noun",d:"a costume that hides who you really are",s:["costume","mask"],a:"",g:"hide",x:"The spy put on a wig and glasses as her ___ so nobody would know her."},
+{w:"dreadful",l:2,d:"really terrible",s:["awful","horrible"],a:"wonderful",g:"bad",x:"The ___ storm knocked down trees all over town."},
+{w:"magnificent",l:2,d:"grand and very beautiful",s:["splendid","majestic"],a:"plain",g:"amazing beauty",x:"The ___ palace had golden towers and a thousand windows."},
+{w:"cooperate",l:2,p:"verb",d:"to work together",s:["collaborate","team up"],a:"compete",g:"team",x:"If we ___, we can finish building the fort before dark."},
+{w:"argue",l:2,p:"verb",d:"to disagree using angry words",s:["quarrel","bicker"],a:"agree",g:"argue",x:"My brothers always ___ about who gets the front seat."},
+{w:"predict",l:2,p:"verb",d:"to say what will happen in the future",s:["forecast","foresee"],a:"",g:"future",x:"Can you ___ who will win the race?"},
+{w:"complicated",l:2,d:"hard to understand because it has many parts",s:["complex","tricky"],a:"simple",g:"hard detail",x:"The robot kit had ___ instructions with two hundred tiny steps."},
+{w:"essential",l:2,d:"absolutely needed",s:["necessary","vital"],a:"unnecessary",g:"need",x:"Water is ___ for every living thing."},
+{w:"gradual",l:2,d:"happening slowly, little by little",s:["steady","unhurried"],a:"sudden",g:"slow",x:"The ___ slope of the hill made it an easy climb."},
+{w:"sudden",l:2,d:"happening quickly with no warning",s:["abrupt","unexpected"],a:"gradual",g:"sudden",x:"The ___ gust of wind blew my hat into the lake."},
+{w:"abandon",l:2,p:"verb",d:"to leave behind for good",s:["desert","forsake"],a:"keep",g:"leave",x:"The sailors had to ___ the sinking ship."},
+{w:"annoyed",l:2,d:"a little bit angry",s:["irritated","bothered"],a:"pleased",g:"angry",x:"I was ___ when my little brother kept poking me."},
+{w:"interrupt",l:2,p:"verb",d:"to break in while someone is talking",s:["cut in","butt in"],a:"",g:"talk",x:"Please don't ___ while your sister is telling her story."},
+{w:"mysterious",l:2,d:"strange and hard to explain",s:["puzzling","secretive"],a:"",g:"strange",x:"The ___ note on my desk had no name on it."},
+{w:"enthusiastic",l:2,d:"very excited and interested",s:["passionate","zealous"],a:"indifferent",g:"eager excited",x:"The ___ fans painted their faces and cheered the whole game."},
+{w:"capture",l:2,p:"verb",d:"to catch and hold",s:["catch","seize"],a:"release",g:"take",x:"The zookeepers worked all night to ___ the escaped monkey."},
+{w:"shabby",l:2,d:"old and worn out",s:["ragged","tattered"],a:"neat",g:"worn",x:"The ___ old coat had holes in both elbows."},
+{w:"glimmer",l:2,p:"verb",d:"to shine faintly",s:["flicker","glint"],a:"",g:"shine",x:"A tiny light began to ___ at the end of the dark tunnel."},
+{w:"prohibit",l:2,p:"verb",d:"to forbid by a rule",s:["forbid","ban"],a:"allow",g:"rule",x:"The pool rules ___ running near the water."},
+{w:"grumble",l:2,p:"verb",d:"to complain in a low, cranky voice",s:["complain","moan"],a:"",g:"complain",x:"Kids always ___ when it's time to clean their rooms."},
+{w:"compassion",l:2,p:"noun",d:"caring about other people's troubles",s:["sympathy","kindness"],a:"cruelty",g:"kind",x:"She showed ___ by sitting with the crying boy until he felt better."},
+{w:"imitate",l:2,p:"verb",d:"to copy the way someone acts or sounds",s:["copy","mimic"],a:"",g:"copy",x:"The parrot loves to ___ the sound of the doorbell."},
+{w:"humble",l:2,d:"not bragging about yourself",s:["modest","unassuming"],a:"boastful",g:"modest",x:"Even after winning, the ___ champion thanked her whole team."},
+{w:"reckless",l:2,d:"not caring about danger",s:["careless","wild"],a:"cautious",g:"risky",x:"Riding a bike down the stairs is ___ and dangerous."},
+{w:"route",l:2,p:"noun",d:"the way you travel from one place to another",s:["path","course"],a:"",g:"way",x:"We followed the ___ on the map to find the hidden waterfall."},
+{w:"journey",l:2,p:"noun",d:"a long trip",s:["trip","voyage"],a:"",g:"trip",x:"The ___ across the ocean took three whole weeks."},
+{w:"startle",l:2,p:"verb",d:"to surprise and scare someone suddenly",s:["alarm","frighten"],a:"soothe",g:"fear surprise",x:"Don't ___ the sleeping cat by clapping your hands."},
+{w:"soothe",l:2,p:"verb",d:"to calm someone down",s:["comfort","settle"],a:"upset",g:"calm",x:"Mom sang a soft song to ___ the crying baby."},
+{w:"swarm",l:2,p:"noun",d:"a big moving crowd of insects",s:["horde","cloud"],a:"",g:"group",x:"We ran when a whole ___ of bees buzzed out of the log."},
+{w:"pursue",l:2,p:"verb",d:"to chase after",s:["chase","follow"],a:"flee",g:"chase",x:"The police car sped off to ___ the robbers."},
+{w:"flee",l:2,p:"verb",d:"to run away from danger",s:["escape","bolt"],a:"pursue",g:"run",x:"The deer began to ___ when they heard the wolves howl."},
+{w:"eloquent",l:3,d:"speaking clearly and beautifully",s:["articulate","expressive"],a:"tongue-tied",g:"talk",x:"The ___ speaker made the whole audience laugh, cry and cheer."},
+{w:"tedious",l:3,d:"long and boring",s:["boring","monotonous"],a:"exciting",g:"boring",x:"Sorting five hundred buttons by color was so ___ that I nearly fell asleep."},
+{w:"gregarious",l:3,d:"loving to be around other people",s:["sociable","outgoing"],a:"shy",g:"social",x:"Our ___ puppy runs up to greet every single person at the park."},
+{w:"cantankerous",l:3,d:"grumpy and quick to argue",s:["crabby","quarrelsome"],a:"good-natured",g:"angry",x:"The ___ old pirate yelled at anyone who stepped on his deck."},
+{w:"trepidation",l:3,p:"noun",d:"a feeling of fear about what might happen",s:["dread","apprehension"],a:"confidence",g:"fear worry",x:"She opened the creaky attic door with great ___."},
+{w:"audacious",l:3,d:"very bold and daring",s:["daring","gutsy"],a:"meek",g:"brave",x:"The ___ squirrel stole a sandwich right out of my hand."},
+{w:"perplexed",l:3,d:"confused and puzzled",s:["baffled","stumped"],a:"",g:"confuse",x:"Dad looked ___ by the jigsaw puzzle that had no picture on the box."},
+{w:"lethargic",l:3,d:"sleepy, slow and lacking energy",s:["sluggish","listless"],a:"lively",g:"tired",x:"The ___ lion lay in the shade all afternoon without moving."},
+{w:"ingenious",l:3,d:"very clever and original",s:["inventive","imaginative"],a:"unimaginative",g:"smart",x:"Her plan to use a balloon to rescue the kitten was truly ___."},
+{w:"pristine",l:3,d:"perfectly clean, as if brand new",s:["untouched","immaculate"],a:"dirty",g:"clean",x:"The fresh snow was ___, without a single footprint."},
+{w:"arduous",l:3,d:"very hard and tiring",s:["grueling","strenuous"],a:"easy",g:"hard work",x:"Climbing the mountain was ___, but the view was worth it."},
+{w:"dubious",l:3,d:"unsure; doubting that something is true",s:["doubtful","skeptical"],a:"convinced",g:"doubt",x:"I was ___ when my brother said he saw a unicorn in the backyard."},
+{w:"futile",l:3,d:"useless; having no chance of working",s:["useless","pointless"],a:"useful",g:"useless",x:"Trying to stay dry in that rainstorm was ___, and we got soaked anyway."},
+{w:"prudent",l:3,d:"wise and careful about the future",s:["sensible","wise"],a:"unwise",g:"careful wise",x:"It was ___ to pack extra water for the long desert hike."},
+{w:"mediocre",l:3,d:"just okay; not very good",s:["average","so-so"],a:"excellent",g:"quality",x:"The pizza was ___, not terrible but not great either."},
+{w:"jovial",l:3,d:"cheerful and friendly",s:["merry","jolly"],a:"sullen",g:"happy",x:"The ___ baker laughed and handed every child a free cookie."},
+{w:"lavish",l:3,d:"rich, fancy and expensive",s:["luxurious","extravagant"],a:"plain",g:"rich fancy",x:"The king's party was ___, with fountains of chocolate and golden plates."},
+{w:"debris",l:3,p:"noun",d:"scattered pieces of something broken",s:["rubble","wreckage"],a:"",g:"mess",x:"After the storm, ___ from broken branches covered the yard."},
+{w:"clandestine",l:3,d:"done in secret",s:["secret","covert"],a:"open",g:"hide secret",x:"Their meeting in the treehouse was ___, so no grown-ups knew about it."},
+{w:"tenacious",l:3,d:"refusing to give up",s:["persistent","determined"],a:"",g:"goal",x:"The ___ ant tried again and again to drag the cracker up the hill."},
+{w:"haughty",l:3,d:"acting like you are better than others",s:["arrogant","snooty"],a:"humble",g:"proud brag",x:"The ___ princess refused to talk to anyone who wasn't royal."},
+{w:"naive",l:3,d:"trusting too easily because you lack experience",s:["gullible","innocent"],a:"worldly",g:"trust",x:"The ___ tourist believed the man who offered to sell her the moon."},
+{w:"spontaneous",l:3,d:"done suddenly without planning",s:["impulsive","unplanned"],a:"planned",g:"sudden",x:"Our beach trip was ___: we jumped in the car the moment the sun came out."},
+{w:"adversary",l:3,p:"noun",d:"an enemy or opponent",s:["opponent","rival"],a:"ally",g:"enemy",x:"The knight bowed to his ___ before the jousting match began."},
+{w:"resourceful",l:3,d:"good at finding clever ways to solve problems",s:["handy","creative"],a:"helpless",g:"smart",x:"The ___ campers built a shelter out of branches and leaves."},
+{w:"melancholy",l:3,d:"deeply and quietly sad",s:["sorrowful","wistful"],a:"joyful",g:"sad",x:"The ___ song made Grandma think of old friends she missed."},
+{w:"exuberant",l:3,d:"full of energy and happiness",s:["bubbly","high-spirited"],a:"subdued",g:"happy excited",x:"The ___ puppy bounced around the yard, wagging its whole body."},
+{w:"obsolete",l:3,d:"no longer used because it is out of date",s:["outdated","old-fashioned"],a:"modern",g:"old",x:"Floppy disks became ___ once everyone started saving files online."}
 ];
 // Default difficulty for a new player: "easy", "medium", "hard" or "mixed". Grown-ups can change it in Settings.
 const CONFIG={level:"medium"};
 const LV={easy:"enormous vivid timid drowsy hilarious vanish rapid sturdy eager grumpy curious loyal clumsy cozy polite rude swift gloomy whisper shiver gather damp hollow glance frantic stubborn grateful",
  hard:"abundant scarce reluctant bewildered resilient mischievous ponder baffle elated famished peculiar precise cunning meticulous ominous tranquil diligent vibrant elaborate inevitable persuade exasperated feeble jubilant scrutinize ambitious novice vigilant candid benevolent conspicuous frugal"};
 const LEVELS={easy:{n:"Easy",l:1,note:"Everyday words, like clumsy, cozy and stubborn"},medium:{n:"Medium",l:2,note:"Stretch words, like cautious, triumph and obstacle"},hard:{n:"Hard",l:3,note:"Big words, like meticulous, ominous and frugal"},mixed:{n:"Mixed",l:0,note:"A surprise mix from every level"}};
-W.forEach(o=>{o.p=o.p||"adjective";o.l=LV.easy.split(" ").includes(o.w)?1:LV.hard.split(" ").includes(o.w)?3:2});
+W.forEach(o=>{o.p=o.p||"adjective";o.l=o.l||(LV.easy.split(" ").includes(o.w)?1:LV.hard.split(" ").includes(o.w)?3:2)});
 const F=[{w:"bold",d:"brave and confident"},{w:"vast",d:"huge and wide, like the sky or the ocean"},{w:"calm",d:"peaceful and not upset"},{w:"wary",d:"watchful and careful about danger"},{w:"glum",d:"sad and gloomy"},{w:"lush",d:"full of thick, healthy green plants"},{w:"zeal",d:"great energy and excitement for something"},{w:"meek",d:"quiet, gentle and shy"},{w:"rash",d:"acting too fast without thinking"},{w:"dire",d:"very serious or terrible"}];
 const R={
  lib:{n:"The Library",kind:"Letter lock",c:"#ff5a3c",rounds:3,goal:"Read the clue, then spin each dial to spell the secret word."},
@@ -324,6 +432,21 @@ let S=null,fx=null,busy=false,db=null,dl=null,sync="local",DAYS=[];
 const cfg=Object.assign({level:CONFIG.level,player:""},store.get("wv-cfg")||{});
 if(!LEVELS[cfg.level])cfg.level="medium";
 const LOG=store.get("wv-log")||{};
+// ---------- extra word packs (written by Claude, saved locally and in the game's online storage) ----------
+const PACKS=store.get("wv-packs")||[];
+let smp=null,gen=null,genMsg="",draft="";
+const safe=v=>String(v==null?"":v).replace(/<[^>]*>/g,"").replace(/'/g,"’").replace(/[<>&"`\\]/g,"").replace(/\s+/g," ").trim();
+function clean(o){if(!o||typeof o!=="object")return null;
+ const w=String(o.w==null?"":o.w).trim().toLowerCase();if(!/^[a-z][a-z-]{1,19}$/.test(w)||W.some(q=>q.w===w))return null;
+ const sy=(Array.isArray(o.s)?o.s:[]).map(x=>safe(x).toLowerCase()).filter(x=>x&&x.length<25&&x!==w).slice(0,2);if(sy.length<2)return null;
+ const x=safe(o.x);if(x.split("___").length!==2||x.length>170||/\b(a|an) ___/i.test(x)||/^___/.test(x))return null;
+ const d=safe(o.d).replace(/\.$/,"");if(!d||d.length>110)return null;
+ let a=safe(o.a).toLowerCase().slice(0,24);if(a===w)a="";
+ let g=safe(o.g).toLowerCase().replace(/[^a-z ]/g,"").trim().split(" ").filter(Boolean).slice(0,3).join(" ")||w;
+ W.forEach(q=>{if(sy.includes(q.w)||q.s.some(z=>sy.includes(z))||q.s.includes(w))g+=" "+q.g.split(" ")[0]});
+ return{w,p:["adjective","verb","noun"].includes(o.p)?o.p:"adjective",l:[1,2,3].includes(+o.l)?+o.l:2,d,s:sy,a,g,x}}
+function addPack(pk){if(!pk||!Array.isArray(pk.words))return 0;let n=0;pk.words.forEach(o=>{const c=clean(o);if(c){W.push(c);n++}});return n}
+PACKS.forEach(addPack);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const nice=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})};
@@ -369,7 +492,7 @@ function vaultSVG(){
 }
 // ---------- game setup ----------
 function fresh(){
- const lv=LEVELS[cfg.level].l,pool=shuffle(W.map((_,i)=>i)).sort((a,b)=>lv?Math.abs(W[a].l-lv)-Math.abs(W[b].l-lv):0),used=new Set(),fits=(r,i)=>r.every(j=>!rel(W[j],W[i]));
+ const lv=LEVELS[cfg.level].l,fo=new Set(cfg.focus||[]),rank=i=>(fo.has(W[i].w)?0:10)+(lv?Math.abs(W[i].l-lv):0),pool=shuffle(W.map((_,i)=>i)).sort((a,b)=>rank(a)-rank(b)),used=new Set(),fits=(r,i)=>r.every(j=>!rel(W[j],W[i]));
  const power=[[],[]];
  for(const r of power)for(const i of pool){
   if(r.length===4)break;const o=W[i];
@@ -437,6 +560,23 @@ function fin(){
  <p class="msg" aria-live="polite">${S.msg}</p></section>`;
 }
 const mini=w=>{const o=W.find(q=>q.w===w)||F.find(q=>q.w===w);return `<div><b>${o.w}</b><span>${cap(o.d)}</span></div>`};
+function runGen(kind,list){
+ if(!smp||gen)return;
+ const lvTxt={easy:"easy (difficulty 1, everyday words an 8 to 9 year old is learning)",medium:"medium (difficulty 2, stretch words for a 10 to 11 year old)",hard:"hard (difficulty 3, challenging words for a strong 12 year old reader)",mixed:"a mix of easy, medium and hard"}[cfg.level];
+ const tagList=[...new Set(W.flatMap(o=>o.g.split(" ")))].join(", ");
+ const task=kind==="mine"?`Make cards for exactly these words that a parent typed. Skip any that are not real English words or are not suitable for a child: ${list.join(", ")}.`:`Create 20 new ${lvTxt} English vocabulary words. Do not use any of these words, which the game already has: ${W.map(o=>o.w).join(", ")}.`;
+ const prompt=`You write word cards for "The Word Vault", a vocabulary escape-room game for a 10-year-old.\n${task}\nRules for every card:\n- w: the word, lowercase, one word.\n- p: "adjective", "verb" or "noun".\n- l: difficulty 1 (easy), 2 (medium) or 3 (hard).\n- d: a short kid-friendly definition under 12 words, without the word itself and with no final period.\n- s: exactly 2 synonyms a 10-year-old knows (one or two words each).\n- a: one clear opposite, or "" if there is none.\n- g: 1 or 2 lowercase meaning tags; reuse these where they fit: ${tagList}.\n- x: one fun sentence for a 10-year-old that uses the word in exactly this form, with the word replaced by ___ (three underscores). Only this word should fit. Do not start the sentence with ___ and do not put "a" or "an" right before ___.\nReply with only a JSON array, for example: [{"w":"brisk","p":"adjective","l":2,"d":"quick and full of energy","s":["lively","quick"],"a":"sluggish","g":"speed","x":"The cold wind made our walk to school extra ___."}]`;
+ gen=new AbortController();genMsg="";render();
+ smp.json(prompt,{signal:gen.signal,cache:false}).then(arr=>{
+  const pk={id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:new Date().toISOString(),kind,level:cfg.level,words:[]};
+  const before=W.length;pk.words=(Array.isArray(arr)?arr:[]).slice(0,40);const n=addPack(pk);pk.words=W.slice(before);
+  if(n){PACKS.push(pk);store.set("wv-packs",PACKS);if(db)db.collection("packs").doc(pk.id).set(pk).catch(()=>{})}
+  if(kind==="mine"){const got=pk.words.map(o=>o.w).concat(list.filter(w=>W.some(o=>o.w===w)));cfg.focus=[...new Set(got)];store.set("wv-cfg",cfg);draft="";
+   genMsg=got.length?`Added ${n} new card${n===1?"":"s"}. Your ${got.length} words will come first in the next game.`:"None of those words could be made into cards. Check the spelling and try again."}
+  else genMsg=n?`Added ${n} new words! They'll show up in your next games.`:"No new words came back. Try again.";
+ },e=>{const c=e&&e.code;genMsg=c==="cancelled"?"Stopped. No words were added.":c==="not_granted"||c==="sampling_disabled"?"Claude wasn't allowed here, so no words were added.":c==="rate_limited"?"Claude is busy right now. Try again in a little while.":c==="invalid_json"?"Claude's answer came back jumbled. Try again.":"Couldn't reach Claude. Try again."}
+ ).finally(()=>{gen=null;if(S.pending&&S.pending.kind==="settings")render()});
+}
 function sheet(e){
  const rows=e.words.map((x,i)=>{const o=W.find(q=>q.w===x.w),ex=(o?o.x:x.x||"").replace("___",x.w);return `<tr><td class="n">${i+1}</td><td><b>${esc(x.w)}</b>${o?`<i>${o.p}</i>`:""}</td><td>${esc(cap(x.d||""))}${ex?`<div class="ex">“${esc(ex)}”</div>`:""}</td><td class="mine"></td></tr>`}).join("");
  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Word Vault words ${esc(e.date)}</title><style>body{font:15px/1.45 Georgia,serif;color:#1a1240;margin:32px}h1{font:900 28px Arial,sans-serif;margin:0}.sub{margin:4px 0 18px;color:#555}table{width:100%;border-collapse:collapse}th,td{border:1.5px solid #1a1240;padding:8px;vertical-align:top;text-align:left}th{background:#ffd23f;font-family:Arial,sans-serif}td.n{width:2em;text-align:center}i{display:block;color:#666;font-size:12px}.ex{color:#444;font-style:italic;margin-top:4px}td.mine{width:38%;height:70px}@media print{body{margin:12mm}tr{break-inside:avoid}.tip{display:none}}</style></head><body><h1>My Word Vault words</h1><p class="sub">${esc(e.player)} · ${esc(nice(e.date))} · ${e.words.length} words mastered</p><table><thead><tr><th>#</th><th>Word</th><th>What it means</th><th>Write your own sentence</th></tr></thead><tbody>${rows}</tbody></table><p class="sub tip" style="margin-top:18px">Press Ctrl+P (or Cmd+P) to print this page.</p></body></html>`;
@@ -461,6 +601,11 @@ function modal(){
  if(p.kind==="settings"){const lvNow=S.level||"medium";h=`<h3>Grown-up settings</h3><p class="lbl">Word difficulty</p><div class="lv">${Object.entries(LEVELS).map(([k,v])=>`<button class="opt ${cfg.level===k?"on":""}" data-act="lvl" data-k="${k}" aria-pressed="${cfg.level===k}"><b>${v.n}</b><span>${v.note}</span></button>`).join("")}</div>
   <label class="lbl" for="pname">Player name for the word log</label><input id="pname" maxlength="24" value="${esc(cfg.player)}" placeholder="Explorer" autocomplete="off">
   <p class="small">${cfg.level!==lvNow?`This game is on ${LEVELS[lvNow].n}. The new level starts with the next game.`:`This game is on ${LEVELS[lvNow].n}.`}</p>
+  <p class="lbl">Grow the word list</p><p class="small">${W.length} words: ${W.filter(o=>o.l===1).length} easy, ${W.filter(o=>o.l===2).length} medium, ${W.filter(o=>o.l===3).length} hard.</p>
+  ${smp?(gen?`<p class="small">Claude is writing word cards. This can take up to a minute.</p><button class="big sm ghost" data-act="stopgen">Stop</button>`:`<button class="big sm" data-act="gen">Add 20 new ${LEVELS[cfg.level].n.toLowerCase()} words with Claude</button>
+  <label class="lbl" for="mywords">Or add your own list, like this week's spelling words</label><textarea id="mywords" rows="3" placeholder="curious, glisten, enormous">${esc(draft)}</textarea><button class="big sm ghost" data-act="mine">Make cards for my words</button>`):`<p class="small">Open the game in Claude to add more words.</p>`}
+  ${genMsg?`<p class="small"><b>${esc(genMsg)}</b></p>`:""}
+  ${cfg.focus&&cfg.focus.length?`<p class="small">Your own list (${cfg.focus.length} words) comes first in every new game. <button class="link dark" data-act="unfocus">Stop using it</button></p>`:""}
   <div class="row">${cfg.level!==lvNow?`<button class="big" data-act="again">Start a ${LEVELS[cfg.level].n} game now</button>`:""}<button class="big ghost" data-act="close">Done</button></div>`}
  if(p.kind==="restart")h=`<h3>Start a new game?</h3><p>You'll get a fresh set of words, and this escape will be lost.</p><div class="row"><button class="big" data-act="again">New game</button><button class="big ghost" data-act="close">Keep playing</button></div>`;
  return `<div class="modal"><div class="card" role="dialog" aria-modal="true">${h}</div></div>`;
@@ -533,6 +678,10 @@ const act={
  close(){const p=S.pending;S.pending=p&&(p.kind==="log"||p.kind==="settings")?p.prev||null:null;if(p&&p.kind==="key")S.say="";render()},
  log(){if(S.pending&&S.pending.kind==="log")return;S.pending={kind:"log",prev:S.pending&&S.pending.kind!=="settings"?S.pending:null};render()},
  settings(){if(S.pending&&S.pending.kind==="settings")return;S.pending={kind:"settings",prev:S.pending&&S.pending.kind!=="log"?S.pending:null};render()},
+ gen(){runGen("level")},
+ mine(){const list=[...new Set(draft.toLowerCase().split(/[^a-z-]+/).filter(x=>x.length>1))].slice(0,30);if(!list.length){genMsg="Type some words first, separated by commas.";return render()}runGen("mine",list)},
+ stopgen(){gen&&gen.abort()},
+ unfocus(){cfg.focus=[];store.set("wv-cfg",cfg);render()},
  lvl(b){cfg.level=b.dataset.k;store.set("wv-cfg",cfg);sfx.tap();render()},
  print(b,j){const e=DAYS[j];if(!e)return;const m=$("#logmsg");
   if(dl){dl.save({filename:`word-vault-${pid()}-${e.date}.html`,data:sheet(e)}).then(()=>{m.textContent="Saved! Open the file and print it."},er=>{m.textContent=er&&er.code==="declined"?"Download cancelled.":"This device can't save files here. Try a computer or a browser."});return}
@@ -546,16 +695,22 @@ const act={
  again(){S=fresh();S.pending=null;render();scrollTo(0,0)}
 };
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled||busy)return;const f=act[b.dataset.act];if(f)f(b,+b.dataset.j)});
-document.addEventListener("input",e=>{if(e.target.id==="pname"){cfg.player=e.target.value.trim().slice(0,24);store.set("wv-cfg",cfg)}});
+document.addEventListener("input",e=>{if(e.target.id==="mywords")draft=e.target.value;if(e.target.id==="pname"){cfg.player=e.target.value.trim().slice(0,24);store.set("wv-cfg",cfg)}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.pending&&S.pending.kind!=="word"&&S.pending.kind!=="pairs"&&S.pending.kind!=="intro")act.close()});
 function start(d){
  const saved=store.get("wv-state");
- S=d&&d.rooms?d:saved&&saved.v===1&&saved.rooms?saved:fresh();
+ const ok=g=>g&&g.rooms&&g.words&&[...g.words.lib,...g.words.lab,...g.words.clock,...g.words.power.flat()].every(i=>i<W.length);
+ S=d&&ok(d)?d:saved&&saved.v===1&&ok(saved)?saved:fresh();
  render();
  setInterval(()=>{if(S.screen!=="win"&&!(S.pending&&S.pending.kind==="intro")&&document.visibilityState==="visible"){S.t++;$("#time").textContent=fmt(S.t);if(S.t%5===0)store.set("wv-state",S)}},1000);
 }
 if(window.claude&&window.claude.use){
- window.claude.use("db").then(x=>{db=x;if(db)db.collection("log").onSnapshot(mergeRemote,()=>{sync="error"})}).catch(()=>{});
+ window.claude.use("db").then(x=>{db=x;if(!db)return;db.collection("log").onSnapshot(mergeRemote,()=>{sync="error"});
+  let firstP=true;db.collection("packs").onSnapshot(snap=>{const have=new Set(PACKS.map(p=>p.id));let add=0;
+   snap.docs.forEach(d=>{if(have.has(d.id))return;const v=d.data();if(!v||!Array.isArray(v.words))return;const pk={id:d.id,at:String(v.at||""),kind:String(v.kind||""),level:String(v.level||""),words:[]};const before=W.length;addPack({words:v.words});pk.words=W.slice(before);PACKS.push(pk);add++});
+   if(firstP){firstP=false;const seen=new Set(snap.docs.map(d=>d.id));PACKS.forEach(pk=>{if(!seen.has(pk.id))db.collection("packs").doc(pk.id).set(pk).catch(()=>{})})}
+   if(add){store.set("wv-packs",PACKS);if(S&&S.pending&&S.pending.kind==="settings")render()}},()=>{})}).catch(()=>{});
+ window.claude.use("sample").then(x=>{smp=x;if(S&&S.pending&&S.pending.kind==="settings")render()}).catch(()=>{});
  window.claude.use("downloads").then(x=>{dl=x;if(S&&S.pending&&S.pending.kind==="log")render()}).catch(()=>{});
 }
 window.claude?.hot?.snapshot?.(()=>S);
