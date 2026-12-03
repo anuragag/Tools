@@ -7,198 +7,201 @@
 <link rel="artifact-thumbnail" href="thumb.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
-/* VOICE   occasion: a bright, cheeky escape-room board game for a 10-year-old
-   IDEA    a cartoon vault mansion: four coloured doors each hide a lettered key; the keys crack the great vault
-   PICTURE the steel vault door with four key slots and the four arched doors; inside, each room is a toy puzzle (dials, potions, gears, wires)
-   COLOUR  cobalt wallpaper ground, thick ink outlines, sunshine yellow, tomato, teal, amber, bubblegum pink
-   TYPE    Lilita One display + Nunito text
-   LAYOUT  laptop: vault left, owl and doors right; phone: title, vault, doors 2x2; rooms are one ink-outlined game board */
-:root{color-scheme:light;--wall:#2346e0;--ink:#1a1240;--paper:#fff;--sun:#ffd23f;--ok:#14b86e;--bad:#ff4d3d;--soft:#f1efff}
-:root[data-theme=dark]{--wall:#1a33b0}
+/* VOICE   occasion: a moody, grown-up escape room that a 10-year-old feels clever in
+   IDEA    a locked study after dark: a real steel vault door, a bookcase, a lab bench, a grandfather clock and a fuse cabinet
+   PICTURE the full-screen three.js room; each puzzle opens as a smoked-glass instrument panel beside the object it belongs to
+   COLOUR  near-black warm room, smoked glass, bone-white text, aged brass for actions; muted oxblood, verdigris, ochre and steel blue mark the four rooms
+   TYPE    Barlow Condensed for titles and readouts, Barlow for text, Special Elite for notes found in the room
+   LAYOUT  laptop: scene fills the screen, panel docks right; phone: scene on top, panel rises as a bottom sheet */
+:root{color-scheme:dark;--bg:#0b0a09;--glass:rgba(18,17,16,.84);--glass2:rgba(255,255,255,.055);--line:rgba(255,255,255,.14);--ink:#efe9df;--mute:#ada497;--brass:#d4af66;--ok:#62c793;--bad:#ea735e}
 *{box-sizing:border-box;min-width:0}
-html,body{min-height:100%}
-body{margin:0;background-color:var(--wall);background-image:radial-gradient(circle at 14px 14px,rgba(255,255,255,.1) 2.5px,transparent 3.5px);background-size:28px 28px;color:#fff;font:600 16px/1.5 "Nunito",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 30%,#2a231c,#0b0a09 70%) fixed;color:var(--ink);font:500 16px/1.5 "Barlow",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
-h1,h2,h3{font-family:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;max-width:1240px;margin:0 auto;padding:14px max(16px,4vw) 6px}
-.logo{font-size:clamp(30px,5.5vw,44px);flex:1 1 auto;text-shadow:0 4px 0 var(--ink)}
-.stats{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:rgba(255,255,255,.16);border:0;border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px;white-space:nowrap;min-height:40px;display:inline-flex;align-items:center;gap:6px}
-.chip b{font-variant-numeric:tabular-nums}
-button.chip:hover{background:rgba(255,255,255,.26)}
-main{max-width:1240px;margin:0 auto;padding:10px max(16px,4vw) 40px}
-.big{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 26px;background:var(--sun);color:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink);font-weight:900;font-size:18px;transition:transform .08s,box-shadow .08s}
-.big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
-.big:disabled{background:#c9c6dd;cursor:default;transform:none}
-.big.ghost{background:#fff}
-.link{background:none;border:0;color:#fff;text-decoration:underline;font-weight:800;padding:10px;min-height:44px}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0;letter-spacing:-.01em;text-wrap:balance}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:0}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:1}
+#labels.off{display:none}
+.tag3d{position:absolute;left:0;top:0;pointer-events:auto;display:grid;gap:0;padding:7px 12px 8px;border-radius:10px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:left;white-space:nowrap;transition:background .2s,border-color .2s}
+.tag3d b{font:600 17px/1.1 "Barlow Condensed",sans-serif}
+.tag3d span{font-size:13px;color:var(--mute)}
+.tag3d.hot,.tag3d:hover{border-color:var(--brass);background:rgba(40,33,24,.92)}
+.tag3d.done span{color:var(--ok)}
+.bar{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px max(16px,3vw) 22px;background:linear-gradient(rgba(8,7,6,.85),rgba(8,7,6,0));pointer-events:none}
+.bar>*{pointer-events:auto}
+.logo{font-size:clamp(26px,4vw,34px);flex:1 1 auto;font-weight:700}
+.stats{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--glass);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-weight:600;font-size:14px;white-space:nowrap;min-height:36px;display:inline-flex;align-items:center;gap:6px;color:var(--mute);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.chip b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+button.chip:hover{border-color:var(--brass)}
+main{position:relative;z-index:2;pointer-events:none;min-height:100%}
+main>*{pointer-events:auto}
+.big{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;background:linear-gradient(#e4c481,#b88b3c);color:#1d150a;border:0;border-radius:10px;box-shadow:inset 0 1px rgba(255,255,255,.45),0 3px 12px rgba(0,0,0,.45);font-weight:700;font-size:17px;transition:filter .15s,transform .08s}
+.big:hover{filter:brightness(1.08)}
+.big:active{transform:translateY(1px)}
+.big:disabled{background:rgba(255,255,255,.08);color:var(--mute);box-shadow:none;cursor:default}
+.big.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.big.ghost:hover{border-color:var(--brass)}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;font-weight:600;padding:10px;min-height:44px}
+.link.dark{color:var(--ink);padding:4px;min-height:0}
+.note{font:17px/1.45 "Special Elite","Courier New",monospace;color:#e7dcc6;margin:0}
 /* hub */
-.hub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:center;padding-top:8px}
-.vbox{display:grid;justify-items:center;gap:18px}
-.vault{width:min(100%,430px);height:auto;display:block;filter:drop-shadow(0 6px 0 var(--ink))}
-.vault.ready{animation:glow 1.6s ease-in-out infinite}
-.vl{font:30px "Lilita One",sans-serif;fill:#fff;paint-order:stroke;stroke:#1a1240;stroke-width:5px}
-.vn{font:15px "Lilita One",sans-serif;fill:#fff}
-.wheel{transform-origin:150px 150px;transform-box:view-box}
-.vault.open .wheel{animation:spin 1.2s cubic-bezier(.5,0,.3,1) forwards}
-.owlrow{display:flex;align-items:flex-end;gap:12px;margin-bottom:18px}
-.owl{width:96px;flex:none;height:auto}
-.owl .lid{transform-origin:50px 40px;transform-box:view-box;animation:blink 5s infinite}
-.bubble{position:relative;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:12px 16px;margin:0 0 18px;font-weight:800;font-size:17px}
-.bubble::before{content:"";position:absolute;left:-14px;bottom:14px;border:10px solid transparent;border-right:14px solid var(--ink);border-left:0}
-.doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}
-.door{background:none;border:0;padding:0;display:grid;gap:4px;text-align:center;color:#fff}
-.arch{position:relative;display:block;height:clamp(130px,19vw,190px);background:var(--c);border:4px solid var(--ink);border-radius:999px 999px 12px 12px;box-shadow:0 6px 0 var(--ink);transition:transform .15s}
-.door:hover .arch{transform:translateY(-4px) rotate(-1deg)}
-.panel{position:absolute;inset:16% 20% 26%;border:3px solid rgba(26,18,64,.22);border-radius:999px 999px 8px 8px;display:grid;place-items:center;background:rgba(255,255,255,.12)}
-.panel svg{width:46%;max-width:56px;fill:#fff}
-.knob{position:absolute;right:9%;top:56%;width:16px;height:16px;border-radius:50%;background:var(--sun);border:3px solid var(--ink)}
-.gotkey{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);background:var(--sun);color:var(--ink);border:3px solid var(--ink);border-radius:12px;font:24px "Lilita One",sans-serif;padding:0 12px}
-.door.done .panel{opacity:.55}
-.dn{font:22px "Lilita One",sans-serif;margin-top:8px}
-.ds{font-size:14px;font-weight:800;opacity:.9}
-.st{color:var(--sun);font-size:20px;letter-spacing:2px}.st .off{color:rgba(255,255,255,.3)}
-.foot{text-align:center;margin:18px 0 0}
-/* rooms */
-.room,.win{background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);overflow:hidden;max-width:900px;margin:8px auto 0}
-.rtop{display:flex;align-items:center;gap:10px;background:var(--c);border-bottom:4px solid var(--ink);padding:10px 12px}
+.hud{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 24px),860px);background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:12px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.rooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rb{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 10px;text-align:left;background:var(--glass2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:54px}
+.rb:hover{border-color:var(--c)}
+.rb i{grid-row:span 2;width:10px;height:10px;border-radius:50%;background:#ff4b2b;box-shadow:0 0 8px #ff4b2b}
+.rb.done i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.rb b{font:600 18px/1.1 "Barlow Condensed",sans-serif}
+.rb span{font-size:13px;color:var(--mute)}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+/* panels */
+.panel{position:fixed;z-index:2;right:16px;top:74px;bottom:16px;width:min(540px,46vw);overflow:auto;background:var(--glass);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.5);animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+.rtop{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(18,17,16,.92);border-bottom:1px solid var(--line)}
 .rt{flex:1;text-align:center}
-.rt h2{font-size:clamp(24px,4.5vw,34px)}
-.pips{display:flex;justify-content:center;gap:6px;margin-top:4px}
-.pips i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:rgba(255,255,255,.5)}
-.pips i.on{background:var(--ink)}.pips i.now{background:#fff}
-.back,.hint{min-height:44px;background:#fff;border:3px solid var(--ink);border-radius:12px;font-weight:900;padding:4px 10px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-.hint svg{width:22px}
-.hint b{background:var(--ink);color:#fff;border-radius:8px;padding:0 7px;font-size:14px}
-.goal{margin:0;padding:14px clamp(14px,3vw,28px) 0;font-weight:800;font-size:17px;text-align:center}
-.stage{padding:14px clamp(12px,3vw,28px) 6px;display:grid;justify-items:center;gap:14px}
-.msg{min-height:3em;margin:0;padding:4px clamp(14px,3vw,28px) 18px;text-align:center;font-weight:800}
-.lbl{font-size:14px;font-weight:900;color:#5b5480;margin:0}
-.clue{background:var(--soft);border:3px solid var(--ink);border-radius:16px;padding:10px 18px;text-align:center;width:min(100%,520px)}
-.def{font:clamp(22px,4vw,28px)/1.15 "Lilita One",sans-serif;margin:2px 0}
-.meta{margin:0;font-weight:800;color:#5b5480}
-.lockbody{position:relative;isolation:isolate;background:var(--ink);border-radius:22px;padding:14px 10px;margin-top:40px;width:min(100%,540px)}
-.lockbody::before{content:"";position:absolute;left:50%;top:-38px;width:120px;height:52px;transform:translateX(-50%);border:12px solid #9aa2b8;border-bottom:0;border-radius:60px 60px 0 0;z-index:-1}
+.rt h2{font-size:clamp(24px,3vw,30px)}
+.pips{display:flex;justify-content:center;gap:6px;margin-top:5px}
+.pips i{width:18px;height:4px;border-radius:2px;background:rgba(255,255,255,.18)}
+.pips i.on{background:var(--c)}.pips i.now{background:var(--ink)}
+.back,.hint{min-height:44px;background:var(--glass2);border:1px solid var(--line);border-radius:10px;font-weight:600;padding:4px 12px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.back:hover,.hint:hover{border-color:var(--brass)}
+.hint svg{width:20px;color:var(--brass)}
+.hint b{background:rgba(255,255,255,.12);border-radius:6px;padding:0 7px;font-size:14px}
+.goal{margin:0;padding:14px clamp(14px,3vw,26px) 0;font-weight:500;color:var(--mute);text-align:center}
+.stage{padding:14px clamp(12px,3vw,26px) 6px;display:grid;justify-items:center;gap:16px}
+.msg{min-height:3em;margin:0;padding:4px clamp(14px,3vw,26px) 18px;text-align:center;font-weight:600}
+.lbl{font-size:14px;font-weight:600;color:var(--mute);margin:0}
+.clue{background:var(--glass2);border:1px solid var(--line);border-radius:12px;padding:12px 18px;text-align:center;width:100%}
+.def{font:600 clamp(23px,3vw,28px)/1.15 "Barlow Condensed",sans-serif;margin:4px 0}
+.meta{margin:0;color:var(--mute);font-size:15px}
+.lockbody{position:relative;isolation:isolate;background:linear-gradient(#34383e,#17191c);border:1px solid #000;box-shadow:inset 0 1px rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.5);border-radius:18px;padding:14px 10px;margin-top:40px;width:100%}
+.lockbody::before{content:"";position:absolute;left:50%;top:-38px;width:120px;height:52px;transform:translateX(-50%);border:11px solid #8f959c;border-bottom:0;border-radius:60px 60px 0 0;z-index:-1;box-shadow:inset 0 2px 2px rgba(255,255,255,.3)}
 .dials{display:flex;gap:5px;justify-content:center}
-.dial{flex:1 1 0;max-width:60px;display:grid;gap:4px}
-.dial button{border:0;border-radius:8px;background:#3a2f78;color:#fff;min-height:38px;font-size:14px;padding:0}
-.dial .lw{min-height:62px;background:linear-gradient(#fff,#e4e0f7);color:var(--ink);font:clamp(22px,6vw,32px) "Lilita One",sans-serif;text-transform:uppercase}
-.dial.ok .lw{background:var(--ok);color:#fff}
-.dial.ok button:not(.win){opacity:.3}
-.potwrap{position:relative;width:min(100%,360px);text-align:center}
-.potlabel{display:grid;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 14px;position:relative;z-index:1;margin-bottom:-8px}
-.potlabel b{font:clamp(26px,5vw,34px) "Lilita One",sans-serif;text-transform:uppercase;color:var(--c)}
-.potlabel span{font-weight:800;font-size:15px}
-.pot{width:100%;height:auto;display:block}
-.bub{animation:rise 1.2s ease-in infinite}
-.bottles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(100%,560px)}
-.bottle{background:none;border:0;padding:0;display:grid;justify-items:center;gap:2px}
-.bottle svg{width:58px;height:auto;transition:transform .3s}
+.dial{flex:1 1 0;max-width:56px;display:grid;gap:4px}
+.dial button{border:0;border-radius:6px;background:rgba(255,255,255,.07);color:var(--mute);min-height:36px;font-size:13px;padding:0}
+.dial button:hover{color:var(--ink)}
+.dial .lw{min-height:64px;background:linear-gradient(90deg,#5b4826,#c9a35a 30%,#f2dfa4 50%,#c9a35a 70%,#5b4826);color:#24190a;font:700 clamp(24px,5vw,32px) "Barlow Condensed",sans-serif;text-transform:uppercase;box-shadow:inset 0 6px 8px rgba(0,0,0,.45),inset 0 -6px 8px rgba(0,0,0,.45)}
+.dial.ok .lw{background:linear-gradient(90deg,#1d4a33,#4fae7c 30%,#a5e6c2 50%,#4fae7c 70%,#1d4a33);color:#0c2117}
+.dial.ok button:not(.lw){opacity:.25}
+.potwrap{display:grid;justify-items:center;gap:6px;width:100%}
+.potlabel{display:grid;text-align:center}
+.potlabel b{font:700 clamp(32px,5vw,42px)/1 "Barlow Condensed",sans-serif;color:var(--brass)}
+.potlabel span{color:var(--mute)}
+.beaker{width:150px;height:auto}
+.bottles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
+.bottle{background:none;border:0;padding:0;display:grid;justify-items:center;gap:4px}
+.bottle svg{width:52px;height:auto;transition:transform .3s}
 .bottle:hover svg{transform:rotate(-8deg)}
-.tag{background:#fff;border:3px solid var(--ink);border-radius:10px;padding:4px 8px;font-weight:900;font-size:15px;overflow-wrap:anywhere;width:100%}
-.bottle.used{opacity:.3}.bottle.used svg{transform:translateY(-10px) rotate(-130deg)}
-.bottle.gone{opacity:.35;filter:grayscale(1)}.bottle.gone .tag{text-decoration:line-through}
-.count,.sent{margin:0;font-weight:800}
-.clockrow{display:flex;align-items:center;gap:16px;width:min(100%,640px)}
-.clk{width:96px;flex:none}
+.tag{background:var(--glass2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-weight:600;font-size:15px;overflow-wrap:anywhere;width:100%}
+.bottle:hover .tag{border-color:var(--c)}
+.bottle.used{opacity:.35}.bottle.used svg{transform:translateY(-8px) rotate(-120deg)}
+.bottle.used .tag{border-color:var(--ok);color:var(--ok)}
+.bottle.gone{opacity:.3}.bottle.gone .tag{text-decoration:line-through}
+.count{margin:0;color:var(--mute)}
+.clockrow{display:flex;align-items:center;gap:16px;width:100%}
+.clk{width:92px;flex:none}
 .clk .hm,.clk .mn{transform-origin:50px 50px;transform-box:view-box}
 .clk.go .mn{animation:spin .5s linear 3}.clk.go .hm{animation:spin 1.5s linear}
-.sent{font-size:clamp(19px,3.6vw,24px);line-height:1.4;background:var(--soft);border:3px solid var(--ink);border-radius:16px;padding:12px 16px;flex:1}
-.blank{display:inline-block;min-width:5.5em;border-bottom:4px dashed var(--c);height:1.1em;vertical-align:-2px}
-.blank.fill{height:auto;border:0;background:var(--c);color:var(--ink);border-radius:8px;padding:0 8px;min-width:0}
-.gears{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,560px)}
-.gear{display:flex;align-items:center;gap:10px;min-height:58px;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:6px 12px;font-weight:900;font-size:18px;text-align:left;overflow-wrap:anywhere}
-.gear .cog{width:34px;flex:none;color:var(--c)}
-.gear:hover .cog{transform:rotate(30deg)}
-.gear.gone{opacity:.35;box-shadow:none;text-decoration:line-through}
-.gear.spin{background:var(--c)}.gear.spin .cog{color:var(--ink);animation:spin .6s linear infinite}
-.bulbs{display:flex;gap:14px;justify-content:center}
-.bulb{width:42px;height:auto}
-.bulb.on{animation:pop .4s}
-.wires{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;width:min(100%,560px)}
-.col{display:grid;gap:10px;align-content:start}
+.sent{margin:0;font:19px/1.45 "Special Elite","Courier New",monospace;color:#ece2cc;background:var(--glass2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;flex:1}
+.blank{display:inline-block;min-width:5.5em;border-bottom:2px dashed var(--c);height:1.1em;vertical-align:-2px}
+.blank.fill{height:auto;border:0;background:var(--c);color:#14100a;border-radius:4px;padding:0 6px;min-width:0;font-family:"Barlow Condensed",sans-serif;font-weight:700}
+.gears{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.gear{display:flex;align-items:center;gap:10px;min-height:56px;background:var(--glass2);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:600;font-size:18px;text-align:left;overflow-wrap:anywhere}
+.gear:hover{border-color:var(--c)}
+.gear .cog{width:30px;flex:none;color:#9aa1aa;transition:transform .3s}
+.gear:hover .cog{transform:rotate(40deg)}
+.gear.gone{opacity:.3;text-decoration:line-through}
+.gear.spin{border-color:var(--ok);color:var(--ok)}.gear.spin .cog{color:var(--ok);animation:spin .7s linear infinite}
+.bulbs{display:flex;gap:16px;justify-content:center}
+.bulb{width:38px;height:auto}
+.wires{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;width:100%}
+.col{display:grid;gap:8px;align-content:start}
 .col .lbl{text-align:center}
-.plug{position:relative;min-height:54px;background:var(--soft);border:3px solid var(--ink);border-radius:14px;font-weight:900;font-size:18px;padding:6px 10px;overflow-wrap:anywhere}
-.plug::after{content:"";position:absolute;top:50%;right:-11px;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#9aa2b8;border:3px solid var(--ink)}
-.plug.r::after{right:auto;left:-11px}
-.plug.sel{background:var(--c);transform:scale(1.04)}
-.plug.m{background:var(--m);color:var(--ink)}.plug.m::after{background:var(--sun)}
-.fwrap{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:24px;align-items:center;width:100%}
-.fwrap .vault{width:100%}
-.fwrap .goal{padding:0;text-align:left}
-.slots,.tiles{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-.slot,.tile{width:64px;height:72px;border-radius:14px;font:36px "Lilita One",sans-serif;display:grid;place-items:center}
-.slot{background:var(--soft);border:3px dashed var(--ink)}
-.slot.full{border-style:solid;background:var(--sun)}
-.tile{background:var(--sun);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
-.tile:disabled{opacity:.2;box-shadow:none}
+.plug{position:relative;min-height:52px;background:var(--glass2);border:1px solid var(--line);border-radius:10px;font-weight:600;font-size:17px;padding:6px 10px;overflow-wrap:anywhere}
+.plug::after{content:"";position:absolute;top:50%;right:-15px;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#555b62;border:2px solid #23262a}
+.plug.r::after{right:auto;left:-15px}
+.plug:hover{border-color:var(--c)}
+.plug.sel{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 18px color-mix(in srgb,var(--c) 45%,transparent)}
+.plug.m{border-color:var(--m);background:color-mix(in srgb,var(--m) 22%,transparent)}.plug.m::after{background:#ffc35a;box-shadow:0 0 8px #ffc35a}
+.fwrap{display:grid;gap:12px;width:100%;text-align:center;justify-items:center}
+.slots,.tiles{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap;justify-content:center}
+.slot,.tile{width:62px;height:72px;border-radius:10px;font:700 38px "Barlow Condensed",sans-serif;display:grid;place-items:center}
+.slot{background:rgba(0,0,0,.35);border:1px dashed rgba(255,255,255,.3)}
+.slot.full{border:0;background:linear-gradient(#e7cf92,#b98d3f);color:#24190a}
+.tile{background:linear-gradient(#e7cf92,#b98d3f);color:#24190a;border:0;box-shadow:inset 0 1px rgba(255,255,255,.5),0 4px 10px rgba(0,0,0,.5)}
+.tile:disabled{opacity:.15;box-shadow:none}
 /* modal */
-.modal{position:fixed;inset:0;z-index:40;background:rgba(14,10,50,.66);display:grid;place-items:center;padding:16px;animation:fade .2s}
-.card{background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);padding:22px;width:min(100%,460px);max-height:calc(100% - 16px);overflow:auto;text-align:center;display:grid;gap:12px;justify-items:center;animation:pop .3s}
-.card h3{font-size:clamp(26px,5vw,32px)}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(5,4,3,.6);display:grid;place-items:center;padding:16px;animation:fade .25s;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.card{background:rgba(22,20,18,.96);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.6);padding:24px;width:min(100%,480px);max-height:calc(100% - 16px);overflow:auto;text-align:center;display:grid;gap:12px;justify-items:center;animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+.card h3{font-size:clamp(28px,4vw,34px)}
 .card p{margin:0}
-.card .owl{width:110px}
-.tips{text-align:left;margin:0;padding-left:20px;font-weight:800}
+.card .note{text-align:left;background:#e9e0cc;color:#2a2219;border-radius:4px;padding:18px 18px 16px;box-shadow:0 8px 24px rgba(0,0,0,.4);transform:rotate(-.6deg)}
+.tips{text-align:left;margin:0;padding-left:20px;color:var(--mute)}
+.small{font-size:14px;color:var(--mute);margin:0}
 .wc{display:grid;gap:6px;justify-items:center}
-.wc h3{font-size:clamp(36px,8vw,48px);color:#e0352a}
-.pos{font-style:italic;color:#5b5480}
-.ex{background:var(--soft);border-radius:12px;padding:10px 14px}
-.sa span{font-weight:900;color:#5b5480}
-.pairs{display:grid;gap:10px;width:100%}
-.pairs div{background:var(--soft);border-radius:12px;padding:8px 12px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;align-items:baseline}
-.pairs small{flex-basis:100%;color:#5b5480;font-size:14px}
-.key{width:min(100%,240px)}
-.kl{font:34px "Lilita One",sans-serif;fill:#1a1240}
-.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-.haul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;width:100%;text-align:left}
-.haul div{background:var(--soft);border:2px solid var(--ink);border-radius:12px;padding:8px 12px}
-.haul b{display:block;font:20px "Lilita One",sans-serif}
-.haul span{font-size:14px}
-.small{font-size:14px;color:#5b5480;margin:0}
+.wc h3{font-size:clamp(40px,7vw,52px);color:var(--brass)}
+.pos{font-style:italic;color:var(--mute)}
+.ex{font-family:"Special Elite","Courier New",monospace;background:var(--glass2);border-radius:10px;padding:10px 14px}
+.ex b{color:var(--brass);font-weight:400}
+.sa span{font-weight:600;color:var(--mute)}
+.pairs{display:grid;gap:8px;width:100%}
+.pairs div{background:var(--glass2);border-radius:10px;padding:8px 12px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;align-items:baseline}
+.pairs b{color:var(--brass)}
+.pairs small{flex-basis:100%;color:var(--mute);font-size:14px}
+.key{width:min(100%,230px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.haul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px;width:100%;text-align:left}
+.haul div{background:var(--glass2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.haul b{display:block;font:600 20px "Barlow Condensed",sans-serif;color:var(--brass)}
+.haul span{font-size:14px;color:var(--mute)}
 .big.sm{min-height:44px;font-size:16px;padding:8px 16px}
-.days{display:grid;gap:12px;width:100%;text-align:left}
-.day{background:var(--soft);border:2px solid var(--ink);border-radius:14px;padding:10px 12px;display:grid;gap:8px;justify-items:start}
+.days{display:grid;gap:10px;width:100%;text-align:left}
+.day{background:var(--glass2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;justify-items:start}
 .dh{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
-.dh span{font-size:14px;color:#5b5480}
-.chips{display:grid;gap:4px;font-size:14px}
-.chips b{font-weight:900}
+.dh span{font-size:14px;color:var(--mute)}
+.chips{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.chips b{color:var(--ink);font-weight:600}
 .lv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
-.opt{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 10px;text-align:left;display:grid;gap:2px;min-height:44px}
-.opt b{font:20px "Lilita One",sans-serif}.opt span{font-size:13px;color:#5b5480}
-.opt.on{background:var(--sun);box-shadow:0 4px 0 var(--ink)}
-.card input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:3px solid var(--ink);border-radius:12px;color:var(--ink);background:#fff}
-.card input:focus-visible{outline:4px solid var(--sun)}
+.opt{background:var(--glass2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:left;display:grid;gap:2px;min-height:44px}
+.opt b{font:600 20px "Barlow Condensed",sans-serif}.opt span{font-size:13px;color:var(--mute)}
+.opt.on{border-color:var(--brass);background:rgba(212,175,102,.14)}
+.card input,.card textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:rgba(0,0,0,.3)}
+.card textarea{resize:vertical}
 .card .msg{min-height:0;padding:0}
-.card textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:3px solid var(--ink);border-radius:12px;color:var(--ink);background:#fff;resize:vertical}
-.link.dark{color:var(--ink);padding:4px;min-height:0}
 /* win */
-.win{padding:clamp(18px,4vw,36px);display:grid;gap:18px;justify-items:center;text-align:center}
-.wtop{display:flex;align-items:center;gap:18px;text-align:left;flex-wrap:wrap;justify-content:center}
-.wtop h2{font-size:clamp(32px,6vw,52px);color:#e0352a}
-.wtop p{margin:6px 0 0;font-size:17px}
-.wstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;width:100%}
-.wstats div{background:var(--sun);border:3px solid var(--ink);border-radius:16px;padding:10px;display:grid}
-.wstats b{font:clamp(28px,5vw,38px) "Lilita One",sans-serif;white-space:nowrap}
-.wstats span{font-weight:800;font-size:14px}
-#fx i{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;z-index:60;pointer-events:none;animation:fall 3s linear forwards}
+.win{position:fixed;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100% - 24px),720px);max-height:calc(100% - 90px);margin-top:30px;overflow:auto;background:var(--glass);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:clamp(18px,4vw,34px);display:grid;gap:16px;justify-items:center;text-align:center}
+.win h2{font-size:clamp(34px,6vw,52px)}
+.win>p{margin:0;font-size:17px;color:var(--mute)}
+.win>p b{color:var(--brass)}
+.wstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:8px;width:100%}
+.wstats div{background:var(--glass2);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid}
+.wstats b{font:700 clamp(28px,5vw,38px) "Barlow Condensed",sans-serif;white-space:nowrap;color:var(--brass)}
+.wstats span{font-size:14px;color:var(--mute)}
+.st{color:var(--brass);font-size:18px;letter-spacing:2px}.st .off{color:rgba(255,255,255,.2)}
+#fx i{position:fixed;top:-20px;width:4px;height:9px;border-radius:1px;z-index:60;pointer-events:none;animation:fall 3.5s linear forwards}
 .shake{animation:shake .45s}
-@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes glow{50%{filter:drop-shadow(0 6px 0 var(--ink)) drop-shadow(0 0 22px #ffd23f)}}
-@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
-@keyframes rise{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-26px);opacity:0}}
-@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
 @keyframes fade{from{opacity:0}}
 @keyframes fall{to{transform:translateY(112vh) rotate(900deg)}}
-@media(max-width:760px){.hub{grid-template-columns:minmax(0,1fr)}.vault{width:min(78vw,330px)}.owl{width:76px}.bubble{font-size:16px}}
-@media(max-width:560px){.chip{font-size:14px;padding:6px 10px}.stats{gap:6px}.fwrap{grid-template-columns:minmax(0,1fr);justify-items:center}.fwrap .vault{width:180px}.fwrap .goal{text-align:center}.slots,.tiles{justify-content:center}.clockrow{flex-direction:column}.clk{width:76px}.back span,.hint span{display:none}.gear{font-size:16px;gap:6px;padding:6px 8px}.plug{font-size:16px}.slot,.tile{width:56px;height:64px}}
+body.flat #labels{display:none}
+@media(max-width:760px),(max-aspect-ratio:19/20){
+ .panel{left:0;right:0;top:auto;bottom:0;width:auto;height:64%;height:64dvh;border-radius:18px 18px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+ .rooms{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hud{padding:12px;gap:10px}
+ .note{font-size:15px}
+}
+@media(max-width:560px){.chip{font-size:13px;padding:5px 9px;min-height:34px}.logo{font-size:24px}.clockrow{flex-direction:column}.clk{width:72px}.back span,.hint span{display:none}.gear{font-size:16px;gap:6px;padding:6px 8px}.plug{font-size:16px}.slot,.tile{width:54px;height:64px}.tag3d{padding:5px 9px 6px}.tag3d b{font-size:15px}.tag3d span{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<canvas id="scene" aria-label="A dim study with a steel vault door, a bookcase, a lab bench, a grandfather clock and a fuse cabinet"></canvas>
+<div id="labels" class="off"></div>
 <header class="bar">
   <h1 class="logo">The Word Vault</h1>
   <div class="stats">
@@ -209,8 +212,10 @@ main{max-width:1240px;margin:0 auto;padding:10px max(16px,4vw) 40px}
     <button class="chip" data-act="snd" id="snd">Sound on</button>
   </div>
 </header>
-<main id="app"><p>Unlocking the vault…</p></main>
+<main id="app"><p class="note" style="padding:90px 20px">Unlocking the study…</p></main>
 <div id="fx"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="scene.js"></script>
 <script>
 {
 // ---------- word bank ----------
@@ -410,12 +415,12 @@ const LEVELS={easy:{n:"Easy",l:1,note:"Everyday words, like clumsy, cozy and stu
 W.forEach(o=>{o.p=o.p||"adjective";o.l=o.l||(LV.easy.split(" ").includes(o.w)?1:LV.hard.split(" ").includes(o.w)?3:2)});
 const F=[{w:"bold",d:"brave and confident"},{w:"vast",d:"huge and wide, like the sky or the ocean"},{w:"calm",d:"peaceful and not upset"},{w:"wary",d:"watchful and careful about danger"},{w:"glum",d:"sad and gloomy"},{w:"lush",d:"full of thick, healthy green plants"},{w:"zeal",d:"great energy and excitement for something"},{w:"meek",d:"quiet, gentle and shy"},{w:"rash",d:"acting too fast without thinking"},{w:"dire",d:"very serious or terrible"}];
 const R={
- lib:{n:"The Library",kind:"Letter lock",c:"#ff5a3c",rounds:3,goal:"Read the clue, then spin each dial to spell the secret word."},
- lab:{n:"Potion Lab",kind:"Twin potions",c:"#19c2b0",rounds:3,goal:"Pour in the 2 potions that mean the SAME as the word on the cauldron."},
- clock:{n:"Clock Tower",kind:"Missing gear",c:"#ffb020",rounds:3,goal:"Pick the gear whose word fits the sentence."},
- power:{n:"Power Room",kind:"Opposite wires",c:"#ff6fb0",rounds:2,goal:"Tap a word, then tap its OPPOSITE to connect the wire."}};
+ lib:{n:"The Library",kind:"Letter lock",c:"#c46a48",rounds:3,goal:"Read the clue, then spin each dial to spell the secret word."},
+ lab:{n:"Potion Lab",kind:"Twin potions",c:"#4fb3a5",rounds:3,goal:"Pour in the 2 potions that mean the SAME as the word on the cauldron."},
+ clock:{n:"Clock Tower",kind:"Missing gear",c:"#d6a04a",rounds:3,goal:"Pick the gear whose word fits the sentence."},
+ power:{n:"Power Room",kind:"Opposite wires",c:"#7a9ee0",rounds:2,goal:"Tap a word, then tap its OPPOSITE to connect the wire."}};
 const K=["lib","lab","clock","power"];
-const COLS=["#ff6fb0","#19c2b0","#ffb020","#8f7bff","#ff5a3c","#4cc3ff"];
+const COLS=["#c4583f","#3f9c8f","#c99a3e","#7d6bc4","#5d8bd6","#9aa356"];
 const AB="abcdefghijklmnopqrstuvwxyz";
 // ---------- helpers ----------
 const $=s=>document.querySelector(s);
@@ -469,27 +474,13 @@ function mergeRemote(snap){const seen=new Set(),out=[];
 const cur=()=>S.rooms[S.room].p;
 
 // ---------- pictures ----------
-const OWL=`<svg class="owl" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="95" rx="28" ry="4" fill="rgba(0,0,0,.25)"/><path d="M26 30 20 10l16 12zM74 30l6-20-16 12z" fill="#8a5a3c"/><path d="M22 44Q20 92 50 92Q80 92 78 44Q78 20 50 20Q22 20 22 44z" fill="#8a5a3c" stroke="#1a1240" stroke-width="3"/><ellipse cx="50" cy="68" rx="18" ry="20" fill="#f6dca6"/><path d="M38 62q4 4 8 0m4 0q4 4 8 0M42 72q4 4 8 0m-0 0q4 4 8 0" fill="none" stroke="#d8b26c" stroke-width="2"/><path d="M22 50Q10 70 28 84Q32 64 22 50zM78 50Q90 70 72 84Q68 64 78 50z" fill="#6b3f25"/><g class="lid"><circle cx="38" cy="40" r="11" fill="#fff"/><circle cx="62" cy="40" r="11" fill="#fff"/><circle cx="40" cy="41" r="5" fill="#1a1240"/><circle cx="60" cy="41" r="5" fill="#1a1240"/><circle cx="41.5" cy="39.5" r="1.6" fill="#fff"/><circle cx="61.5" cy="39.5" r="1.6" fill="#fff"/></g><circle cx="38" cy="40" r="13" fill="none" stroke="#ffd23f" stroke-width="3"/><circle cx="62" cy="40" r="13" fill="none" stroke="#ffd23f" stroke-width="3"/><path d="M51 40h-2" stroke="#ffd23f" stroke-width="3"/><path d="M45 50h10l-5 8z" fill="#ffb020" stroke="#1a1240" stroke-width="2" stroke-linejoin="round"/><path d="M26 22 50 12l24 10-24 10z" fill="#1a1240"/><path d="M50 22l20 4v10" fill="none" stroke="#ffd23f" stroke-width="2.5"/><circle cx="70" cy="37" r="3" fill="#ffd23f"/><path d="M40 92v4m6-4v4m8-4v4m6-4v4" stroke="#ffb020" stroke-width="3" stroke-linecap="round"/></svg>`;
-const icon={
- lib:`<svg viewBox="0 0 48 48"><path d="M5 11c7-4 13-4 19 1v28c-6-5-12-5-19-1z"/><path d="M43 11c-7-4-13-4-19 1v28c6-5 12-5 19-1z" opacity=".7"/></svg>`,
- lab:`<svg viewBox="0 0 48 48"><path d="M18 5h12v4h-2v11l11 17a4 4 0 0 1-3.4 6H10.4A4 4 0 0 1 7 37l11-17V9h-2z" opacity=".6"/><path d="M13 31h22l4 6a4 4 0 0 1-3.4 6H10.4A4 4 0 0 1 7 37z"/></svg>`,
- clock:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="none" stroke="#fff" stroke-width="5"/><path d="M24 13v12l8 5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`,
- power:`<svg viewBox="0 0 48 48"><path d="M28 3 9 27h13l-4 18 21-26H25z"/></svg>`};
-const BULB=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z" fill="#ffd23f" stroke="#1a1240" stroke-width="2"/><path d="M9 21h6" stroke="#1a1240" stroke-width="2" stroke-linecap="round"/></svg>`;
-const BIG=on=>`<svg class="bulb ${on?"on":""}" viewBox="0 0 40 56" aria-hidden="true">${on?'<circle cx="20" cy="18" r="19" fill="#ffd23f" opacity=".45"/>':""}<path d="M20 4a14 14 0 0 0-8 25.5V38h16v-8.5A14 14 0 0 0 20 4z" fill="${on?"#ffd23f":"#e7e4f4"}" stroke="#1a1240" stroke-width="3"/><rect x="12" y="38" width="16" height="10" rx="2" fill="#9aa2b8" stroke="#1a1240" stroke-width="3"/></svg>`;
-const FLASK=c=>`<svg viewBox="0 0 60 80" aria-hidden="true"><rect x="22" y="2" width="16" height="9" rx="3" fill="#a0673e" stroke="#1a1240" stroke-width="3"/><path d="M14 50h32l8 12a8 8 0 0 1-7 12H13a8 8 0 0 1-7-12z" fill="${c}"/><path d="M24 11h12v17l16 30a10 10 0 0 1-9 15H17a10 10 0 0 1-9-15l16-30z" fill="none" stroke="#1a1240" stroke-width="4" stroke-linejoin="round"/><circle cx="22" cy="60" r="3" fill="#fff" opacity=".8"/><path d="M30 18v12" stroke="#1a1240" stroke-opacity=".15" stroke-width="4"/></svg>`;
-const POT=(c,n)=>`<svg class="pot" viewBox="0 0 220 140" aria-hidden="true"><ellipse cx="110" cy="133" rx="80" ry="6" fill="rgba(0,0,0,.15)"/><path d="M60 112l-10 18M160 112l10 18" stroke="#1a1240" stroke-width="9" stroke-linecap="round"/><path d="M28 46Q22 120 110 122Q198 120 192 46Z" fill="#1a1240"/><path d="M44 62Q44 106 94 113" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="7" stroke-linecap="round"/><ellipse cx="110" cy="46" rx="86" ry="16" fill="#3a2f78" stroke="#1a1240" stroke-width="4"/><ellipse cx="110" cy="48" rx="72" ry="10" fill="${c}"/>${n?[0,1,2].map(i=>`<circle class="bub" style="animation-delay:${i*.4}s" cx="${82+i*28}" cy="44" r="${7-i*2}" fill="${c}" stroke="#1a1240" stroke-width="2"/>`).join(""):""}</svg>`;
-const GEAR=(()=>{let d="";const n=8;for(let i=0;i<n*2;i++){const r=i%2?13:19,a1=i/(n*2)*Math.PI*2,a2=(i+1)/(n*2)*Math.PI*2;d+=`${i?"L":"M"}${(20+r*Math.cos(a1)).toFixed(1)} ${(20+r*Math.sin(a1)).toFixed(1)}L${(20+r*Math.cos(a2)).toFixed(1)} ${(20+r*Math.sin(a2)).toFixed(1)}`}return `<svg class="cog" viewBox="0 0 40 40" aria-hidden="true"><path d="${d}Z" fill="currentColor" stroke="#1a1240" stroke-width="2"/><circle cx="20" cy="20" r="5" fill="#fff" stroke="#1a1240" stroke-width="2"/></svg>`})();
-const CLOCK=g=>`<svg class="clk ${g?"go":""}" viewBox="0 0 100 104" aria-hidden="true"><circle cx="50" cy="54" r="45" fill="#1a1240"/><circle cx="50" cy="50" r="44" fill="#fff" stroke="#1a1240" stroke-width="6"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<circle cx="${(50+34*Math.sin(a)).toFixed(1)}" cy="${(50-34*Math.cos(a)).toFixed(1)}" r="${i%3?2:4}" fill="#1a1240"/>`}).join("")}<g class="hm"><path d="M50 50V30" stroke="#1a1240" stroke-width="6" stroke-linecap="round"/></g><g class="mn"><path d="M50 50 70 64" stroke="#ffb020" stroke-width="5" stroke-linecap="round"/></g><circle cx="50" cy="50" r="5" fill="#1a1240"/></svg>`;
-const KEY=(c,l)=>`<svg class="key" viewBox="0 0 200 100" aria-hidden="true"><path d="M86 42h104v16h-14v20h-14V58h-12v14h-14V58H86z" fill="${c}" stroke="#1a1240" stroke-width="6" stroke-linejoin="round"/><circle cx="50" cy="50" r="40" fill="${c}" stroke="#1a1240" stroke-width="6"/><circle cx="50" cy="50" r="24" fill="#fff" stroke="#1a1240" stroke-width="4"/><text x="50" y="62" text-anchor="middle" class="kl">${l}</text></svg>`;
-function vaultSVG(){
- const fw=F[S.fw].w,n=K.filter(k=>S.rooms[k].done).length;
- let b="";for(let i=0;i<16;i++){const a=i/16*Math.PI*2;b+=`<circle cx="${(150+137*Math.cos(a)).toFixed(1)}" cy="${(150+137*Math.sin(a)).toFixed(1)}" r="4.5" fill="#dde1ea" stroke="#3b4260" stroke-width="2"/>`}
- const slots=K.map((k,i)=>{const a=(-90+90*i)*Math.PI/180,x=150+86*Math.cos(a),y=150+86*Math.sin(a),got=S.rooms[k].done;
-  return `<circle cx="${x}" cy="${y}" r="27" fill="${got?R[k].c:"#323a58"}" stroke="#1a1240" stroke-width="4"/>`+(got?`<text x="${x}" y="${y+11}" text-anchor="middle" class="vl">${fw[i].toUpperCase()}</text>`:`<circle cx="${x}" cy="${y-5}" r="6" fill="#0d1022"/><path d="M${x-4} ${y-2}h8l2 13h-12z" fill="#0d1022"/>`)}).join("");
- const sp=[45,135,225,315].map(d=>{const a=d*Math.PI/180,x=150+56*Math.cos(a),y=150+56*Math.sin(a);return `<line x1="150" y1="150" x2="${x}" y2="${y}" stroke="#b07a0e" stroke-width="9" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="9" fill="url(#br)" stroke="#8a5d06" stroke-width="3"/>`}).join("");
- return `<svg viewBox="0 0 300 300" class="vault ${n===4?"ready":""}" role="img" aria-label="Vault door with ${n} of 4 keys"><defs><radialGradient id="st" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f6f8fc"/><stop offset="1" stop-color="#8a93ab"/></radialGradient><linearGradient id="br" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#e0a21a"/></linearGradient></defs><circle cx="150" cy="150" r="146" fill="#3b4260" stroke="#1a1240" stroke-width="4"/><circle cx="150" cy="150" r="128" fill="url(#st)"/>${b}<circle cx="150" cy="150" r="116" fill="none" stroke="#9aa2b8" stroke-width="3"/><path d="M52 118A100 100 0 0 1 118 52" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/>${slots}<g class="wheel">${sp}<circle cx="150" cy="150" r="30" fill="url(#br)" stroke="#8a5d06" stroke-width="4"/><circle cx="150" cy="150" r="17" fill="#1a1240"/><text x="150" y="156" text-anchor="middle" class="vn">${n}/4</text></g></svg>`;
-}
+const BULB=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 21h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+const BIG=on=>`<svg class="bulb" viewBox="0 0 40 60" aria-hidden="true">${on?'<circle cx="20" cy="18" r="19" fill="#ffb347" opacity=".35"/>':""}<path d="M20 3a15 15 0 0 0-8.5 27.3V39h17v-8.7A15 15 0 0 0 20 3z" fill="${on?"#ffd38a":"rgba(255,255,255,.06)"}" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>${on?"":'<path d="M16 30c0-8 8-8 8-14" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/>'}<rect x="12" y="39" width="16" height="11" rx="2" fill="#8d939b"/><path d="M12 43h16M12 47h16" stroke="#4d5359" stroke-width="1.2"/><path d="M14 9a9 9 0 0 1 5-3" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+const FLASK=c=>`<svg viewBox="0 0 60 84" aria-hidden="true"><rect x="22" y="2" width="16" height="9" rx="2" fill="#6e4a2c"/><path d="M14 52h32l8 12a8 8 0 0 1-7 12H13a8 8 0 0 1-7-12z" fill="${c}" opacity=".92"/><path d="M24 11h12v17l16 30a10 10 0 0 1-9 15H17a10 10 0 0 1-9-15l16-30z" fill="rgba(220,240,245,.08)" stroke="rgba(230,242,246,.75)" stroke-width="1.6" stroke-linejoin="round"/><path d="M26 30 13 56" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/><path d="M20 56h4M18 62h4" stroke="rgba(255,255,255,.4)" stroke-width="1"/></svg>`;
+const BEAKER=(c,n)=>{const lv=[16,48,82][n]||16,top=108-lv;return `<svg class="beaker" viewBox="0 0 120 120" aria-hidden="true"><path d="M24 ${top}h72v${lv-6}a6 6 0 0 1-6 6H30a6 6 0 0 1-6-6z" fill="${c}" opacity=".9"/><ellipse cx="60" cy="${top}" rx="36" ry="3" fill="#fff" opacity=".25"/><path d="M18 8h84M22 8v96a8 8 0 0 0 8 8h60a8 8 0 0 0 8-8V8" fill="rgba(220,240,245,.06)" stroke="rgba(230,242,246,.8)" stroke-width="2"/>${[30,50,70,90].map(y=>`<path d="M22 ${y}h12" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/>`).join("")}<path d="M30 20v80" stroke="#fff" stroke-opacity=".25" stroke-width="4" stroke-linecap="round"/></svg>`};
+const GEAR=(()=>{let d="";const n=10;for(let i=0;i<n*2;i++){const r=i%2?14:19,a1=i/(n*2)*Math.PI*2,a2=(i+1)/(n*2)*Math.PI*2;d+=`${i?"L":"M"}${(20+r*Math.cos(a1)).toFixed(1)} ${(20+r*Math.sin(a1)).toFixed(1)}L${(20+r*Math.cos(a2)).toFixed(1)} ${(20+r*Math.sin(a2)).toFixed(1)}`}return `<svg class="cog" viewBox="0 0 40 40" aria-hidden="true"><path d="${d}Z" fill="currentColor"/><circle cx="20" cy="20" r="9" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2"/><circle cx="20" cy="20" r="4" fill="#151412"/></svg>`})();
+const CLOCK=g=>`<svg class="clk ${g?"go":""}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#b8913d"/><circle cx="50" cy="50" r="44" fill="#e9e1cf"/>${Array.from({length:60},(_,i)=>{const a=i*Math.PI/30,r1=i%5?37:34;return `<line x1="${(50+r1*Math.sin(a)).toFixed(1)}" y1="${(50-r1*Math.cos(a)).toFixed(1)}" x2="${(50+40*Math.sin(a)).toFixed(1)}" y2="${(50-40*Math.cos(a)).toFixed(1)}" stroke="#2a241c" stroke-width="${i%5?.6:1.6}"/>`}).join("")}<g class="hm"><path d="M50 52V30" stroke="#2a241c" stroke-width="3.2" stroke-linecap="round"/></g><g class="mn"><path d="M50 52 69 63" stroke="#2a241c" stroke-width="2" stroke-linecap="round"/></g><circle cx="50" cy="50" r="3" fill="#b8913d"/></svg>`;
+const KEY=(c,l)=>`<svg class="key" viewBox="0 0 220 100" aria-hidden="true"><defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d696"/><stop offset=".5" stop-color="#c79a45"/><stop offset="1" stop-color="#7a5a22"/></linearGradient></defs><path d="M88 44h120v12h-12v20h-10V56h-10v14h-10V56H88z" fill="url(#kg)"/><circle cx="52" cy="50" r="40" fill="url(#kg)"/><circle cx="52" cy="50" r="26" fill="#17130e"/><circle cx="52" cy="50" r="26" fill="none" stroke="${c}" stroke-width="3"/><text x="52" y="62" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="34" fill="#f0d696">${l}</text></svg>`;
 // ---------- game setup ----------
 function fresh(){
  const lv=LEVELS[cfg.level].l,fo=new Set(cfg.focus||[]),rank=i=>(fo.has(W[i].w)?0:10)+(lv?Math.abs(W[i].l-lv):0),pool=shuffle(W.map((_,i)=>i)).sort((a,b)=>rank(a)-rank(b)),used=new Set(),fits=(r,i)=>r.every(j=>!rel(W[j],W[i]));
@@ -521,26 +512,27 @@ function mk(k,r){
 // ---------- sound ----------
 let ac=null;
 function tone(f,d,type="triangle",at=0,v=.12){if(S.muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
-const sfx={tap:()=>tone(700,.05,"triangle",0,.07),pour:()=>{tone(440,.1);tone(880,.15,"triangle",.08)},ok:()=>[523,659,784].forEach((f,i)=>tone(f,.2,"triangle",i*.09)),bad:()=>{tone(180,.22,"sawtooth",0,.06);tone(130,.3,"sawtooth",.1,.06)},key:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.25,"triangle",i*.1)),win:()=>[392,523,659,784,659,784,1047].forEach((f,i)=>tone(f,.3,"square",i*.13,.05))};
-function confetti(n){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const box=$("#fx");for(let i=0;i<n;i++){const d=document.createElement("i");d.style.left=Math.random()*100+"vw";d.style.background=COLS[i%COLS.length];d.style.animationDuration=(2+Math.random()*2)+"s";d.style.animationDelay=(Math.random()*.6)+"s";box.appendChild(d);setTimeout(()=>d.remove(),5200)}}
+function noise(d,f,v=.2,at=0){if(S.muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const src=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;fl.type="bandpass";fl.frequency.value=f;fl.Q.value=1.5;g.gain.value=v;src.connect(fl).connect(g).connect(ac.destination);src.start(t)}catch(e){}}
+const bell=(f,at=0,v=.07)=>{tone(f,1.1,"sine",at,v);tone(f*2.01,.6,"sine",at,v*.35);tone(f*3.02,.3,"sine",at,v*.15)};
+const sfx={tap:()=>noise(.035,2600,.35),pour:()=>{noise(.45,700,.18);bell(988,.1,.03)},ok:()=>{bell(659);bell(988,.12)},bad:()=>{noise(.22,160,.7);tone(70,.25,"sawtooth",0,.04)},key:()=>{noise(.05,1800,.5);noise(.12,500,.6,.07);bell(784,.25);bell(1175,.38)},win:()=>{noise(1.6,90,.9);noise(.08,1200,.5,.2);noise(.08,1200,.5,.5);bell(523,1.2);bell(659,1.3);bell(784,1.4)}};
+function confetti(n){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const box=$("#fx");for(let i=0;i<n;i++){const d=document.createElement("i");d.style.left=Math.random()*100+"vw";d.style.background=["#e8cf8e","#c79a45","#f5e7c0"][i%3];d.style.animationDuration=(2+Math.random()*2)+"s";d.style.animationDelay=(Math.random()*.6)+"s";box.appendChild(d);setTimeout(()=>d.remove(),5200)}}
 // ---------- screens ----------
 function hub(){
  const n=K.filter(k=>S.rooms[k].done).length,left=4-n;
- const say=S.say||(n===4?"All four keys! Tap the vault and crack the secret word.":n?`${n} key${n>1?"s":""} found, ${left} to go. Pick another door!`:"Hoo! Four rooms, four keys, one vault. Pick any door to begin.");
- return `<section class="hub"><div class="vbox">${vaultSVG()}<button class="big" data-act="vault" id="vbtn" ${n<4?"disabled":""}>${n<4?`Find ${left} more key${left>1?"s":""}`:"Open the vault"}</button></div>
- <div class="hall"><div class="owlrow">${OWL}<p class="bubble">${say}</p></div>
- <div class="doors">${K.map(k=>{const r=R[k],st=S.rooms[k];return `<button class="door ${st.done?"done":""}" style="--c:${r.c}" data-act="door" data-k="${k}" id="door-${k}"><span class="arch"><span class="panel">${icon[k]}</span><span class="knob"></span>${st.done?`<span class="gotkey">${F[S.fw].w[K.indexOf(k)].toUpperCase()}</span>`:""}</span><span class="dn">${r.n}</span><span class="ds">${st.done?stars(st.stars):r.kind+(st.r?` · ${st.r} of ${r.rounds} solved`:` · ${r.rounds} puzzles`)}</span></button>`}).join("")}</div>
- <p class="foot"><button class="link" data-act="restart">Start a new game</button></p></div></section>`;
+ const say=S.say||(n===4?"All four keys are in the door. Set the letters in the vault to get out.":n?`${n} key${n>1?"s":""} in the vault door, ${left} still hidden somewhere in this room.`:"The door clicked shut behind you. Four keys are hidden in this study. Find them, and the vault will let you out.");
+ return `<section class="hud"><p class="note">${say}</p>
+ <div class="rooms">${K.map(k=>{const r=R[k],st=S.rooms[k];return `<button class="rb ${st.done?"done":""}" style="--c:${r.c}" data-act="door" data-k="${k}" id="door-${k}"><i></i><b>${r.n}</b><span>${st.done?`Key found: ${F[S.fw].w[K.indexOf(k)].toUpperCase()} ${"★".repeat(st.stars)}`:r.kind+(st.r?` · ${st.r} of ${r.rounds}`:` · ${r.rounds} puzzles`)}</span></button>`}).join("")}</div>
+ <div class="hrow"><button class="link" data-act="restart">New game</button><button class="big" data-act="vault" id="vbtn" ${n<4?"disabled":""}>${n<4?`Vault locked · ${n}/4 keys`:"Open the vault"}</button></div></section>`;
 }
-function topBar(name){return `<div class="rtop"><button class="back" data-act="back" id="back">‹ <span>Hallway</span></button><div class="rt"><h2>${name}</h2>${S.screen==="room"?`<div class="pips">${Array.from({length:R[S.room].rounds},(_,i)=>`<i class="${i<S.rooms[S.room].r?"on":i===S.rooms[S.room].r?"now":""}"></i>`).join("")}</div>`:""}</div><button class="hint" data-act="hint" id="hint">${BULB}<span>Hint</span><b>${S.hints}</b></button></div>`}
+function topBar(name){return `<div class="rtop"><button class="back" data-act="back" id="back">‹ <span>Study</span></button><div class="rt"><h2>${name}</h2>${S.screen==="room"?`<div class="pips">${Array.from({length:R[S.room].rounds},(_,i)=>`<i class="${i<S.rooms[S.room].r?"on":i===S.rooms[S.room].r?"now":""}"></i>`).join("")}</div>`:""}</div><button class="hint" data-act="hint" id="hint">${BULB}<span>Hint</span><b>${S.hints}</b></button></div>`}
 function room(){
  const k=S.room,r=R[k],P=cur();let body="";
  if(k==="lib"){const o=W[P.i];
   body=`<div class="clue"><p class="lbl">Clue</p><p class="def">${cap(o.d)}</p><p class="meta">${o.w.length} letters · ${o.p}</p></div>
   <div class="lockbody"><div class="dials">${P.opts.map((op,j)=>{const dis=P.ok[j]?"disabled":"";return `<div class="dial ${P.ok[j]?"ok":""}"><button data-act="dial" data-j="${j}" data-d="-1" id="du-${j}" aria-label="Dial ${j+1} back" ${dis}>▲</button><button class="lw" data-act="dial" data-j="${j}" data-d="1" id="dw-${j}" aria-label="Dial ${j+1} shows ${op[P.idx[j]]}" ${dis}>${op[P.idx[j]]}</button><button data-act="dial" data-j="${j}" data-d="1" id="dd-${j}" aria-label="Dial ${j+1} forward" ${dis}>▼</button></div>`}).join("")}</div></div>
   <button class="big" data-act="try" id="try">Try the lock</button>`}
- if(k==="lab"){const o=W[P.i],n=P.b.filter(b=>b.used).length,liq=["#7b6bd6","#ff6fb0","#ffd23f"][n];
-  body=`<div class="potwrap"><div class="potlabel"><b>${o.w}</b><span>means ${o.d}</span></div>${POT(liq,n)}</div>
+ if(k==="lab"){const o=W[P.i],n=P.b.filter(b=>b.used).length,liq=["#3c4a5c","#3f9c8f","#d6a04a"][n];
+  body=`<div class="potwrap"><div class="potlabel"><b>${o.w}</b><span>means ${o.d}</span></div>${BEAKER(liq,n)}</div>
   <div class="bottles">${P.b.map((b,j)=>`<button class="bottle ${b.used?"used":""} ${b.gone?"gone":""}" data-act="bottle" data-j="${j}" id="bt-${j}" ${b.used||b.gone?"disabled":""}>${FLASK(b.c)}<span class="tag">${b.t}</span></button>`).join("")}</div>
   <p class="count">${n} of 2 potions poured</p>`}
  if(k==="clock"){const o=W[P.i];
@@ -550,13 +542,13 @@ function room(){
   body=`<div class="bulbs">${[0,1,2,3].map(i=>BIG(i<P.done.length)).join("")}</div>
   <div class="wires"><div class="col"><p class="lbl">Word</p>${P.L.map((i,j)=>`<button class="plug ${m(i)>=0?"m":""} ${P.sel===j?"sel":""}" style="--m:${COLS[m(i)]||"#fff"}" data-act="L" data-j="${j}" id="pl-${j}" ${m(i)>=0?"disabled":""}>${W[i].w}</button>`).join("")}</div>
   <div class="col"><p class="lbl">Opposite</p>${P.R.map((i,j)=>`<button class="plug r ${m(i)>=0?"m":""}" style="--m:${COLS[m(i)]||"#fff"}" data-act="Rt" data-j="${j}" id="pr-${j}" ${m(i)>=0?"disabled":""}>${W[i].a}</button>`).join("")}</div></div>`}
- return `<section class="room" style="--c:${r.c}">${topBar(r.n)}<p class="goal">${r.goal}</p><div class="stage">${body}</div><p class="msg" aria-live="polite">${S.msg}</p></section>`;
+ return `<section class="panel room" style="--c:${r.c}">${topBar(r.n)}<p class="goal">${r.goal}</p><div class="stage">${body}</div><p class="msg" aria-live="polite">${S.msg}</p></section>`;
 }
 function fin(){
  const f=F[S.fw],Fi=S.fin;
- return `<section class="room" style="--c:#ffd23f">${topBar("The Great Vault")}<div class="stage"><div class="fwrap">${vaultSVG()}<div><p class="goal">Your four keys hold four letters. Arrange them into a word that means:</p><p class="def">${cap(f.d)}</p>
+ return `<section class="panel room" style="--c:#d4af66">${topBar("The vault")}<div class="stage"><div class="fwrap"><p class="goal" style="padding:0">Your four keys carry four letters. Set them in order to spell a word that means:</p><p class="def">${cap(f.d)}</p>
  <div class="slots">${[0,1,2,3].map(s=>{const t=Fi.slots[s];return `<button class="slot ${t!=null?"full":""}" data-act="slot" data-j="${s}" id="sl-${s}" aria-label="Slot ${s+1}${t!=null?": "+Fi.tiles[t]:""}" ${t==null?"disabled":""}>${t!=null?Fi.tiles[t].toUpperCase():""}</button>`}).join("")}</div>
- <div class="tiles">${Fi.tiles.map((c,j)=>`<button class="tile" data-act="tile" data-j="${j}" id="tl-${j}" ${Fi.slots.includes(j)?"disabled":""}>${c.toUpperCase()}</button>`).join("")}</div></div></div></div>
+ <div class="tiles">${Fi.tiles.map((c,j)=>`<button class="tile" data-act="tile" data-j="${j}" id="tl-${j}" ${Fi.slots.includes(j)?"disabled":""}>${c.toUpperCase()}</button>`).join("")}</div></div></div>
  <p class="msg" aria-live="polite">${S.msg}</p></section>`;
 }
 const mini=w=>{const o=W.find(q=>q.w===w)||F.find(q=>q.w===w);return `<div><b>${o.w}</b><span>${cap(o.d)}</span></div>`};
@@ -583,18 +575,18 @@ function sheet(e){
 }
 function win(){
  const st=K.reduce((a,k)=>a+S.rooms[k].stars,0),best=store.get("wv-best");
- return `<section class="win"><div class="wtop">${OWL}<div><h2>You escaped the Word Vault!</h2><p>The secret word was <b>${F[S.fw].w.toUpperCase()}</b>: ${F[S.fw].d}.</p></div></div>
+ return `<section class="win"><h2>You escaped the Word Vault</h2><p>The secret word was <b>${F[S.fw].w.toUpperCase()}</b>: ${F[S.fw].d}.</p>
  <div class="wstats"><div><b>${fmt(S.t)}</b><span>escape time</span></div><div><b>${st}/12</b><span>stars</span></div><div><b>${S.learned.length}</b><span>words mastered</span></div><div><b>${best?fmt(best):"–"}</b><span>best time</span></div></div>
- <h3>Your word haul</h3><div class="haul">${S.learned.map(mini).join("")}</div>
- <button class="big" data-act="again" id="again">Escape again with new words</button></section>`;
+ <h3>Words you cracked</h3><div class="haul">${S.learned.map(mini).join("")}</div>
+ <button class="big" data-act="again" id="again">Play again with new words</button></section>`;
 }
 function wordCard(o){return `<div class="wc"><h3>${o.w}</h3><p class="pos">${o.p}</p><p class="def">${cap(o.d)}</p><p class="ex">“${o.x.replace("___",`<b>${o.w}</b>`)}”</p><p class="sa"><span>Same as:</span> ${o.s.join(", ")}${o.a?` &nbsp;<span>Opposite:</span> ${o.a}`:""}</p></div>`}
 function modal(){
  const p=S.pending;if(!p)return "";let h="";
- if(p.kind==="intro")h=`${OWL}<h3>You're locked in!</h3><p>Professor Lexicon, the word-loving owl, has trapped you inside the Word Vault. Four rooms each hide a key with a secret letter. Solve the word puzzles, grab all four keys, then crack the vault to escape.</p><ul class="tips"><li>Tackle the rooms in any order.</li><li>You get 3 hints for the whole game. Spend them wisely!</li><li>Fewer mistakes earn more stars.</li><li>Every word you master goes in your Word log.</li></ul><p class="small">Grown-ups: pick the word difficulty under Level.</p><button class="big" data-act="close">Let me out!</button>`;
+ if(p.kind==="intro")h=`<h3>Locked in the study</h3><p class="note">The door clicked shut behind you. In the dark there's a bookcase, a lab bench, a grandfather clock, a fuse cabinet and a steel vault door with four empty key slots.<br><br>Each corner of the room hides a key, and each key is guarded by words. Solve them all, set the letters in the vault and you're free.</p><ul class="tips"><li>Tap any object, or pick it from the list, in any order.</li><li>You get 3 hints for the whole game.</li><li>Fewer mistakes earn more stars.</li><li>Every word you master goes in your Word log.</li></ul><p class="small">Grown-ups: set the word difficulty under Level.</p><button class="big" data-act="close">Start the escape</button>`;
  if(p.kind==="word")h=`<p class="lbl">Word unlocked</p>${wordCard(W[p.i])}<button class="big" data-act="next">Next</button>`;
  if(p.kind==="pairs")h=`<p class="lbl">Power restored</p><div class="pairs">${p.L.map(i=>`<div><b>${W[i].w}</b><span>is the opposite of</span><b>${W[i].a}</b><small>${cap(W[i].w)}: ${W[i].d}</small></div>`).join("")}</div><button class="big" data-act="next">Next</button>`;
- if(p.kind==="key"){const i=K.indexOf(p.k),left=K.filter(k=>!S.rooms[k].done).length;h=`${KEY(R[p.k].c,F[S.fw].w[i].toUpperCase())}<h3>You found the ${R[p.k].n.replace("The ","")} key!</h3><p>It has the letter <b>${F[S.fw].w[i].toUpperCase()}</b> stamped on it.</p>${stars(S.rooms[p.k].stars)}<p>${left?`${left} more key${left>1?"s":""} to find.`:"That's all four! Head to the vault."}</p><button class="big" data-act="close">Back to the hallway</button>`}
+ if(p.kind==="key"){const i=K.indexOf(p.k),left=K.filter(k=>!S.rooms[k].done).length,L=F[S.fw].w[i].toUpperCase();h=`${KEY(R[p.k].c,L)}<h3>${R[p.k].n.replace("The ","")} key found</h3><p>It's stamped with the letter <b>${L}</b>. You slot it into the vault door.</p>${stars(S.rooms[p.k].stars)}<p class="small">${left?`${left} more key${left>1?"s":""} to find.`:"That's all four. The vault is ready."}</p><button class="big" data-act="close">Back to the study</button>`}
  if(p.kind==="log"){DAYS=Object.values(LOG).filter(e=>e.words.length).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:a.player.localeCompare(b.player));
   const note=sync==="cloud"?"Saved to this game's online word log, so it's here on any device you open it from.":sync==="full"?"The online log is full, so new words are saved on this device only.":sync==="error"?"Couldn't reach the online log just now. Words are saved on this device and will sync later.":"Saved on this device.";
   h=`<h3>Word log</h3><p class="small">${note}</p>${DAYS.length?`<div class="days">${DAYS.map((e,i)=>`<div class="day"><div class="dh"><b>${esc(nice(e.date))}</b><span>${esc(e.player)} · ${e.words.length} word${e.words.length>1?"s":""}</span></div><div class="chips">${e.words.map(x=>`<span><b>${esc(x.w)}</b> ${esc(x.d)}</span>`).join("")}</div><button class="big sm" data-act="print" data-j="${i}">${dl?"Download printable sheet":"Copy this list"}</button></div>`).join("")}</div>${dl?`<button class="big ghost sm" data-act="csv">Download all days as a spreadsheet (CSV)</button>`:""}`:"<p>No words yet. Every word you master is saved here by day, ready to print and review.</p>"}<p class="msg" id="logmsg"></p><button class="big" data-act="close">Close</button>`}
@@ -610,10 +602,20 @@ function modal(){
  if(p.kind==="restart")h=`<h3>Start a new game?</h3><p>You'll get a fresh set of words, and this escape will be lost.</p><div class="row"><button class="big" data-act="again">New game</button><button class="big ghost" data-act="close">Keep playing</button></div>`;
  return `<div class="modal"><div class="card" role="dialog" aria-modal="true">${h}</div></div>`;
 }
+let lastView="";
+function sceneSync(){
+ const VS=window.VaultScene;if(!VS||!VS.ok)return;const L={},letters={},done={};
+ K.forEach((k,i)=>{const st=S.rooms[k];done[k]=st.done;letters[k]=F[S.fw].w[i].toUpperCase();L[k]={n:R[k].n,sub:st.done?`Key ${letters[k]} found`:`${R[k].kind} · ${st.r}/${R[k].rounds}`,done:st.done}});
+ const n=K.filter(k=>done[k]).length;L.vault={n:"Vault door",sub:n<4?`${n} of 4 keys`:"Ready to open",done:n===4};
+ const P=S.screen==="room"&&S.room==="power"?cur():null;
+ VS.update({done,letters,labels:L,ready:n===4,lit:P?P.done.length:done.power?4:0});
+ const v=S.screen==="hub"?"hub":S.screen==="room"?S.room:"vault";if(v!==lastView){lastView=v;VS.view(v)}
+}
 function render(){
  const fid=document.activeElement&&document.activeElement.id;
  const m=S.screen;
  $("#app").innerHTML=(m==="hub"?hub():m==="room"?room():m==="final"?fin():win())+modal();
+ sceneSync();
  $("#time").textContent=fmt(S.t);
  $("#keys").textContent=K.filter(k=>S.rooms[k].done).length+"/4";
  $("#jn").textContent=S.learned.length;
@@ -629,7 +631,7 @@ function miss(sel,t){if(S.screen==="room")S.rooms[S.room].m++;else S.fin.m++;S.m
 function solved(i){busy=false;sfx.ok();learn(W[i].w);S.msg="";S.pending={kind:"word",i};render()}
 function advance(){
  const k=S.room,st=S.rooms[k];st.r++;S.msg="";
- if(st.r>=R[k].rounds){st.done=true;st.p=null;st.stars=st.m<=2?3:st.m<=5?2:1;S.screen="hub";S.room=null;S.pending={kind:"key",k};sfx.key();confetti(40)}
+ if(st.r>=R[k].rounds){st.done=true;st.p=null;st.stars=st.m<=2?3:st.m<=5?2:1;S.screen="hub";S.room=null;S.pending={kind:"key",k};sfx.key();confetti(24)}
  else{st.p=mk(k,st.r);S.pending=null}
  render();
 }
@@ -637,16 +639,16 @@ function powerDone(P){P.L.forEach(i=>learn(W[i].w));busy=true;render();setTimeou
 function checkF(){
  const Fi=S.fin,f=F[S.fw].w;if(Fi.slots.length<4)return render();
  const g=Fi.slots.map(t=>Fi.tiles[t]).join("");
- if(g===f){busy=true;learn(f);S.msg="Click… clunk… CLANG!";render();const v=$(".vault");v&&v.classList.add("open");sfx.win();
-  setTimeout(()=>{busy=false;const b=store.get("wv-best");if(!b||S.t<b)store.set("wv-best",S.t);S.screen="win";render();scrollTo(0,0);confetti(150)},1400)}
+ if(g===f){busy=true;learn(f);S.msg="Click… clunk… the bolts are sliding back.";render();sfx.win();
+  Promise.all([window.VaultScene.open(),new Promise(r=>setTimeout(r,1400))]).then(()=>{busy=false;const b=store.get("wv-best");if(!b||S.t<b)store.set("wv-best",S.t);S.screen="win";render();confetti(70)})}
  else{miss(".slots",`"${g.toUpperCase()}" isn't it. The wheel won't budge. Try another order!`);busy=true;render();setTimeout(()=>{busy=false;Fi.slots=[];render()},900)}
 }
 const act={
  door(b){const k=b.dataset.k,st=S.rooms[k];sfx.tap();
-  if(st.done){S.say=`You already have the ${R[k].n.replace("The ","")} key. Try a door without one!`;return render()}
+  if(st.done){S.say=`The ${R[k].n.replace("The ","")} key is already in the vault. Try somewhere else.`;return render()}
   S.say="";S.screen="room";S.room=k;S.msg="";if(!st.p)st.p=mk(k,st.r);render();scrollTo(0,0)},
  back(){S.screen="hub";S.room=null;S.msg="";sfx.tap();render()},
- vault(){S.screen="final";S.msg="";if(!S.fin){const f=F[S.fw].w;let t=[...f];for(let n=0;n<20&&t.join("")===f;n++)shuffle(t);S.fin={tiles:t,slots:[],m:0}}sfx.tap();render();scrollTo(0,0)},
+ vault(){if(K.some(k=>!S.rooms[k].done)){const n=K.filter(k=>S.rooms[k].done).length;S.say=`The vault has four key slots and ${n?`only ${n} ${n>1?"are":"is"}`:"none are"} filled. Keep searching.`;sfx.bad();return render()}S.screen="final";S.msg="";if(!S.fin){const f=F[S.fw].w;let t=[...f];for(let n=0;n<20&&t.join("")===f;n++)shuffle(t);S.fin={tiles:t,slots:[],m:0}}sfx.tap();render();scrollTo(0,0)},
  hint(){
   if(S.hints<1){S.msg="No hints left. You've got this!";return render()}
   S.hints--;sfx.tap();
@@ -692,7 +694,7 @@ const act={
   dl.save({filename:"word-vault-log.csv",data:rows.map(r=>r.map(q).join(",")).join("\r\n")}).then(()=>{m.textContent="Saved! Open it in Google Sheets or Excel."},er=>{m.textContent=er&&er.code==="declined"?"Download cancelled.":"This device can't save files here."})},
  snd(){S.muted=!S.muted;render();sfx.tap()},
  restart(){S.pending={kind:"restart"};render()},
- again(){S=fresh();S.pending=null;render();scrollTo(0,0)}
+ again(){S=fresh();S.pending=null;window.VaultScene.reset();render();scrollTo(0,0)}
 };
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled||busy)return;const f=act[b.dataset.act];if(f)f(b,+b.dataset.j)});
 document.addEventListener("input",e=>{if(e.target.id==="mywords")draft=e.target.value;if(e.target.id==="pname"){cfg.player=e.target.value.trim().slice(0,24);store.set("wv-cfg",cfg)}});
@@ -701,6 +703,9 @@ function start(d){
  const saved=store.get("wv-state");
  const ok=g=>g&&g.rooms&&g.words&&[...g.words.lib,...g.words.lab,...g.words.clock,...g.words.power.flat()].every(i=>i<W.length);
  S=d&&ok(d)?d:saved&&saved.v===1&&ok(saved)?saved:fresh();
+ const VS=window.VaultScene;
+ if(!(VS&&VS.init($("#scene"),$("#labels"),k=>{if(busy||S.pending||S.screen!=="hub")return;if(k==="vault")act.vault();else act.door({dataset:{k}})})))document.body.classList.add("flat");
+ else if(S.screen==="win")VS.open();
  render();
  setInterval(()=>{if(S.screen!=="win"&&!(S.pending&&S.pending.kind==="intro")&&document.visibilityState==="visible"){S.t++;$("#time").textContent=fmt(S.t);if(S.t%5===0)store.set("wv-state",S)}},1000);
 }
