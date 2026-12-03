@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Word Vault</title>
+<link rel="artifact-thumbnail" href="thumb.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -156,6 +157,21 @@ main{max-width:1240px;margin:0 auto;padding:10px max(16px,4vw) 40px}
 .haul div{background:var(--soft);border:2px solid var(--ink);border-radius:12px;padding:8px 12px}
 .haul b{display:block;font:20px "Lilita One",sans-serif}
 .haul span{font-size:14px}
+.small{font-size:14px;color:#5b5480;margin:0}
+.big.sm{min-height:44px;font-size:16px;padding:8px 16px}
+.days{display:grid;gap:12px;width:100%;text-align:left}
+.day{background:var(--soft);border:2px solid var(--ink);border-radius:14px;padding:10px 12px;display:grid;gap:8px;justify-items:start}
+.dh{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.dh span{font-size:14px;color:#5b5480}
+.chips{display:grid;gap:4px;font-size:14px}
+.chips b{font-weight:900}
+.lv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.opt{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 10px;text-align:left;display:grid;gap:2px;min-height:44px}
+.opt b{font:20px "Lilita One",sans-serif}.opt span{font-size:13px;color:#5b5480}
+.opt.on{background:var(--sun);box-shadow:0 4px 0 var(--ink)}
+.card input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:3px solid var(--ink);border-radius:12px;color:var(--ink);background:#fff}
+.card input:focus-visible{outline:4px solid var(--sun)}
+.card .msg{min-height:0;padding:0}
 /* win */
 .win{padding:clamp(18px,4vw,36px);display:grid;gap:18px;justify-items:center;text-align:center}
 .wtop{display:flex;align-items:center;gap:18px;text-align:left;flex-wrap:wrap;justify-content:center}
@@ -186,7 +202,8 @@ main{max-width:1240px;margin:0 auto;padding:10px max(16px,4vw) 40px}
   <div class="stats">
     <span class="chip">Time <b id="time">00:00</b></span>
     <span class="chip">Keys <b id="keys">0/4</b></span>
-    <button class="chip" data-act="journal" id="jbtn">Journal <b id="jn">0</b></button>
+    <button class="chip" data-act="log" id="jbtn">Word log <b id="jn">0</b></button>
+    <button class="chip" data-act="settings" id="lvbtn">Level <b id="lvl">Medium</b></button>
     <button class="chip" data-act="snd" id="snd">Sound on</button>
   </div>
 </header>
@@ -241,9 +258,48 @@ const W=[
 {w:"remarkable",d:"so unusual or great that people notice it",s:["amazing","extraordinary"],a:"ordinary",g:"amazing strange",x:"The parrot that could sing the whole alphabet was truly ___."},
 {w:"devour",p:"verb",d:"to eat something hungrily and quickly",s:["gobble","wolf"],a:"nibble",g:"hungry",x:"The hungry bear began to ___ the honey straight from the hive."},
 {w:"loyal",d:"always faithful to your friends",s:["faithful","devoted"],a:"disloyal",g:"loyal",x:"My ___ dog waits by the door every day until I get home."},
-{w:"blunder",p:"noun",d:"a silly or careless mistake",s:["mistake","error"],a:"",g:"mistake",x:"Forgetting the cake at the birthday party was a big ___."}
+{w:"blunder",p:"noun",d:"a silly or careless mistake",s:["mistake","error"],a:"",g:"mistake",x:"Forgetting the cake at the birthday party was a big ___."},
+{w:"clumsy",d:"moving in an awkward way that bumps or drops things",s:["awkward","bumbling"],a:"graceful",g:"clumsy",x:"The ___ giant tripped over his own feet and knocked down a fence."},
+{w:"cozy",d:"warm, comfy and snug",s:["snug","comfy"],a:"uncomfortable",g:"cozy",x:"We read stories in a ___ blanket fort by the fireplace."},
+{w:"polite",d:"having good manners",s:["courteous","respectful"],a:"rude",g:"manners",x:"The ___ boy said please and thank you all through dinner."},
+{w:"rude",d:"not polite; having bad manners",s:["impolite","disrespectful"],a:"polite",g:"manners",x:"It is ___ to talk with your mouth full of spaghetti."},
+{w:"swift",d:"moving very quickly",s:["quick","nimble"],a:"slow",g:"speed",x:"The ___ cheetah caught up to the gazelle in seconds."},
+{w:"gloomy",d:"dark and sad",s:["dreary","dismal"],a:"cheerful",g:"sad",x:"The ___ rainy day made everyone want to stay in bed."},
+{w:"whisper",p:"verb",d:"to speak very softly",s:["murmur","mutter"],a:"shout",g:"quiet",x:"Please ___ in the library so you don't disturb the readers."},
+{w:"shiver",p:"verb",d:"to shake because you are cold or scared",s:["shudder","tremble"],a:"",g:"shake",x:"Without our coats, we began to ___ in the icy wind."},
+{w:"gather",p:"verb",d:"to bring things together into one place",s:["collect","assemble"],a:"scatter",g:"collect",x:"Let's ___ sticks so we can build a campfire."},
+{w:"damp",d:"a little bit wet",s:["moist","soggy"],a:"dry",g:"wet",x:"My socks were still ___ after the rainy walk."},
+{w:"hollow",d:"empty on the inside",s:["empty","vacant"],a:"solid",g:"empty",x:"The owl lived in a ___ tree trunk."},
+{w:"glance",p:"verb",d:"to take a very quick look",s:["peek","glimpse"],a:"stare",g:"look",x:"I only had time to ___ at the map before the bus drove off."},
+{w:"frantic",d:"wild with worry or hurry",s:["frenzied","panicked"],a:"calm",g:"worry",x:"The ___ mother searched everywhere for her lost toddler."},
+{w:"stubborn",d:"refusing to change your mind",s:["headstrong","mulish"],a:"flexible",g:"stubborn",x:"The ___ mule refused to move, no matter how hard we pulled."},
+{w:"grateful",d:"thankful for something",s:["thankful","appreciative"],a:"ungrateful",g:"thanks",x:"I was so ___ when my friend shared her umbrella in the storm."},
+{w:"meticulous",d:"extremely careful about every tiny detail",s:["thorough","painstaking"],a:"sloppy",g:"exact careful",x:"The ___ artist spent an hour painting a single ladybug."},
+{w:"ominous",d:"giving a feeling that something bad will happen",s:["threatening","menacing"],a:"promising",g:"scary",x:"Dark, ___ clouds rolled in just before the thunderstorm."},
+{w:"tranquil",d:"calm, quiet and peaceful",s:["peaceful","serene"],a:"chaotic",g:"calm",x:"The lake was so ___ that it looked like a mirror."},
+{w:"diligent",d:"hard-working and careful",s:["hardworking","industrious"],a:"lazy",g:"work",x:"The ___ student finished every page of homework before dinner."},
+{w:"vibrant",d:"full of life, energy and bright color",s:["lively","energetic"],a:"lifeless",g:"bright",x:"The ___ coral reef was bursting with colorful fish."},
+{w:"elaborate",d:"having lots of careful details",s:["detailed","intricate"],a:"simple",g:"detail",x:"The castle cake was so ___ that it had tiny towers, flags and a moat."},
+{w:"inevitable",d:"sure to happen; impossible to avoid",s:["unavoidable","certain"],a:"avoidable",g:"sure",x:"If you never water a plant, it is ___ that it will wilt."},
+{w:"persuade",p:"verb",d:"to convince someone to do or believe something",s:["convince","coax"],a:"discourage",g:"convince",x:"Jamal tried to ___ his parents to let him get a puppy."},
+{w:"exasperated",d:"very annoyed and out of patience",s:["frustrated","fed up"],a:"pleased",g:"angry",x:"The teacher was ___ after explaining the rules for the tenth time."},
+{w:"feeble",d:"very weak",s:["weak","frail"],a:"strong",g:"weak",x:"The ___ newborn kitten could barely lift its head."},
+{w:"jubilant",d:"full of joy because of a success",s:["triumphant","overjoyed"],a:"sorrowful",g:"happy excited",x:"The ___ fans cheered as their team lifted the cup."},
+{w:"scrutinize",p:"verb",d:"to look at something very closely",s:["examine","inspect"],a:"overlook",g:"think",x:"The jeweler began to ___ the diamond through a tiny magnifying glass."},
+{w:"ambitious",d:"having big goals and working hard to reach them",s:["determined","driven"],a:"unmotivated",g:"goal",x:"The ___ young scientist dreamed of landing a rocket on Mars."},
+{w:"novice",p:"noun",d:"a beginner at something",s:["beginner","newcomer"],a:"expert",g:"beginner",x:"As a ___ at skateboarding, Leo fell off a lot at first."},
+{w:"vigilant",d:"watching carefully for danger",s:["watchful","alert"],a:"careless",g:"careful",x:"The ___ guard dog noticed every sound in the night."},
+{w:"candid",d:"honest and direct",s:["frank","truthful"],a:"dishonest",g:"honest",x:"Thanks for being ___ and telling me the truth about my wobbly drawing."},
+{w:"benevolent",d:"kind and wanting to help others",s:["kindhearted","charitable"],a:"cruel",g:"give",x:"The ___ king opened the castle gates to feed hungry travelers."},
+{w:"conspicuous",d:"very easy to notice",s:["noticeable","obvious"],a:"hidden",g:"notice",x:"With his bright orange hat, Max was ___ in the crowd."},
+{w:"frugal",d:"careful not to waste money",s:["thrifty","economical"],a:"wasteful",g:"money",x:"Being ___, Nana saved every coupon and never wasted a penny."}
 ];
-W.forEach(o=>{o.p=o.p||"adjective"});
+// Default difficulty for a new player: "easy", "medium", "hard" or "mixed". Grown-ups can change it in Settings.
+const CONFIG={level:"medium"};
+const LV={easy:"enormous vivid timid drowsy hilarious vanish rapid sturdy eager grumpy curious loyal clumsy cozy polite rude swift gloomy whisper shiver gather damp hollow glance frantic stubborn grateful",
+ hard:"abundant scarce reluctant bewildered resilient mischievous ponder baffle elated famished peculiar precise cunning meticulous ominous tranquil diligent vibrant elaborate inevitable persuade exasperated feeble jubilant scrutinize ambitious novice vigilant candid benevolent conspicuous frugal"};
+const LEVELS={easy:{n:"Easy",l:1,note:"Everyday words, like clumsy, cozy and stubborn"},medium:{n:"Medium",l:2,note:"Stretch words, like cautious, triumph and obstacle"},hard:{n:"Hard",l:3,note:"Big words, like meticulous, ominous and frugal"},mixed:{n:"Mixed",l:0,note:"A surprise mix from every level"}};
+W.forEach(o=>{o.p=o.p||"adjective";o.l=LV.easy.split(" ").includes(o.w)?1:LV.hard.split(" ").includes(o.w)?3:2});
 const F=[{w:"bold",d:"brave and confident"},{w:"vast",d:"huge and wide, like the sky or the ocean"},{w:"calm",d:"peaceful and not upset"},{w:"wary",d:"watchful and careful about danger"},{w:"glum",d:"sad and gloomy"},{w:"lush",d:"full of thick, healthy green plants"},{w:"zeal",d:"great energy and excitement for something"},{w:"meek",d:"quiet, gentle and shy"},{w:"rash",d:"acting too fast without thinking"},{w:"dire",d:"very serious or terrible"}];
 const R={
  lib:{n:"The Library",kind:"Letter lock",c:"#ff5a3c",rounds:3,goal:"Read the clue, then spin each dial to spell the secret word."},
@@ -263,9 +319,32 @@ const cap=s=>s[0].toUpperCase()+s.slice(1);
 const fmt=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");
 const stars=n=>`<span class="st" aria-label="${n} of 3 stars">${"★".repeat(n)}<span class="off">${"★".repeat(3-n)}</span></span>`;
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let S=null,fx=null,busy=false;
+const learn=w=>{if(!S.learned.includes(w))S.learned.push(w);logWord(w)};
+let S=null,fx=null,busy=false,db=null,dl=null,sync="local",DAYS=[];
+const cfg=Object.assign({level:CONFIG.level,player:""},store.get("wv-cfg")||{});
+if(!LEVELS[cfg.level])cfg.level="medium";
+const LOG=store.get("wv-log")||{};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const nice=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})};
+const pname=()=>cfg.player||"Explorer";
+const pid=()=>pname().replace(/[^A-Za-z0-9_-]/g,"").slice(0,40)||"explorer";
+const wq={};
+function push(id){if(!db||!LOG[id])return;const body=JSON.parse(JSON.stringify(LOG[id]));wq[id]=(wq[id]||Promise.resolve()).then(()=>db.collection("log").doc(id).set(body)).then(()=>{sync="cloud"},e=>{sync=e&&e.code==="quota_exceeded"?"full":"error"})}
+function logWord(w){const o=W.find(q=>q.w===w)||F.find(q=>q.w===w);if(!o)return;const date=today(),id=pid()+"~"+date;
+ const e=LOG[id]||(LOG[id]={player:pname(),date,words:[]});if(e.words.some(x=>x.w===w))return;
+ e.words.push({w,d:o.d,l:o.l||0,x:o.x||""});store.set("wv-log",LOG);push(id)}
+let firstSnap=true;
+function mergeRemote(snap){const seen=new Set(),out=[];
+ snap.docs.forEach(d=>{const v=d.data();if(!v||!Array.isArray(v.words)||!/^\d{4}-\d\d-\d\d$/.test(String(v.date)))return;seen.add(d.id);
+  const e=LOG[d.id]||(LOG[d.id]={player:String(v.player||"Explorer"),date:String(v.date),words:[]});
+  v.words.forEach(x=>{if(x&&typeof x.w==="string"&&!e.words.some(y=>y.w===x.w))e.words.push({w:x.w,d:String(x.d||""),l:+x.l||0,x:String(x.x||"")})});
+  if(e.words.length>v.words.length)out.push(d.id)});
+ if(firstSnap){firstSnap=false;Object.keys(LOG).forEach(id=>{if(!seen.has(id))out.push(id)})}
+ sync="cloud";store.set("wv-log",LOG);out.forEach(push);
+ if(S&&S.pending&&S.pending.kind==="log")render()}
 const cur=()=>S.rooms[S.room].p;
-const learn=w=>{if(!S.learned.includes(w))S.learned.push(w)};
+
 // ---------- pictures ----------
 const OWL=`<svg class="owl" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="95" rx="28" ry="4" fill="rgba(0,0,0,.25)"/><path d="M26 30 20 10l16 12zM74 30l6-20-16 12z" fill="#8a5a3c"/><path d="M22 44Q20 92 50 92Q80 92 78 44Q78 20 50 20Q22 20 22 44z" fill="#8a5a3c" stroke="#1a1240" stroke-width="3"/><ellipse cx="50" cy="68" rx="18" ry="20" fill="#f6dca6"/><path d="M38 62q4 4 8 0m4 0q4 4 8 0M42 72q4 4 8 0m-0 0q4 4 8 0" fill="none" stroke="#d8b26c" stroke-width="2"/><path d="M22 50Q10 70 28 84Q32 64 22 50zM78 50Q90 70 72 84Q68 64 78 50z" fill="#6b3f25"/><g class="lid"><circle cx="38" cy="40" r="11" fill="#fff"/><circle cx="62" cy="40" r="11" fill="#fff"/><circle cx="40" cy="41" r="5" fill="#1a1240"/><circle cx="60" cy="41" r="5" fill="#1a1240"/><circle cx="41.5" cy="39.5" r="1.6" fill="#fff"/><circle cx="61.5" cy="39.5" r="1.6" fill="#fff"/></g><circle cx="38" cy="40" r="13" fill="none" stroke="#ffd23f" stroke-width="3"/><circle cx="62" cy="40" r="13" fill="none" stroke="#ffd23f" stroke-width="3"/><path d="M51 40h-2" stroke="#ffd23f" stroke-width="3"/><path d="M45 50h10l-5 8z" fill="#ffb020" stroke="#1a1240" stroke-width="2" stroke-linejoin="round"/><path d="M26 22 50 12l24 10-24 10z" fill="#1a1240"/><path d="M50 22l20 4v10" fill="none" stroke="#ffd23f" stroke-width="2.5"/><circle cx="70" cy="37" r="3" fill="#ffd23f"/><path d="M40 92v4m6-4v4m8-4v4m6-4v4" stroke="#ffb020" stroke-width="3" stroke-linecap="round"/></svg>`;
 const icon={
@@ -290,7 +369,7 @@ function vaultSVG(){
 }
 // ---------- game setup ----------
 function fresh(){
- const pool=shuffle(W.map((_,i)=>i)),used=new Set(),fits=(r,i)=>r.every(j=>!rel(W[j],W[i]));
+ const lv=LEVELS[cfg.level].l,pool=shuffle(W.map((_,i)=>i)).sort((a,b)=>lv?Math.abs(W[a].l-lv)-Math.abs(W[b].l-lv):0),used=new Set(),fits=(r,i)=>r.every(j=>!rel(W[j],W[i]));
  const power=[[],[]];
  for(const r of power)for(const i of pool){
   if(r.length===4)break;const o=W[i];
@@ -299,7 +378,7 @@ function fresh(){
   r.push(i);used.add(i)}
  const take=(n,f)=>{const r=[];for(const i of pool){if(r.length===n)break;if(used.has(i)||!f(W[i])||!fits(r,i))continue;r.push(i);used.add(i)}return r};
  const words={lib:take(3,o=>o.w.length<=8),lab:take(3,()=>1),clock:take(3,()=>1),power};
- const s={v:1,screen:"hub",room:null,words,fw:rand(F.length),hints:3,t:0,learned:[],pending:{kind:"intro"},msg:"",say:"",fin:null,muted:S?S.muted:false,rooms:{}};
+ const s={v:1,level:cfg.level,screen:"hub",room:null,words,fw:rand(F.length),hints:3,t:0,learned:[],pending:{kind:"intro"},msg:"",say:"",fin:null,muted:S?S.muted:false,rooms:{}};
  K.forEach(k=>{s.rooms[k]={r:0,m:0,done:false,stars:0,p:null}});
  return s;
 }
@@ -358,6 +437,10 @@ function fin(){
  <p class="msg" aria-live="polite">${S.msg}</p></section>`;
 }
 const mini=w=>{const o=W.find(q=>q.w===w)||F.find(q=>q.w===w);return `<div><b>${o.w}</b><span>${cap(o.d)}</span></div>`};
+function sheet(e){
+ const rows=e.words.map((x,i)=>{const o=W.find(q=>q.w===x.w),ex=(o?o.x:x.x||"").replace("___",x.w);return `<tr><td class="n">${i+1}</td><td><b>${esc(x.w)}</b>${o?`<i>${o.p}</i>`:""}</td><td>${esc(cap(x.d||""))}${ex?`<div class="ex">“${esc(ex)}”</div>`:""}</td><td class="mine"></td></tr>`}).join("");
+ return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Word Vault words ${esc(e.date)}</title><style>body{font:15px/1.45 Georgia,serif;color:#1a1240;margin:32px}h1{font:900 28px Arial,sans-serif;margin:0}.sub{margin:4px 0 18px;color:#555}table{width:100%;border-collapse:collapse}th,td{border:1.5px solid #1a1240;padding:8px;vertical-align:top;text-align:left}th{background:#ffd23f;font-family:Arial,sans-serif}td.n{width:2em;text-align:center}i{display:block;color:#666;font-size:12px}.ex{color:#444;font-style:italic;margin-top:4px}td.mine{width:38%;height:70px}@media print{body{margin:12mm}tr{break-inside:avoid}.tip{display:none}}</style></head><body><h1>My Word Vault words</h1><p class="sub">${esc(e.player)} · ${esc(nice(e.date))} · ${e.words.length} words mastered</p><table><thead><tr><th>#</th><th>Word</th><th>What it means</th><th>Write your own sentence</th></tr></thead><tbody>${rows}</tbody></table><p class="sub tip" style="margin-top:18px">Press Ctrl+P (or Cmd+P) to print this page.</p></body></html>`;
+}
 function win(){
  const st=K.reduce((a,k)=>a+S.rooms[k].stars,0),best=store.get("wv-best");
  return `<section class="win"><div class="wtop">${OWL}<div><h2>You escaped the Word Vault!</h2><p>The secret word was <b>${F[S.fw].w.toUpperCase()}</b>: ${F[S.fw].d}.</p></div></div>
@@ -368,11 +451,17 @@ function win(){
 function wordCard(o){return `<div class="wc"><h3>${o.w}</h3><p class="pos">${o.p}</p><p class="def">${cap(o.d)}</p><p class="ex">“${o.x.replace("___",`<b>${o.w}</b>`)}”</p><p class="sa"><span>Same as:</span> ${o.s.join(", ")}${o.a?` &nbsp;<span>Opposite:</span> ${o.a}`:""}</p></div>`}
 function modal(){
  const p=S.pending;if(!p)return "";let h="";
- if(p.kind==="intro")h=`${OWL}<h3>You're locked in!</h3><p>Professor Lexicon, the word-loving owl, has trapped you inside the Word Vault. Four rooms each hide a key with a secret letter. Solve the word puzzles, grab all four keys, then crack the vault to escape.</p><ul class="tips"><li>Tackle the rooms in any order.</li><li>You get 3 hints for the whole game. Spend them wisely!</li><li>Fewer mistakes earn more stars.</li></ul><button class="big" data-act="close">Let me out!</button>`;
+ if(p.kind==="intro")h=`${OWL}<h3>You're locked in!</h3><p>Professor Lexicon, the word-loving owl, has trapped you inside the Word Vault. Four rooms each hide a key with a secret letter. Solve the word puzzles, grab all four keys, then crack the vault to escape.</p><ul class="tips"><li>Tackle the rooms in any order.</li><li>You get 3 hints for the whole game. Spend them wisely!</li><li>Fewer mistakes earn more stars.</li><li>Every word you master goes in your Word log.</li></ul><p class="small">Grown-ups: pick the word difficulty under Level.</p><button class="big" data-act="close">Let me out!</button>`;
  if(p.kind==="word")h=`<p class="lbl">Word unlocked</p>${wordCard(W[p.i])}<button class="big" data-act="next">Next</button>`;
  if(p.kind==="pairs")h=`<p class="lbl">Power restored</p><div class="pairs">${p.L.map(i=>`<div><b>${W[i].w}</b><span>is the opposite of</span><b>${W[i].a}</b><small>${cap(W[i].w)}: ${W[i].d}</small></div>`).join("")}</div><button class="big" data-act="next">Next</button>`;
  if(p.kind==="key"){const i=K.indexOf(p.k),left=K.filter(k=>!S.rooms[k].done).length;h=`${KEY(R[p.k].c,F[S.fw].w[i].toUpperCase())}<h3>You found the ${R[p.k].n.replace("The ","")} key!</h3><p>It has the letter <b>${F[S.fw].w[i].toUpperCase()}</b> stamped on it.</p>${stars(S.rooms[p.k].stars)}<p>${left?`${left} more key${left>1?"s":""} to find.`:"That's all four! Head to the vault."}</p><button class="big" data-act="close">Back to the hallway</button>`}
- if(p.kind==="journal")h=`<h3>Word journal</h3>${S.learned.length?`<div class="haul">${S.learned.map(mini).join("")}</div>`:"<p>Every word you solve gets written here. Go crack some puzzles!</p>"}<button class="big" data-act="close">Close</button>`;
+ if(p.kind==="log"){DAYS=Object.values(LOG).filter(e=>e.words.length).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:a.player.localeCompare(b.player));
+  const note=sync==="cloud"?"Saved to this game's online word log, so it's here on any device you open it from.":sync==="full"?"The online log is full, so new words are saved on this device only.":sync==="error"?"Couldn't reach the online log just now. Words are saved on this device and will sync later.":"Saved on this device.";
+  h=`<h3>Word log</h3><p class="small">${note}</p>${DAYS.length?`<div class="days">${DAYS.map((e,i)=>`<div class="day"><div class="dh"><b>${esc(nice(e.date))}</b><span>${esc(e.player)} · ${e.words.length} word${e.words.length>1?"s":""}</span></div><div class="chips">${e.words.map(x=>`<span><b>${esc(x.w)}</b> ${esc(x.d)}</span>`).join("")}</div><button class="big sm" data-act="print" data-j="${i}">${dl?"Download printable sheet":"Copy this list"}</button></div>`).join("")}</div>${dl?`<button class="big ghost sm" data-act="csv">Download all days as a spreadsheet (CSV)</button>`:""}`:"<p>No words yet. Every word you master is saved here by day, ready to print and review.</p>"}<p class="msg" id="logmsg"></p><button class="big" data-act="close">Close</button>`}
+ if(p.kind==="settings"){const lvNow=S.level||"medium";h=`<h3>Grown-up settings</h3><p class="lbl">Word difficulty</p><div class="lv">${Object.entries(LEVELS).map(([k,v])=>`<button class="opt ${cfg.level===k?"on":""}" data-act="lvl" data-k="${k}" aria-pressed="${cfg.level===k}"><b>${v.n}</b><span>${v.note}</span></button>`).join("")}</div>
+  <label class="lbl" for="pname">Player name for the word log</label><input id="pname" maxlength="24" value="${esc(cfg.player)}" placeholder="Explorer" autocomplete="off">
+  <p class="small">${cfg.level!==lvNow?`This game is on ${LEVELS[lvNow].n}. The new level starts with the next game.`:`This game is on ${LEVELS[lvNow].n}.`}</p>
+  <div class="row">${cfg.level!==lvNow?`<button class="big" data-act="again">Start a ${LEVELS[cfg.level].n} game now</button>`:""}<button class="big ghost" data-act="close">Done</button></div>`}
  if(p.kind==="restart")h=`<h3>Start a new game?</h3><p>You'll get a fresh set of words, and this escape will be lost.</p><div class="row"><button class="big" data-act="again">New game</button><button class="big ghost" data-act="close">Keep playing</button></div>`;
  return `<div class="modal"><div class="card" role="dialog" aria-modal="true">${h}</div></div>`;
 }
@@ -383,6 +472,7 @@ function render(){
  $("#time").textContent=fmt(S.t);
  $("#keys").textContent=K.filter(k=>S.rooms[k].done).length+"/4";
  $("#jn").textContent=S.learned.length;
+ $("#lvl").textContent=LEVELS[S.level||"medium"].n;
  $("#snd").textContent=S.muted?"Sound off":"Sound on";
  if(fx){const e=$(fx.s);if(e){e.classList.remove(fx.c);void e.offsetWidth;e.classList.add(fx.c)}fx=null}
  const mb=$(".modal .big");
@@ -440,19 +530,33 @@ const act={
  tile(b,j){const Fi=S.fin;if(Fi.slots.length>=4)return;Fi.slots.push(j);sfx.tap();S.msg="";checkF()},
  slot(b,j){S.fin.slots.splice(j,1);sfx.tap();render()},
  next(){advance()},
- close(){const p=S.pending;S.pending=p&&p.kind==="journal"?p.prev||null:null;if(p&&p.kind==="key")S.say="";render()},
- journal(){if(S.pending&&S.pending.kind==="journal")return;S.pending={kind:"journal",prev:S.pending};render()},
+ close(){const p=S.pending;S.pending=p&&(p.kind==="log"||p.kind==="settings")?p.prev||null:null;if(p&&p.kind==="key")S.say="";render()},
+ log(){if(S.pending&&S.pending.kind==="log")return;S.pending={kind:"log",prev:S.pending&&S.pending.kind!=="settings"?S.pending:null};render()},
+ settings(){if(S.pending&&S.pending.kind==="settings")return;S.pending={kind:"settings",prev:S.pending&&S.pending.kind!=="log"?S.pending:null};render()},
+ lvl(b){cfg.level=b.dataset.k;store.set("wv-cfg",cfg);sfx.tap();render()},
+ print(b,j){const e=DAYS[j];if(!e)return;const m=$("#logmsg");
+  if(dl){dl.save({filename:`word-vault-${pid()}-${e.date}.html`,data:sheet(e)}).then(()=>{m.textContent="Saved! Open the file and print it."},er=>{m.textContent=er&&er.code==="declined"?"Download cancelled.":"This device can't save files here. Try a computer or a browser."});return}
+  const txt=`${e.player} - ${nice(e.date)}\n`+e.words.map(x=>`${x.w}: ${x.d}`).join("\n");
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{m.textContent="Copied! Paste it into a doc or email to print."},()=>{m.textContent="Couldn't copy on this device."})},
+ csv(){if(!dl)return;const m=$("#logmsg"),q=v=>`"${String(v).replace(/"/g,'""')}"`;
+  const rows=[["Date","Player","Word","Level","Meaning","Example"]].concat(DAYS.slice().reverse().flatMap(e=>e.words.map(x=>[e.date,e.player,x.w,["","Easy","Medium","Hard"][x.l]||"",x.d,(x.x||"").replace("___",x.w)])));
+  dl.save({filename:"word-vault-log.csv",data:rows.map(r=>r.map(q).join(",")).join("\r\n")}).then(()=>{m.textContent="Saved! Open it in Google Sheets or Excel."},er=>{m.textContent=er&&er.code==="declined"?"Download cancelled.":"This device can't save files here."})},
  snd(){S.muted=!S.muted;render();sfx.tap()},
  restart(){S.pending={kind:"restart"};render()},
  again(){S=fresh();S.pending=null;render();scrollTo(0,0)}
 };
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled||busy)return;const f=act[b.dataset.act];if(f)f(b,+b.dataset.j)});
+document.addEventListener("input",e=>{if(e.target.id==="pname"){cfg.player=e.target.value.trim().slice(0,24);store.set("wv-cfg",cfg)}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.pending&&S.pending.kind!=="word"&&S.pending.kind!=="pairs"&&S.pending.kind!=="intro")act.close()});
 function start(d){
  const saved=store.get("wv-state");
  S=d&&d.rooms?d:saved&&saved.v===1&&saved.rooms?saved:fresh();
  render();
  setInterval(()=>{if(S.screen!=="win"&&!(S.pending&&S.pending.kind==="intro")&&document.visibilityState==="visible"){S.t++;$("#time").textContent=fmt(S.t);if(S.t%5===0)store.set("wv-state",S)}},1000);
+}
+if(window.claude&&window.claude.use){
+ window.claude.use("db").then(x=>{db=x;if(db)db.collection("log").onSnapshot(mergeRemote,()=>{sync="error"})}).catch(()=>{});
+ window.claude.use("downloads").then(x=>{dl=x;if(S&&S.pending&&S.pending.kind==="log")render()}).catch(()=>{});
 }
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
