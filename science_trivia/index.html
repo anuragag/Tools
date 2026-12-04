@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Science Showdown Trivia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: upbeat game-show energy for an 8th grader, clear and never babyish.
+   IDEA: a lab bench: the score is a flask that fills with glowing liquid, topics are periodic-table tiles.
+   PICTURE: a large Erlenmeyer flask with bubbles, filling as you answer correctly.
+   COLOUR and TYPE: cobalt bench, lime liquid, coral for misses; Fredoka display, Nunito body.
+   LAYOUT: flask beside the question on wide screens; on phones a slim meter, question, then big answer buttons. */
+:root{color-scheme:light dark;
+--bg:light-dark(#2443e0,#0e1a73);--card:light-dark(#ffffff,#17257f);--ink:light-dark(#121638,#f3f5ff);
+--soft:light-dark(#5a5f86,#b8c0f0);--line:light-dark(#dfe3f5,#2c3a9c);--lime:#d9ff3d;--coral:#ff6b57;--good:#1fa463;
+--phy:#ff8a3d;--chem:#b257ff;--bio:#2fbf71;--earth:#18a8d6;--mix:#ffcc33}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:#fff;font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;min-height:100dvh}
+h1,h2,h3,.disp{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(4vw,16px);max-width:1240px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-family:Fredoka,sans-serif;font-size:21px;font-weight:600}
+.logo svg{width:30px;height:30px}
+.best{font-size:14px;color:#dfe5ff;white-space:nowrap}.best b{color:var(--lime)}
+main{max-width:1240px;margin:0 auto;padding:8px max(4vw,16px) 40px}
+.screen{display:none}.screen.on{display:block;animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+/* start */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(16px,4vw,48px);align-items:center}
+.hero h1{font-size:clamp(34px,5.4vw,56px)}
+.hero p{font-size:17px;color:#e3e8ff;max-width:34em;margin:14px 0 0}
+.flaskbox{display:grid;place-items:center}
+.flask{width:min(100%,320px);height:auto;overflow:visible}
+.lab{margin-top:28px;background:var(--card);color:var(--ink);border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 18px 0 -8px rgba(0,0,0,.18)}
+.lab h2{font-size:24px;margin-bottom:14px}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.tile{position:relative;aspect-ratio:1/1.05;border-radius:14px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;
+background:color-mix(in srgb,var(--c) 14%,var(--card));border:3px solid color-mix(in srgb,var(--c) 55%,transparent);transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}
+.tile[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#111}
+.tile .n{font-size:13px;font-weight:800;opacity:.75}
+.tile .sym{font-family:Fredoka,sans-serif;font-size:clamp(30px,4vw,44px);font-weight:600;line-height:1}
+.tile .nm{font-size:14px;font-weight:800;line-height:1.2}
+.opts{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:center;margin-top:22px}
+.seg{display:inline-flex;background:var(--line);border-radius:999px;padding:4px}
+.seg button{min-height:40px;padding:0 16px;border-radius:999px;font-weight:800;font-size:15px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.lbl{font-size:14px;font-weight:800;color:var(--soft);margin-right:8px}
+.go{min-height:56px;padding:0 34px;border-radius:999px;background:var(--lime);color:#121638;font-family:Fredoka,sans-serif;font-size:21px;font-weight:600;box-shadow:0 5px 0 #8fae00;transition:transform .1s}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #8fae00}
+.start-row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-top:24px}
+.start-row small{color:var(--soft);font-size:14px}
+/* quiz */
+.qgrid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+.side{position:sticky;top:16px;text-align:center}
+.side .score{font-family:Fredoka,sans-serif;font-size:44px;line-height:1;color:var(--lime)}
+.side .cap{font-size:14px;color:#dfe5ff}
+.meter{display:none;height:12px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden;margin-bottom:12px}
+.meter i{display:block;height:100%;width:0;background:var(--lime);border-radius:99px;transition:width .5s}
+.card{background:var(--card);color:var(--ink);border-radius:22px;padding:clamp(18px,3vw,32px);box-shadow:0 18px 0 -8px rgba(0,0,0,.18)}
+.qtop{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;font-size:14px;font-weight:800;color:var(--soft)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--ink)}
+.chip::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+.timer{height:8px;border-radius:99px;background:var(--line);margin:14px 0 4px;overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:var(--good);border-radius:99px}
+.timer.low i{background:var(--coral)}
+.q{font-size:clamp(22px,3vw,30px);margin:18px 0 20px}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ans{display:flex;align-items:center;gap:12px;text-align:left;min-height:64px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:17px;font-weight:600;transition:border-color .15s,background .15s,transform .1s}
+.ans:hover:not(:disabled){border-color:var(--bg);transform:translateY(-2px)}
+.ans .k{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--line);font-family:Fredoka,sans-serif;font-size:16px}
+.ans:disabled{cursor:default}
+.ans.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--card))}
+.ans.right .k{background:var(--good);color:#fff}
+.ans.wrong{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 16%,var(--card))}
+.ans.wrong .k{background:var(--coral);color:#fff}
+.ans.gone{opacity:.25}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:18px}
+.ghost{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line);font-weight:800;font-size:15px}
+.ghost:disabled{opacity:.4;cursor:default}
+.fb{display:none;margin-top:18px;padding:16px 18px;border-radius:14px;background:color-mix(in srgb,var(--c,#888) 12%,var(--card));border:2px solid var(--line)}
+.fb.on{display:block;animation:pop .3s ease}
+.fb h3{font-size:22px;margin-bottom:6px}
+.fb.ok h3{color:var(--good)}.fb.no h3{color:var(--coral)}
+.fb p{margin:0 0 14px}
+.next{min-height:50px;padding:0 28px;border-radius:999px;background:var(--bg);color:#fff;font-family:Fredoka,sans-serif;font-size:18px}
+/* results */
+.res{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(16px,4vw,48px);align-items:center}
+.res .big{font-family:Fredoka,sans-serif;font-size:clamp(64px,11vw,120px);line-height:.95;color:var(--lime)}
+.res .rank{font-size:clamp(28px,4vw,40px);margin:10px 0 6px}
+.res p{color:#e3e8ff;font-size:17px;margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.stat{background:rgba(255,255,255,.14);border-radius:12px;padding:8px 14px;font-weight:800;font-size:15px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.btns .ghost{border-color:rgba(255,255,255,.5);color:#fff}
+.review{margin-top:28px}
+.review h2{font-size:24px;margin-bottom:12px}
+.rv{padding:12px 0;border-top:1px solid var(--line)}
+.rv:first-of-type{border-top:0}
+.rv b{display:block}.rv .y{color:var(--coral);font-size:15px}.rv .c{color:var(--good);font-size:15px;font-weight:800}.rv .e{color:var(--soft);font-size:15px}
+.perfect{color:var(--soft);margin:0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:820px){
+ .hero,.res{grid-template-columns:minmax(0,1fr)}
+ .flaskbox{order:-1}.flask{width:min(60vw,220px)}
+ .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .qgrid{grid-template-columns:minmax(0,1fr)}
+ .side{position:static;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px}
+ #quizFlask{display:none}.side .score{font-size:30px}
+ .meter{display:block}
+}
+@media(max-width:600px){
+ .answers{grid-template-columns:minmax(0,1fr)}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tile{aspect-ratio:auto;min-height:96px}
+ .tile:first-child{grid-column:1/-1}
+ .start-row .go{width:100%}
+ .top{padding-top:10px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 3h8v9l8 15a2 2 0 0 1-2 3H6a2 2 0 0 1-2-3l8-15z" fill="#fff"/><path d="M8.5 20h15l3 6.5a1 1 0 0 1-1 1.5h-19a1 1 0 0 1-1-1.5z" fill="#d9ff3d"/></svg>Science Showdown</div>
+  <div class="best">Best score <b id="best">0</b></div>
+</header>
+
+<main>
+  <!-- START -->
+  <section class="screen on" id="s-start">
+    <div class="hero">
+      <div>
+        <h1>How much science is in your brain?</h1>
+        <p>Answer quick-fire questions from physics, chemistry, biology and earth &amp; space science. Every correct answer fills your flask. Answer faster for bonus points and keep a streak going.</p>
+      </div>
+      <div class="flaskbox" id="heroFlask"></div>
+    </div>
+    <div class="lab">
+      <h2>Pick your lab</h2>
+      <div class="tiles" id="tiles" role="group" aria-label="Topic"></div>
+      <div class="opts">
+        <div><span class="lbl">Questions</span><span class="seg" id="lenSeg"><button aria-pressed="false" data-v="5">5</button><button aria-pressed="true" data-v="10">10</button><button aria-pressed="false" data-v="15">15</button></span></div>
+        <div><span class="lbl">Timer</span><span class="seg" id="timeSeg"><button aria-pressed="true" data-v="20">20 s</button><button aria-pressed="false" data-v="0">Off</button></span></div>
+      </div>
+      <div class="start-row">
+        <small>Tip: press 1–4 or A–D on a keyboard to answer.</small>
+        <button class="go" id="startBtn">Start the experiment</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="screen" id="s-quiz">
+    <div class="qgrid">
+      <aside class="side">
+        <div id="quizFlask"></div>
+        <div><div class="score" id="score">0</div><div class="cap">points</div></div>
+        <div class="cap" id="streak">Streak 0</div>
+      </aside>
+      <div>
+        <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+        <article class="card" id="qcard">
+          <div class="qtop"><span id="qnum">Question 1 of 10</span><span class="chip" id="qcat">Physics</span></div>
+          <div class="timer" id="timer"><i id="timeBar"></i></div>
+          <h2 class="q" id="qtext" tabindex="-1"></h2>
+          <div class="answers" id="answers"></div>
+          <div class="tools">
+            <button class="ghost" id="fifty">50 / 50 (1 left)</button>
+            <button class="ghost" id="quit">Quit round</button>
+          </div>
+          <div class="fb" id="fb" aria-live="polite"><h3 id="fbTitle"></h3><p id="fbText"></p><button class="next" id="nextBtn">Next question</button></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen" id="s-res">
+    <div class="res">
+      <div class="flaskbox" id="resFlask"></div>
+      <div>
+        <div class="big" id="rScore">0</div>
+        <h2 class="rank" id="rRank"></h2>
+        <p id="rMsg"></p>
+        <div class="stats" id="rStats"></div>
+        <div class="btns"><button class="go" id="againBtn">Play again</button><button class="ghost" id="homeBtn">Change topic</button></div>
+      </div>
+    </div>
+    <div class="card review"><h2>Review your answers</h2><div id="review"></div></div>
+  </section>
+</main>
+
+<script>
+{
+const CATS=[
+ {id:'mix',sym:'Mx',n:0,name:'Mixed lab',c:'var(--mix)'},
+ {id:'phy',sym:'Ph',n:1,name:'Physics',c:'var(--phy)'},
+ {id:'chem',sym:'Ch',n:2,name:'Chemistry',c:'var(--chem)'},
+ {id:'bio',sym:'Bi',n:3,name:'Biology',c:'var(--bio)'},
+ {id:'earth',sym:'Es',n:4,name:'Earth & Space',c:'var(--earth)'}];
+// [category, question, correct answer, wrong1, wrong2, wrong3, explanation]
+const Q=[
+['phy','What is the SI unit of force?','Newton','Joule','Watt','Pascal','Force is measured in newtons (N). One newton accelerates 1 kg at 1 m/s².'],
+['phy','A car travels 120 km in 2 hours. What is its average speed?','60 km/h','240 km/h','30 km/h','122 km/h','Speed = distance ÷ time, so 120 km ÷ 2 h = 60 km/h.'],
+['phy','"For every action there is an equal and opposite reaction" is Newton\'s…','Third law','First law','Second law','Law of gravity','Newton\'s third law: forces come in pairs that are equal in size and opposite in direction.'],
+['phy','What kind of energy is stored in a stretched rubber band?','Elastic potential energy','Kinetic energy','Thermal energy','Nuclear energy','Stretching or squashing an object stores elastic potential energy that is released when it snaps back.'],
+['phy','Which colour of visible light has the longest wavelength?','Red','Violet','Blue','Green','Red light has the longest wavelength (about 700 nm); violet has the shortest.'],
+['phy','Sound travels fastest through which of these?','Steel','Air','Water','Outer space','Particles in solids are packed tightly, so sound moves fastest in solids. It cannot travel through a vacuum at all.'],
+['phy','A current of 2 A flows through a 6 Ω resistor. What is the voltage? (V = I × R)','12 V','3 V','8 V','4 V','Ohm\'s law: V = I × R = 2 A × 6 Ω = 12 volts.'],
+['phy','About how fast do objects accelerate when falling near Earth\'s surface (ignoring air)?','9.8 m/s²','1.6 m/s²','98 m/s²','3.0 m/s²','Gravity speeds falling objects up by about 9.8 metres per second, every second.'],
+['phy','A ramp used to lift heavy objects is which simple machine?','Inclined plane','Lever','Pulley','Wheel and axle','A ramp is an inclined plane: it lets you use less force over a longer distance.'],
+['phy','Heat moving from a hot pan directly into your hand is an example of…','Conduction','Convection','Radiation','Evaporation','Conduction is heat transfer through direct contact between particles.'],
+['phy','What force is needed to accelerate a 10 kg mass at 3 m/s²?','30 N','13 N','3.3 N','7 N','Newton\'s second law: F = m × a = 10 kg × 3 m/s² = 30 N.'],
+['phy','Which of these waves CANNOT travel through empty space?','Sound','Light','Radio waves','X-rays','Sound is a mechanical wave and needs a medium. Light, radio and X-rays are electromagnetic waves and can cross a vacuum.'],
+['phy','The bending of light as it passes from air into water is called…','Refraction','Reflection','Diffraction','Absorption','Light changes speed when it enters a new material, which bends it: refraction. That is why a straw looks broken in a glass.'],
+['phy','What is the unit of power?','Watt','Newton','Volt','Kilogram','Power is the rate of using energy, measured in watts. 1 watt = 1 joule per second.'],
+['phy','An object\'s tendency to resist changes in its motion is called…','Inertia','Friction','Momentum','Gravity','Inertia is described by Newton\'s first law. More mass means more inertia.'],
+['chem','What is the chemical symbol for sodium?','Na','So','Sd','S','Sodium\'s symbol Na comes from its Latin name, natrium.'],
+['chem','What is the pH of pure water?','7','0','14','1','Pure water is neutral, with a pH of 7. Below 7 is acidic, above 7 is basic.'],
+['chem','What is the smallest unit of an element that still has the properties of that element?','Atom','Molecule','Cell','Compound','An atom is the smallest piece of an element that is still that element.'],
+['chem','Which subatomic particle has a positive charge?','Proton','Electron','Neutron','Photon','Protons are positive, electrons are negative and neutrons have no charge.'],
+['chem','An element\'s atomic number tells you the number of…','Protons','Neutrons','Molecules','Isotopes','The atomic number is the number of protons in the nucleus. It defines which element it is.'],
+['chem','Which gas makes up most of Earth\'s atmosphere?','Nitrogen','Oxygen','Carbon dioxide','Hydrogen','Air is about 78% nitrogen and 21% oxygen.'],
+['chem','How many atoms are in one molecule of water (H₂O)?','3','2','1','4','H₂O has two hydrogen atoms and one oxygen atom: 3 atoms in total.'],
+['chem','When water vapour turns into liquid water, it is called…','Condensation','Evaporation','Melting','Sublimation','Condensation is gas becoming liquid, like droplets forming on a cold glass.'],
+['chem','Which of these is a CHEMICAL change?','Iron rusting','Ice melting','Sugar dissolving in water','Cutting paper','Rusting makes a new substance (iron oxide). The others are physical changes.'],
+['chem','In which group of the periodic table are the noble gases?','Group 18','Group 1','Group 2','Group 7','Noble gases like helium, neon and argon sit in group 18, the far right column.'],
+['chem','Which element has the symbol Fe?','Iron','Fluorine','Fermium','Lead','Fe comes from the Latin ferrum, meaning iron. Lead is Pb.'],
+['chem','A substance with a pH of 2 is…','Strongly acidic','Neutral','Strongly basic','Slightly basic','The lower the pH, the more acidic. Lemon juice and stomach acid are around pH 2.'],
+['chem','The law of conservation of mass says that in a chemical reaction, mass is…','Neither created nor destroyed','Always increased','Always decreased','Turned into energy','The total mass of the reactants equals the total mass of the products.'],
+['chem','The vertical columns of the periodic table are called…','Groups','Periods','Rows','Shells','Columns are groups (elements with similar properties). Rows are periods.'],
+['chem','When a solid turns straight into a gas without becoming a liquid, it is called…','Sublimation','Deposition','Condensation','Freezing','Dry ice (solid carbon dioxide) sublimes straight into gas.'],
+['bio','Which organelle is called the "powerhouse of the cell"?','Mitochondria','Nucleus','Ribosome','Cell membrane','Mitochondria release energy from food through cellular respiration.'],
+['bio','What process do plants use to make their own food from sunlight?','Photosynthesis','Respiration','Digestion','Fermentation','Photosynthesis uses light, water and carbon dioxide to make glucose and oxygen.'],
+['bio','Which part of a plant or animal cell contains most of its DNA?','Nucleus','Vacuole','Cytoplasm','Cell wall','The nucleus is the control centre of the cell and holds its chromosomes.'],
+['bio','Which structure do plant cells have that animal cells do NOT?','Cell wall','Cell membrane','Nucleus','Mitochondria','Plant cells have a rigid cell wall (and chloroplasts). Animal cells only have a membrane.'],
+['bio','What do red blood cells mainly carry around the body?','Oxygen','Germs','Food waste','Hormones','Red blood cells contain haemoglobin, which carries oxygen from the lungs to the body.'],
+['bio','How many chromosomes are in a typical human body cell?','46','23','48','64','Humans have 46 chromosomes in 23 pairs. Sex cells (egg and sperm) have 23.'],
+['bio','What is the basic unit of all living things?','The cell','The atom','The organ','The tissue','Cell theory: all living things are made of cells, the smallest unit of life.'],
+['bio','An organism that makes its own food, like grass, is called a…','Producer','Consumer','Decomposer','Predator','Producers (autotrophs) make their own food, usually by photosynthesis.'],
+['bio','What is the largest organ of the human body?','Skin','Liver','Brain','Lungs','Your skin is your largest organ. It protects you and helps control body temperature.'],
+['bio','Which gas do plants take in from the air for photosynthesis?','Carbon dioxide','Oxygen','Nitrogen','Helium','Plants absorb carbon dioxide through tiny pores called stomata and release oxygen.'],
+['bio','Who is known as the "father of genetics" for his experiments with pea plants?','Gregor Mendel','Charles Darwin','Louis Pasteur','Isaac Newton','Mendel discovered how traits are inherited by breeding pea plants in the 1800s.'],
+['bio','Who proposed the theory of evolution by natural selection?','Charles Darwin','Albert Einstein','Marie Curie','Gregor Mendel','Darwin described natural selection in "On the Origin of Species" (1859).'],
+['bio','Which classification level is the MOST specific?','Species','Kingdom','Class','Family','Kingdom, phylum, class, order, family, genus, species: species is the most specific.'],
+['bio','An organism with the genotype Bb is…','Heterozygous','Homozygous dominant','Homozygous recessive','A mutation','Two different alleles (B and b) make it heterozygous.'],
+['bio','Which blood vessels carry blood AWAY from the heart?','Arteries','Veins','Capillaries','Valves','Arteries carry blood away from the heart. Veins bring it back.'],
+['earth','Which planet is closest to the Sun?','Mercury','Venus','Earth','Mars','Mercury is the closest and smallest planet in our solar system.'],
+['earth','Which layer of Earth do we live on?','Crust','Mantle','Outer core','Inner core','The crust is Earth\'s thin, rocky outer layer.'],
+['earth','Rock that forms when magma or lava cools and hardens is called…','Igneous rock','Sedimentary rock','Metamorphic rock','Fossil rock','Igneous rocks, like granite and basalt, form from cooled melted rock.'],
+['earth','What causes Earth\'s seasons?','The tilt of Earth\'s axis','Earth\'s distance from the Sun','The Moon\'s gravity','Changes in the Sun\'s brightness','Earth\'s axis is tilted about 23.5°, so each hemisphere gets more direct sunlight during part of the year.'],
+['earth','What is the largest planet in our solar system?','Jupiter','Saturn','Neptune','Earth','Jupiter is so big that more than 1,300 Earths could fit inside it.'],
+['earth','About how long does sunlight take to reach Earth?','8 minutes','8 seconds','8 hours','8 days','Light travels about 150 million km from the Sun to Earth in roughly 8 minutes 20 seconds.'],
+['earth','Why does the Moon appear to change shape (phases)?','We see different amounts of its sunlit half as it orbits Earth','Earth\'s shadow covers part of it','Clouds block part of it','The Moon changes size','Half the Moon is always lit by the Sun; as it orbits, we see different amounts of that lit half.'],
+['earth','The huge moving slabs that make up Earth\'s surface are called…','Tectonic plates','Fault lines','Continental shelves','Magma chambers','Earth\'s crust and upper mantle are broken into tectonic plates that slowly move.'],
+['earth','What is the name of the galaxy we live in?','The Milky Way','Andromeda','The Big Dipper','Orion','Our solar system is in one of the spiral arms of the Milky Way galaxy.'],
+['earth','Water vapour released from the leaves of plants is called…','Transpiration','Precipitation','Infiltration','Runoff','Transpiration is the plant part of the water cycle.'],
+['earth','In which layer of the atmosphere does almost all weather happen?','Troposphere','Stratosphere','Mesosphere','Thermosphere','The troposphere is the lowest layer, where clouds, rain and storms form.'],
+['earth','Which mineral is the hardest on the Mohs scale?','Diamond','Quartz','Talc','Gold','Diamond is a 10, the hardest. Talc is the softest at 1.'],
+['earth','Which planet is known as the Red Planet?','Mars','Jupiter','Venus','Mercury','Iron oxide (rust) in its soil gives Mars its red colour.'],
+['earth','What mainly causes ocean tides on Earth?','The Moon\'s gravity','Wind','Earthquakes','Earth\'s magnetic field','The Moon\'s gravitational pull creates bulges of water that we see as high tides.'],
+['earth','Which type of rock forms from layers of sand, mud and shells pressed together over time?','Sedimentary rock','Igneous rock','Metamorphic rock','Volcanic glass','Sedimentary rocks like sandstone and limestone form in layers and often contain fossils.']
+];
+const $=id=>document.getElementById(id);
+const catOf=id=>CATS.find(c=>c.id===id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let cfg=store.get('ss-cfg',{cat:'mix',len:10,time:20});
+let st=null,tick=null,best=store.get('ss-best',0);
+$('best').textContent=best;
+
+function flask(id,level){
+  const bubbles=[[48,.0],[60,.7],[72,1.4],[56,2.1],[66,2.8]].map(([x,d])=>`<circle cx="${x}" cy="150" r="${2+((x*7)%4)}" fill="#fff" opacity=".7"><animate attributeName="cy" from="150" to="70" dur="2.6s" begin="${d}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;.8;0" dur="2.6s" begin="${d}s" repeatCount="indefinite"/></circle>`).join('');
+  return `<svg class="flask" viewBox="0 0 120 170" role="img" aria-label="Score flask">
+   <defs><clipPath id="cp-${id}"><path d="M44 10h32v42l34 92a10 10 0 0 1-9 14H19a10 10 0 0 1-9-14l34-92z"/></clipPath>
+   <linearGradient id="lg-${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#efff8a"/><stop offset="1" stop-color="#a6d400"/></linearGradient></defs>
+   <ellipse cx="60" cy="163" rx="50" ry="6" fill="rgba(0,0,0,.22)"/>
+   <path d="M44 10h32v42l34 92a10 10 0 0 1-9 14H19a10 10 0 0 1-9-14l34-92z" fill="rgba(255,255,255,.16)"/>
+   <g clip-path="url(#cp-${id})"><rect class="liq" x="0" width="120" height="170" fill="url(#lg-${id})" style="transition:y .6s ease" y="${158-level*118}"/>${level>0?bubbles:''}</g>
+   <path d="M44 10h32v42l34 92a10 10 0 0 1-9 14H19a10 10 0 0 1-9-14l34-92z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+   <rect x="38" y="4" width="44" height="9" rx="4" fill="#fff"/>
+   <path d="M30 120l8-22" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+   <g stroke="#fff" stroke-width="2.5" opacity=".7"><path d="M86 80h8M90 100h8M95 120h8"/></g></svg>`;
+}
+function setFlask(box,level){const r=$(box).querySelector('.liq');if(r)r.setAttribute('y',158-level*118)}
+
+$('heroFlask').innerHTML=flask('h',.62);
+$('quizFlask').innerHTML=flask('q',0);
+$('resFlask').innerHTML=flask('r',0);
+
+function renderTiles(){
+  $('tiles').innerHTML=CATS.map(c=>`<button class="tile" style="--c:${c.c}" data-id="${c.id}" aria-pressed="${c.id===cfg.cat}"><span class="n">${c.n||'∞'}</span><span class="sym">${c.sym}</span><span class="nm">${c.name}</span></button>`).join('');
+  document.querySelectorAll('#lenSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===cfg.len));
+  document.querySelectorAll('#timeSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===cfg.time));
+}
+renderTiles();
+$('tiles').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;cfg.cat=t.dataset.id;store.set('ss-cfg',cfg);renderTiles()});
+$('lenSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.len=+b.dataset.v;store.set('ss-cfg',cfg);renderTiles()});
+$('timeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.time=+b.dataset.v;store.set('ss-cfg',cfg);renderTiles()});
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+
+function start(){
+  const pool=Q.filter(q=>cfg.cat==='mix'||q[0]===cfg.cat);
+  const qs=shuffle(pool).slice(0,Math.min(cfg.len,pool.length)).map(q=>({cat:q[0],text:q[1],right:q[2],opts:shuffle(q.slice(2,6)),ex:q[6]}));
+  st={qs,i:0,score:0,correct:0,streak:0,bestStreak:0,fifty:1,log:[],answered:false};
+  $('score').textContent=0;$('streak').textContent='Streak 0';
+  setFlask('quizFlask',0);$('meter').style.width='0';
+  $('fifty').textContent='50 / 50 (1 left)';
+  show('s-quiz');ask();
+}
+
+function ask(){
+  const q=st.qs[st.i],c=catOf(q.cat);st.answered=false;st.left=cfg.time;
+  $('qnum').textContent=`Question ${st.i+1} of ${st.qs.length}`;
+  $('qcat').textContent=c.name;$('qcat').style.setProperty('--c',c.c);
+  $('qtext').textContent=q.text;
+  $('answers').innerHTML=q.opts.map((o,k)=>`<button class="ans" data-k="${k}"><span class="k">${'ABCD'[k]}</span><span></span></button>`).join('');
+  [...$('answers').children].forEach((b,k)=>b.lastChild.textContent=q.opts[k]);
+  $('fb').className='fb';$('fifty').disabled=!st.fifty;
+  $('timer').style.display=cfg.time?'':'none';
+  clearInterval(tick);
+  if(cfg.time){
+    const t0=Date.now(),bar=$('timeBar');bar.style.width='100%';$('timer').classList.remove('low');
+    tick=setInterval(()=>{
+      const left=Math.max(0,cfg.time-(Date.now()-t0)/1000);st.left=left;
+      bar.style.width=(left/cfg.time*100)+'%';$('timer').classList.toggle('low',left<6);
+      if(left<=0){clearInterval(tick);answer(-1)}
+    },100);
+  }
+  $('qtext').focus({preventScroll:true});
+}
+
+function answer(k){
+  if(st.answered)return;st.answered=true;clearInterval(tick);
+  const q=st.qs[st.i],btns=[...$('answers').children],ri=q.opts.indexOf(q.right),ok=k===ri;
+  btns.forEach(b=>b.disabled=true);
+  btns[ri].classList.add('right');if(k>=0&&!ok)btns[k].classList.add('wrong');
+  let pts=0;
+  if(ok){st.correct++;st.streak++;st.bestStreak=Math.max(st.bestStreak,st.streak);
+    pts=100+(cfg.time?Math.round(st.left*5):0)+Math.min(st.streak-1,5)*10;st.score+=pts}
+  else st.streak=0;
+  st.log.push({q,pick:k>=0?q.opts[k]:null,ok});
+  $('score').textContent=st.score;$('streak').textContent='Streak '+st.streak;
+  const lvl=st.correct/st.qs.length;setFlask('quizFlask',lvl);$('meter').style.width=lvl*100+'%';
+  const fb=$('fb');fb.style.setProperty('--c',catOf(q.cat).c);
+  fb.className='fb on '+(ok?'ok':'no');
+  $('fbTitle').textContent=ok?`Correct! +${pts}`:(k<0?'Time\'s up!':'Not quite.');
+  $('fbText').textContent=(ok?'':`The answer is ${q.right}. `)+q.ex;
+  $('nextBtn').textContent=st.i+1<st.qs.length?'Next question':'See my results';
+  $('nextBtn').focus({preventScroll:true});
+  fb.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+
+function next(){st.i++;if(st.i<st.qs.length)ask();else finish()}
+
+function finish(){
+  clearInterval(tick);
+  const n=st.qs.length,pct=st.correct/n;
+  const rank=pct===1?'Nobel Prize Winner':pct>=.8?'Senior Scientist':pct>=.6?'Lab Researcher':pct>=.4?'Lab Assistant':'Science Intern';
+  const msg=pct===1?'A perfect round. Flawless experiment!':pct>=.8?'Excellent work: you really know your science.':pct>=.6?'Solid result. Review the misses and try again.':pct>=.4?'Good effort. Every scientist learns from failed experiments.':'Keep experimenting: check the explanations below and try another round.';
+  const isBest=st.score>best;if(isBest){best=st.score;store.set('ss-best',best);$('best').textContent=best}
+  $('rScore').textContent=st.score;$('rRank').textContent=rank;$('rMsg').textContent=msg+(isBest?' New best score!':'');
+  $('rStats').innerHTML=[`${st.correct} / ${n} correct`,`${Math.round(pct*100)}%`,`Best streak ${st.bestStreak}`].map(s=>`<span class="stat">${s}</span>`).join('');
+  $('resFlask').innerHTML=flask('r',0);show('s-res');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>setFlask('resFlask',pct)));
+  const miss=st.log.filter(l=>!l.ok);
+  const box=$('review');box.innerHTML='';
+  if(!miss.length){box.innerHTML='<p class="perfect">You got every question right. Nothing to review!</p>';return}
+  miss.forEach(l=>{const d=document.createElement('div');d.className='rv';
+    d.innerHTML='<b></b><div class="y"></div><div class="c"></div><div class="e"></div>';
+    d.children[0].textContent=l.q.text;d.children[1].textContent='Your answer: '+(l.pick||'No answer (time ran out)');
+    d.children[2].textContent='Correct: '+l.q.right;d.children[3].textContent=l.q.ex;box.appendChild(d)});
+}
+
+$('startBtn').addEventListener('click',start);
+$('againBtn').addEventListener('click',start);
+$('homeBtn').addEventListener('click',()=>show('s-start'));
+$('quit').addEventListener('click',()=>{clearInterval(tick);show('s-start')});
+$('nextBtn').addEventListener('click',next);
+$('answers').addEventListener('click',e=>{const b=e.target.closest('.ans');if(b&&!b.disabled)answer(+b.dataset.k)});
+$('fifty').addEventListener('click',()=>{
+  if(!st.fifty||st.answered)return;st.fifty=0;
+  const q=st.qs[st.i],btns=[...$('answers').children];
+  shuffle(q.opts.map((o,k)=>k).filter(k=>q.opts[k]!==q.right)).slice(0,2).forEach(k=>{btns[k].disabled=true;btns[k].classList.add('gone')});
+  $('fifty').disabled=true;$('fifty').textContent='50 / 50 (used)';
+});
+document.addEventListener('keydown',e=>{
+  if(!st||!$('s-quiz').classList.contains('on'))return;
+  const k='1234'.indexOf(e.key)>=0?'1234'.indexOf(e.key):'abcd'.indexOf(e.key.toLowerCase());
+  if(!st.answered&&k>=0&&e.key.length===1){const b=$('answers').children[k];if(b&&!b.disabled)answer(k)}
+  else if(st.answered&&e.key==='Enter'&&document.activeElement!==$('nextBtn')){e.preventDefault();next()}
+});
+}
+</script>
+</body>
+</html>
