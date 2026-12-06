@@ -5,8 +5,8 @@
 const VS=window.VaultScene={ok:false,init(){return false},update(){},view(){},open(){return Promise.resolve()},reset(){}};
 if(!window.THREE)return;
 const T=window.THREE;
-const KEYS=["lib","lab","clock","power"];
-const RC={lib:0xb8603f,lab:0x3fa395,clock:0xd39b3c,power:0x6d93dd};
+const KEYS=["lib","lab","clock","power","desk"];
+const RC={lib:0xb8603f,lab:0x3fa395,clock:0xd39b3c,power:0x6d93dd,desk:0xc9a26a};
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let R,scene,cam,canvas,labelsEl,onPick,W=1,H=1,last=0,t0=performance.now();
 const pickables=[],O={},ray=new T.Raycaster(),ptr=new T.Vector2();
@@ -14,7 +14,7 @@ let mode="hub",yaw=0,yawMax=.1,hovered=null,tw=null,st={done:{},letters:{},lit:0
 const hubP=new T.Vector3(),hubT=new T.Vector3();
 const cur={p:new T.Vector3(0,1.7,3),t:new T.Vector3(0,1.2,-3.6),ox:0,oy:0};
 const anim={door:0,doorGoal:0,wheel:0,wheelGoal:0,lit:0,glow:0,glowGoal:0};
-let vaultParts=null,bookSpecial=null,bulbs=[],bulbLight=null,liquids=[],exitLight=null,exitMat=null,pend=null,hands=null;
+let vaultParts=null,bookSpecial=null,bulbs=[],bulbLight=null,liquids=[],exitLight=null,exitMat=null,pend=null,hands=null,paper=null,paperText=null,lampLight=null,lampMat=null;
 
 // ---------- textures ----------
 function rnd(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647}
@@ -88,7 +88,7 @@ function build(){
  const shade=mesh(new T.CylinderGeometry(.08,.32,.24,32,1,true),std({color:0x1d1a17,metalness:.7,roughness:.4,side:T.DoubleSide}),room,0,2.95,-1.2,false);
  mesh(new T.SphereGeometry(.06,16,12),new T.MeshBasicMaterial({color:0xfff2d6}),room,0,2.86,-1.2,false);
  box(.01,.55,.01,M.black,room,0,3.33,-1.2,false);shade.receiveShadow=false;
- buildVault(M);buildShelf(M);buildClock(M);buildLab(M);buildPower(M);
+ buildVault(M);buildShelf(M);buildClock(M);buildLab(M);buildPower(M);buildDesk(M);
 }
 
 function buildVault(M){
@@ -108,7 +108,8 @@ function buildVault(M){
  mesh(new T.CylinderGeometry(.12,.12,.08,40),M.brass,wheel,0,0,.04).rotation.x=Math.PI/2;
  mesh(new T.TorusGeometry(.27,.022,14,64),M.chrome,wheel,0,0,.12);
  for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2;const sp=mesh(new T.CylinderGeometry(.016,.016,.34,12),M.chrome,wheel,.17*Math.cos(a),.17*Math.sin(a),.11);sp.rotation.z=a-Math.PI/2;mesh(new T.SphereGeometry(.034,16,12),M.chrome,wheel,.36*Math.cos(a),.36*Math.sin(a),.11)}
- const slots=KEYS.map((k,i)=>{const a=Math.PI/2-i*Math.PI/2,x=.56*Math.cos(a),y=.56*Math.sin(a);
+ const ORDER=[0,2,4,1,3];// keys sit in a star pattern, so reading the door clockwise never spells the answer
+ const slots=KEYS.map((k,i)=>{const a=Math.PI/2-ORDER[i]*Math.PI*2/KEYS.length,x=.56*Math.cos(a),y=.56*Math.sin(a);
   const rim=mesh(new T.TorusGeometry(.085,.016,12,48),std({color:0x8a7444,metalness:1,roughness:.3,emissive:0x000000}),door,x,y,.165);
   const hole=mesh(new T.CircleGeometry(.075,32),std({color:0x050505,roughness:.9}),door,x,y,.163,false);
   const kh=mesh(new T.CircleGeometry(.02,16),std({color:0x000000}),door,x,y+.012,.164,false);
@@ -199,12 +200,51 @@ function buildPower(M){
  tag(g,"power");
 }
 
+function paperTex(text){return cnv(512,640,(g,w,h)=>{g.fillStyle="#efe7d4";g.fillRect(0,0,w,h);const r=rnd(77);for(let i=0;i<300;i++){g.fillStyle=`rgba(120,100,60,${r()*.04})`;g.beginPath();g.arc(r()*w,r()*h,2+r()*24,0,7);g.fill()}
+ g.fillStyle="#2a231a";g.font="26px 'Special Elite','Courier New',monospace";const words=String(text||"").split(/\s+/).filter(Boolean),lines=[];let ln="";
+ words.forEach(x=>{const t=ln?ln+" "+x:x;if(g.measureText(t).width>w-80&&ln){lines.push(ln);ln=x}else ln=t});if(ln)lines.push(ln);
+ lines.slice(0,17).forEach((l,i)=>g.fillText(l,40,70+i*32))})}
+function buildDesk(M){
+ const g=new T.Group();g.position.set(-3.55,0,-2.3);g.rotation.y=.62;scene.add(g);
+ const top=box(1.2,.05,.62,M.dark,g,0,.76,0);
+ [[-.56,-.27],[.56,-.27],[-.56,.27],[.56,.27]].forEach(([x,z])=>box(.05,.74,.05,M.dark,g,x,.37,z));
+ box(.36,.16,.56,M.dark,g,.4,.64,0);box(.12,.016,.012,M.brass,g,.4,.64,.285,false);
+ box(1.1,.04,.02,M.dark,g,0,.7,-.28);
+ // typewriter
+ const tw=new T.Group();tw.position.set(-.08,.785,.04);g.add(tw);
+ const body=std({color:0x15171a,metalness:.4,roughness:.35});
+ box(.46,.07,.34,body,tw,0,.035,0);
+ const slope=box(.44,.05,.2,body,tw,0,.1,-.02);slope.rotation.x=-.32;
+ box(.44,.09,.1,body,tw,0,.13,-.14);
+ const platen=mesh(new T.CylinderGeometry(.035,.035,.5,24),std({color:0x0c0c0c,roughness:.6}),tw,0,.2,-.16);platen.rotation.z=Math.PI/2;
+ [-.26,.26].forEach(x=>{const k=mesh(new T.CylinderGeometry(.03,.03,.02,20),M.chrome,tw,x,.2,-.16);k.rotation.z=Math.PI/2});
+ const lever=mesh(new T.CylinderGeometry(.006,.006,.12,8),M.chrome,tw,-.3,.22,-.12);lever.rotation.z=1.2;
+ const keyMat=std({color:0xe9e2cf,roughness:.4}),rim=std({color:0x9aa0a6,metalness:1,roughness:.3});
+ for(let row=0;row<3;row++)for(let c=0;c<9-row%2;c++){const x=-.17+c*.042+(row%2)*.021,z=.12-row*.045,y=.075+row*.016;
+  mesh(new T.CylinderGeometry(.015,.015,.012,14),keyMat,tw,x,y+.006,z,false);mesh(new T.TorusGeometry(.015,.003,6,16),rim,tw,x,y+.012,z,false).rotation.x=Math.PI/2}
+ box(.22,.012,.04,keyMat,tw,0,.07,.16,false);
+ paper=new T.MeshStandardMaterial({map:paperTex(""),roughness:.9,side:T.DoubleSide});
+ const sheet=mesh(new T.PlaneGeometry(.26,.32),paper,tw,0,.34,-.19,false);sheet.rotation.x=-.18;
+ // banker's lamp
+ const lamp=new T.Group();lamp.position.set(.38,.785,-.12);g.add(lamp);
+ mesh(new T.CylinderGeometry(.07,.08,.02,24),M.brass,lamp,0,.01,0);mesh(new T.CylinderGeometry(.008,.008,.26,10),M.brass,lamp,0,.14,0);
+ lampMat=std({color:0x1f5a35,metalness:.3,roughness:.25,emissive:0x0a2a14,emissiveIntensity:.4,side:T.DoubleSide});
+ const shade=mesh(new T.CylinderGeometry(.075,.075,.26,24,1,true,0,Math.PI),lampMat,lamp,0,.29,.03,false);shade.rotation.set(0,0,Math.PI/2);[-.13,.13].forEach(x=>{const cap=mesh(new T.CircleGeometry(.075,24,0,Math.PI),lampMat,lamp,x,.29,.03,false);cap.rotation.y=Math.PI/2});
+ lampLight=new T.PointLight(0xffd59a,.35,2.2,2);lampLight.position.set(0,.22,.05);lamp.add(lampLight);
+ // ink pot and paper stack
+ mesh(new T.CylinderGeometry(.03,.035,.05,16),std({color:0x101a2a,roughness:.1,metalness:.2}),g,.12,.81,-.18);
+ for(let i=0;i<6;i++)box(.2,.004,.27,std({color:i%2?0xe8e0cc:0xdcd3bd,roughness:.95}),g,-.42+((i*37)%7-3)*.003,.787+i*.004,-.1,false);
+ const l=led(g,-.5,.79,.29);
+ O.desk={g,led:l,anchor:new T.Vector3(-3.55,1.45,-2.25),view:{p:new T.Vector3(-2.75,1.58,-1.1),t:new T.Vector3(-3.55,.92,-2.3)}};
+ tag(g,"desk");
+}
+
 // ---------- camera ----------
 function portrait(){return W/H<.95}
 function layout(){
  W=innerWidth;H=innerHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.fov=portrait()?60:46;cam.updateProjectionMatrix();
- const vf=cam.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*cam.aspect),d=3.5/Math.tan(hf/2),z=Math.min(3.1,Math.max(1.5,-3.7+d));
- hubP.set(-.05,1.62+(z-1.5)*.08,z);hubT.set(-.05,1.22,-3.7);yawMax=W/H<.8?.42:W/H<1.3?.22:.06;yaw=Math.max(-yawMax,Math.min(yawMax,yaw));
+ const vf=cam.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*cam.aspect),d=4.25/Math.tan(hf/2),z=Math.min(3.9,Math.max(1.7,-3.7+d));
+ hubP.set(-.6,1.62+(z-1.5)*.08,z);hubT.set(-.6,1.2,-3.7);yawMax=W/H<.8?.42:W/H<1.3?.22:.06;yaw=Math.max(-yawMax,Math.min(yawMax,yaw));
  if(!tw)goTo(mode,true);
 }
 function goal(m){
@@ -250,6 +290,7 @@ function frame(now){
  if(pend&&!reduce)pend.rotation.z=.11*Math.sin(t*Math.PI);
  if(hands){const d=new Date(),spin=st.done.clock&&!reduce?t*2:0;hands.mh.rotation.z=-(d.getMinutes()/60)*Math.PI*2-spin*3;hands.hh.rotation.z=-((d.getHours()%12)/12+d.getMinutes()/720)*Math.PI*2-spin*.25}
  anim.lit+=(st.lit-anim.lit)*sm(4);bulbs.forEach((m,i)=>{const on=Math.max(0,Math.min(1,anim.lit-i));m.emissiveIntensity=on*2.4;m.opacity=.75+on*.25});if(bulbLight)bulbLight.intensity=anim.lit*.35;
+ if(lampLight){lampLight.intensity=st.done.desk?1.1:.35;lampMat.emissiveIntensity=st.done.desk?1.2:.4}
  liquids.forEach((m,i)=>{m.emissiveIntensity=(st.done.lab?.7:.22)+(st.done.lab&&!reduce?.15*Math.sin(t*3+i):0)});
  if(bookSpecial)bookSpecial.rotation.x+=((st.done.lib?-.42:0)-bookSpecial.rotation.x)*sm(3);
  KEYS.forEach(k=>{const o=O[k];if(o&&o.led){o.led.material.emissive.setHex(st.done[k]?0x3cff8a:0xff3b1f);o.led.material.emissiveIntensity=st.done[k]?1.6:1.1+(reduce?0:.4*Math.sin(t*4))}});
@@ -270,6 +311,7 @@ VS.init=function(cv,lab,pick){
  catch(e){console.warn("3D scene unavailable",e);VS.ok=false;return false}
 };
 VS.update=function(s){if(!VS.ok)return;st=s;
+ const pt=String(s.paper||"").slice(0,700);if(paper&&pt!==paperText){paperText=pt;clearTimeout(VS._pt);VS._pt=setTimeout(()=>{const old=paper.map;paper.map=paperTex(paperText);paper.needsUpdate=true;if(old)old.dispose()},250)}
  vaultParts.slots.forEach((sl,i)=>{const k=KEYS[i],l=s.letters[k]||"",on=!!s.done[k];
   if(on&&sl.letter!==l){sl.pl.material.map=plate(l);sl.pl.material.emissive=new T.Color(0xffffff);sl.pl.material.emissiveMap=sl.pl.material.map;sl.pl.material.emissiveIntensity=.35;sl.pl.material.needsUpdate=true;sl.letter=l}
   sl.pl.visible=on;sl.hole.visible=sl.kh.visible=!on;sl.rim.material.emissive.setHex(on?RC[k]:0);sl.rim.material.emissiveIntensity=on?.9:0});
