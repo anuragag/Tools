@@ -55,7 +55,7 @@ const P = [
   ['rosada', 'bue', 'Casa Rosada', -34.60806, -58.37028, 'palace', 220, [
     "This is the president's office. One story says the pink was made by mixing the red and white of two rival parties. Another says the old paint contained ox blood.",
     'Eva Perón spoke to huge crowds from the balcony facing the square.'],
-    'The two sides of the building do not match. It began as two separate buildings.'],
+    'Two sides that do not match. It began as two separate buildings.'],
   ['mayo', 'bue', 'Plaza de Mayo', -34.60833, -58.37194, 'monument', 160, [
     "Argentina's road to independence started in this square in May 1810, which is how it got its name.",
     'Since 1977 the Mothers of the Plaza de Mayo have marched here on Thursdays for children who disappeared under the dictatorship. The white headscarves painted on the ground are theirs.'],
@@ -157,7 +157,7 @@ const P = [
   ['faro', 'col', 'Colonia Lighthouse', -34.47286, -57.85233, 'lighthouse', 120, [
     'The lighthouse grows out of the ruins of a convent that burned down in 1704.',
     'On a clear evening you can see the towers of Buenos Aires, about 50 km away over the river.'],
-    'The base is square and the top is round.'],
+    'A square base under a round top.'],
   ['porton', 'col', 'Portón de Campo', -34.47267, -57.85042, 'gate', 90, [
     'This is the old town gate, with its drawbridge. Portugal founded Colonia in 1680 right across from Spanish Buenos Aires, and smuggling became the local trade.',
     'The town changed hands between Portugal and Spain again and again for a century.'],
@@ -208,7 +208,7 @@ const P = [
     'Every few years the ice has reached the shore in front of you and dammed the lake. The water rises behind it, tunnels through, and the ice bridge collapses.',
     'For decades it held steady while its neighbours shrank. Since around 2019 it has been losing ground too.',
     'Old ice looks blue because the air has been squeezed out. It soaks up red light and lets the blue through.'],
-    'Sound is slower than light. If you hear the crack, the ice has already fallen, so watch the wall and not the splash.', 1],
+    'Ice that falls before you hear it. Sound is slower than light, so watch the wall and not the splash.', 1],
   ['calafate', 'cal', 'El Calafate', -50.33778, -72.26, 'berry', 2500, [
     'The town is named after a prickly bush with dark blue berries. Anyone who eats a calafate berry is sure to come back to Patagonia.',
     'In Tehuelche legend the bush was once a girl named Calafate, hidden from the boy she loved inside the thorns.'],

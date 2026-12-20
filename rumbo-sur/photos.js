@@ -15,7 +15,7 @@ export const PHOTOS = {
   "recoleta": ["Buenos Aires - Cementerio de la Recoleta - 200808a.jpg", "c7", "Andrew Currie", "CC BY 2.0", 1800],
   "caminito": ["Caminito - Entrada.jpg", "4b", "Hernán Piñera", "CC BY-SA 2.0", 3773],
   "bombonera": ["Vista aérea del Estadio Alberto J. Armando \"La Bombonera\" 01.jpg", "8b", "ProtoplasmaKid", "CC BY-SA 4.0", 8064],
-  "floralis": ["Buenos Aires - Floralis generica - Facultad de Derecho UBA.jpg", "0f", "Beatrice Murch", "CC BY 2.0", 2560],
+  "floralis": ["Floralis Generica.jpg", "2a", "Grove26", "CC BY 4.0", 1206],
   "mujer": ["Puente de la Mujer, Puerto Madero, Buenos Aires, Argentina, 29th. Dec. 2010 - Flickr - PhillipC (1).jpg", "c2", "Phillip Capper", "CC BY 2.0", 4288],
   "sarmiento": ["Fragata Sarmiento in 2026.jpg", "b1", "Gonzabar77", "CC BY 4.0", 4096],
   "barolo": ["Palacio Barolo 10.jpg", "b9", "Eugenio Hansen, OFS", "CC BY-SA 4.0", 3864],
@@ -96,9 +96,11 @@ export const PHOTOS = {
   "waters": ["Encontro das Águas - Manaus.jpg", "84", "Portal da Copa", "CC BY 3.0 BR", 2500],
   "cartagena": ["Cartagena, Colombia (5049256137).jpg", "f2", "Pedro Szekely", "CC BY 2.0", 1797]
 };
+// Tall photos: how far down the interesting part is, in percent
+const TOP = { torres: 14, fitz: 8, ctorre: 12, redeemer: 6, kavanagh: 22, barolo: 12, torre: 14, costanera: 12, angel: 18, catscl: 16, faro: 22, painegrande: 18, aguas: 22, viedma: 12 };
 const enc = s => encodeURIComponent(s.replace(/ /g, '_')).replace(/'/g, '%27');
 // small = list and pin size, otherwise card size
 export function photo(id, small) {
   const p = PHOTOS[id]; if (!p) return null; const [f, h, by, licence, w] = p, n = enc(f), px = small ? 330 : 960, org = 'https://upload.wikimedia.org/wikipedia/commons/', sized = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/';
-  return { src: w > px ? `${sized}${h[0]}/${h}/${n}/${px}px-${n}` : `${org}${h[0]}/${h}/${n}`, by, licence, page: 'https://commons.wikimedia.org/wiki/File:' + n };
+  return { src: w > px ? `${sized}${h[0]}/${h}/${n}/${px}px-${n}` : `${org}${h[0]}/${h}/${n}`, by, licence, top: TOP[id], page: 'https://commons.wikimedia.org/wiki/File:' + n };
 }

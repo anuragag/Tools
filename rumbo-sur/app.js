@@ -69,7 +69,7 @@ function feed() {
   while (busyPics < 4 && wants.length) {
     const j = wants.pop(), { img, url } = j; if (img._want !== url) continue; busyPics++;
     const end = () => { img.onload = img.onerror = null; clearTimeout(j.t); busyPics--; feed(); };
-    img.onload = () => end(); img.onerror = () => { end(); if (img._want !== url) return; if (j.n < 4 && navigator.onLine !== false) setTimeout(() => { if (img._want === url) { j.n++; wants.push(j); feed(); } }, [900, 2500, 6000, 12000][j.n] * (0.8 + Math.random() * 0.5)); else j.fail(); };
+    img.onload = () => end(); img.onerror = () => { end(); if (img._want !== url) return; img.removeAttribute('src'); if (j.n < 4 && navigator.onLine !== false) setTimeout(() => { if (img._want === url) { j.n++; wants.push(j); feed(); } }, [900, 2500, 6000, 12000][j.n] * (0.8 + Math.random() * 0.5)); else j.fail(); };
     j.t = setTimeout(end, 15000); img.src = url; if (img.complete && img.naturalWidth) img.onload?.();
   }
 }
@@ -77,7 +77,7 @@ const load = (img, url, fail) => { img._want = url; wants.push({ img, url, fail,
 const seen = 'IntersectionObserver' in self ? new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { seen.unobserve(e.target); e.target._go?.(); } }), { rootMargin: '200px' }) : null;
 function setPhoto(img, p, small, later) {
   const model = () => { img._want = null; const m = pic(p.model || 'monument'); img.classList.add('model'); if (m) img.src = m; else img.removeAttribute('src'); };
-  const f = BOXED ? null : p.img ? { src: p.img, page: p.imgPage } : photo(p.id, small); img.classList.remove('model'); img.draggable = false;
+  const f = BOXED ? null : p.img ? { src: p.img, page: p.imgPage } : photo(p.id, small); img.classList.remove('model'); img.draggable = false; img.style.objectPosition = f?.top != null ? `50% ${f.top}%` : '';
   if (!f) { model(); return null; }
   const go = () => load(img, f.src, small || p.img ? model : () => load(img, photo(p.id, true).src, model));
   if (!later) img.removeAttribute('src'); if (later && seen) { img._go = go; seen.observe(img); } else go(); return f;
@@ -281,7 +281,7 @@ function pic(kind) {
 const btn = (t, icon, fn, id) => { const b = document.createElement('button'); if (icon) b.innerHTML = `<svg class="i"><use href="#${icon}"/></svg>`; b.append(t); if (id) b.id = id; b.onclick = fn; return b; };
 function paint(o) { // {title, where, fact, look, acts, p: whose photo, near}
   $('name').textContent = o.title; $('wheret').textContent = o.where || ''; $('where').hidden = !o.where; $('fact').textContent = o.fact; $('look').hidden = !o.look;
-  if (o.look) { const b = document.createElement('b'); b.textContent = 'Look for '; $('look').replaceChildren(b, o.look); }
+  if (o.look) { const b = document.createElement('b'); b.textContent = 'Look for: '; $('look').replaceChildren(b, o.look); }
   $('hero').hidden = !o.p; const c = $('credit'); c.replaceChildren();
   if (o.p) { const f = setPhoto($('pic'), o.p); $('pic').alt = o.p.name || o.title; if (f?.page) { const l = document.createElement('a'); l.href = f.page; l.target = '_blank'; l.rel = 'noopener'; l.textContent = f.by ? `Photo: ${f.by}, ${f.licence}` : 'Photo: Wikimedia Commons'; c.append(l); } }
   $('card').classList.toggle('near', !!o.near); $('acts').replaceChildren(...o.acts);

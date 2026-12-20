@@ -1,5 +1,5 @@
 // Keeps the app and the photos you have seen on the phone, so it opens without signal
-const V = 'rumbo-4', PICS = 'rumbo-photos', FILES = ['./', 'index.html', 'fonts.css', 'app.js', 'data.js', 'photos.js', 'geo.js', 'models.js', 'plan.js', 'three.module.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const V = 'rumbo-5', PICS = 'rumbo-photos', FILES = ['./', 'index.html', 'fonts.css', 'app.js', 'data.js', 'photos.js', 'geo.js', 'models.js', 'plan.js', 'three.module.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('rumbo-') && n !== V && n !== PICS).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 async function pic(req) {
