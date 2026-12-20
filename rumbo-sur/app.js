@@ -41,7 +41,9 @@ let toastT;
 function toast(t, ms = 1600) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), ms); }
 
 /* ---------- renderer ---------- */
-const R = new T.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true, powerPreference: 'low-power' });
+// Without 3D support the names, cards, GPS guide and stamps still work; only the toys are missing.
+let no3d = false, R;
+try { R = new T.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true, powerPreference: 'low-power' }); } catch { no3d = true; R = { shadowMap: {}, info: { render: {} }, setPixelRatio() {}, setSize() {}, render() {} }; }
 R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.8));
 R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
 const SC = new T.Scene(), cam = new T.PerspectiveCamera(38, 1, 0.5, 900);
@@ -246,7 +248,7 @@ let cur = null, factAt = 0, lastTouch = 0;
 let tr;
 const pics = {};
 function pic(kind) {
-  if (pics[kind]) return pics[kind];
+  if (no3d) return ''; if (pics[kind]) return pics[kind];
   try {
     if (!tr) { const c = document.createElement('canvas'); tr = { r: new T.WebGLRenderer({ canvas: c, alpha: true, antialias: true, preserveDrawingBuffer: true }), s: new T.Scene(), c: new T.PerspectiveCamera(26, 1, 0.1, 100) }; tr.r.setSize(180, 180, false); const k = new T.DirectionalLight(0xfff3dc, 2.4); k.position.set(-3, 6, 5); tr.s.add(new T.HemisphereLight(0xffffff, 0x9fb8b0, 2), k); }
     const m = kind === 'sun' ? sun() : build(kind), b = new T.Box3().setFromObject(m), ce = b.getCenter(new T.Vector3()), r = b.getBoundingSphere(new T.Sphere()).radius; tr.s.add(m); m.userData.tick?.(0.6);
@@ -487,6 +489,7 @@ function frame(ts) {
 rail(); worldLabels(); go(home(), true); now.d *= 1.35; document.querySelector('#nav button').setAttribute('aria-current', true); heads();
 if (S.opt.speak === undefined) S.opt.speak = false;
 requestAnimationFrame(frame);
+if (no3d) toast('No 3D in this browser. Names, facts and GPS still work.', 4500);
 if (!framed && !BOXED && 'serviceWorker' in navigator && isSecureContext && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('./sw.js').catch(() => {});
 // Small handle for testing from the console
 self.rumbo = { get state() { return { view, scene, stop: stop?.id, me, focus: focusPin?.name, heading: trueHeading, pins: pinList.map(o => [o.p.name, Math.round(o.b), Math.round(o.d)]), wiki: wiki.length, stamps: Object.keys(S.stamps), card: $('card').hidden ? null : $('name').textContent, cam: { ...now }, calls: R.info.render.calls, tris: R.info.render.triangles }; }, setView, openStop, openWorld, go };
