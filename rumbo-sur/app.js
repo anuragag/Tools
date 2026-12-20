@@ -63,11 +63,24 @@ let labs = [];
 // One of the stop's own places stands for the stop
 const HERO = { igu: 'falls', bue: 'obelisco', col: 'suspiros', cht: 'fitz', cal: 'moreno', tdp: 'cuernos', puq: 'magdalena', scl: 'costanera', air: 'upsala' };
 // Shows the real photo; without signal it falls back to the small copy, then to the scale model
-function setPhoto(img, p, small) {
-  const model = () => { img.onerror = null; const m = pic(p.model || 'monument'); img.classList.add('model'); if (m) img.src = m; else img.removeAttribute('src'); };
+// Photos load four at a time, newest first, and try again later when Wikimedia asks us to slow down
+const wants = []; let busyPics = 0;
+function feed() {
+  while (busyPics < 4 && wants.length) {
+    const j = wants.pop(), { img, url } = j; if (img._want !== url) continue; busyPics++;
+    const end = () => { img.onload = img.onerror = null; clearTimeout(j.t); busyPics--; feed(); };
+    img.onload = () => end(); img.onerror = () => { end(); if (img._want !== url) return; if (j.n < 4 && navigator.onLine !== false) setTimeout(() => { if (img._want === url) { j.n++; wants.push(j); feed(); } }, [900, 2500, 6000, 12000][j.n] * (0.8 + Math.random() * 0.5)); else j.fail(); };
+    j.t = setTimeout(end, 15000); img.src = url; if (img.complete && img.naturalWidth) img.onload?.();
+  }
+}
+const load = (img, url, fail) => { img._want = url; wants.push({ img, url, fail, n: 0 }); feed(); };
+const seen = 'IntersectionObserver' in self ? new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { seen.unobserve(e.target); e.target._go?.(); } }), { rootMargin: '200px' }) : null;
+function setPhoto(img, p, small, later) {
+  const model = () => { img._want = null; const m = pic(p.model || 'monument'); img.classList.add('model'); if (m) img.src = m; else img.removeAttribute('src'); };
   const f = BOXED ? null : p.img ? { src: p.img, page: p.imgPage } : photo(p.id, small); img.classList.remove('model'); img.draggable = false;
   if (!f) { model(); return null; }
-  img.onerror = small || p.img ? model : () => { img.onerror = model; img.src = photo(p.id, true).src; }; img.src = f.src; return f;
+  const go = () => load(img, f.src, small || p.img ? model : () => load(img, photo(p.id, true).src, model));
+  if (!later) img.removeAttribute('src'); if (later && seen) { img._go = go; seen.observe(img); } else go(); return f;
 }
 function label(text, cls, pos, pr, fn, small, p) { const b = document.createElement('button'); b.className = 'lab ' + cls; if (p) { const i = document.createElement('img'); i.alt = ''; setPhoto(i, p, true); b.append(i); } { const t = document.createElement('span'); t.textContent = text; b.append(t); if (small && p && cls === 'pin') { const d = document.createElement('small'); d.textContent = small; t.append(d); small = ''; } } if (small) { const s = document.createElement('small'); s.textContent = small; b.append(s); } if (fn) b.onclick = fn; else b.tabIndex = -1; $('labels').append(b); const l = { el: b, pos, pr, w: 0 }; labs.push(l); return l; }
 function clearLabs() { labs.forEach(l => l.el.remove()); labs = []; }
@@ -384,7 +397,7 @@ function guideSheet(msg) {
 }
 async function keepPhotos(x) {
   const q = PLACES.flatMap(p => [photo(p.id, true).src, ...(p.stop ? [photo(p.id).src] : [])]), n = q.length; let done = 0, bad = 0; x.disabled = true;
-  try { navigator.storage?.persist?.(); const c = await caches.open('rumbo-photos'); const work = async () => { while (q.length) { const u = q.shift(); try { if (!await c.match(u)) { const r = await fetch(u, { mode: 'cors' }); if (!r.ok) throw 0; await c.put(u, r); } } catch { bad++; } x.textContent = `Saving photos: ${++done} of ${n}`; } }; await Promise.all([work(), work(), work()]); } catch { bad = n; }
+  try { navigator.storage?.persist?.(); const c = await caches.open('rumbo-photos'); const work = async () => { while (q.length) { const u = q.shift(); try { for (let k = 0; !await c.match(u); k++) { const r = await fetch(u, { mode: 'cors' }).catch(() => null); if (r?.ok) { await c.put(u, r); break; } if (k > 4) throw 0; await new Promise(z => setTimeout(z, 1500 * 2 ** k)); } } catch { bad++; } x.textContent = `Saving photos: ${++done} of ${n}`; } }; await Promise.all([work(), work()]); } catch { bad = n; }
   x.disabled = false; S.saved = bad === 0; save(); x.textContent = bad === 0 ? 'Photos are saved for offline use' : `${n - bad} of ${n} photos saved. Tap to try the rest again`;
 }
 $('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').hidden = true; };
@@ -473,7 +486,7 @@ function drawStamps() {
   const el = $('stamps'), n = Object.keys(S.stamps).length, all = PLACES.length, h = document.createElement('h1'), p = document.createElement('p'), bar = document.createElement('div'), fill = document.createElement('i'); h.textContent = 'Places'; p.textContent = n ? `${n} of ${all} visited` : 'Places are ticked off by themselves when GPS brings you close. You can also mark them yourself.'; bar.id = 'bar'; fill.style.width = n / all * 100 + '%'; bar.append(fill); el.replaceChildren(h, p, bar);
   for (const s of [...STOPS, { id: null, name: 'Rest of the continent' }]) {
     const ps = PLACES.filter(q => q.stop === s.id), h2 = document.createElement('h2'), c = document.createElement('span'), g = document.createElement('div'), got = ps.filter(q => S.stamps[q.id]).length; h2.textContent = s.name; c.textContent = got ? `${got} of ${ps.length} visited` : `${ps.length} places`; h2.append(c); g.className = 'sheet';
-    for (const q of ps) { const b = document.createElement('button'), im = document.createElement('img'), t = document.createElement('span'); b.className = 'tile'; im.alt = ''; im.loading = 'lazy'; setPhoto(im, q, true); t.textContent = q.name; b.append(im, t); if (S.stamps[q.id]) { const d = document.createElement('em'); d.innerHTML = '<svg class="i"><use href="#check"/></svg>'; d.append(day(S.stamps[q.id])); b.append(d); } b.onclick = () => show(q); g.append(b); }
+    for (const q of ps) { const b = document.createElement('button'), im = document.createElement('img'), t = document.createElement('span'); b.className = 'tile'; im.alt = ''; setPhoto(im, q, true, true); t.textContent = q.name; b.append(im, t); if (S.stamps[q.id]) { const d = document.createElement('em'); d.innerHTML = '<svg class="i"><use href="#check"/></svg>'; d.append(day(S.stamps[q.id])); b.append(d); } b.onclick = () => show(q); g.append(b); }
     el.append(h2, g);
   }
 }
