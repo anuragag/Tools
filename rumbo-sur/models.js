@@ -1,8 +1,10 @@
-// Painted-wood toy models, built from simple shapes. Each is about 4 units wide and stands on y = 0.
+// Scale models, built from simple shapes in quiet, toned-down colours. Each is about 4 units wide and stands on y = 0.
 import * as T from './three.module.min.js';
 
 const cache = {};
-export const mat = (c, o) => cache[c + (o || 1)] || (cache[c + (o || 1)] = new T.MeshLambertMaterial({ color: c, flatShading: true, transparent: !!o, opacity: o || 1 }));
+// Every model colour is softened towards plaster, so the photographs carry the colour
+export const tone = c => { const k = new T.Color(c), h = {}; k.getHSL(h, T.SRGBColorSpace); return k.setHSL(h.h, h.s * 0.4, h.l * 0.6 + 0.335, T.SRGBColorSpace); };
+export const mat = (c, o) => cache[c + (o || 1)] || (cache[c + (o || 1)] = new T.MeshLambertMaterial({ color: tone(c), flatShading: true, transparent: !!o, opacity: o || 1 }));
 const geos = {};
 const G = (k, f) => geos[k] || (geos[k] = f());
 
@@ -110,12 +112,12 @@ export const K = {
 
 export function build(kind) { const g = new T.Group(); (K[kind] || K.monument)(g); return g; }
 
-// The location marker: a smiling-sun toy
-export function sun() {
-  const g = new T.Group(), r = new T.Group(); g.add(r); const y = mat(C.yellow);
-  ball(g, 0.9, y, 0, 0, 0, 1, 1, 0.5);
-  for (let i = 0; i < 16; i++) { const t = i / 16 * 6.283, m = put(r, G('ray' + i % 2, () => new T.ConeGeometry(0.2, i % 2 ? 0.7 : 1, 5)), i % 2 ? C.orange : y, Math.cos(t) * (i % 2 ? 1.2 : 1.35), Math.sin(t) * (i % 2 ? 1.2 : 1.35), 0); m.rotation.z = t - Math.PI / 2; }
-  for (const x of [-0.3, 0.3]) ball(g, 0.09, C.dark, x, 0.15, 0.42); ring(g, 0.32, 0.05, C.dark, 0, -0.08, 0.42, 2.2).rotation.z = 3.6;
-  g.userData.tick = t => { r.rotation.z = t * 0.4; };
+// The location marker: a blue dot that always faces you
+export function dot() {
+  const paint = f => { const c = document.createElement('canvas'); c.width = c.height = 128; f(c.getContext('2d')); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false, transparent: true })); };
+  const disc = (x, r, c) => { x.fillStyle = c; x.beginPath(); x.arc(64, 64, r, 0, 7); x.fill(); };
+  const g = new T.Group(), ring = paint(x => disc(x, 60, 'rgba(43,125,224,.38)')), d = paint(x => { x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 10; disc(x, 44, '#fff'); x.shadowBlur = 0; disc(x, 33, '#2b7de0'); });
+  ring.renderOrder = 8; d.renderOrder = 9; d.scale.setScalar(2.2); ring.scale.setScalar(3); g.add(ring, d); g.traverse(o => { o.raycast = () => {}; });
+  g.userData.tick = t => { const k = (t * 0.55) % 1; ring.scale.setScalar(2 + k * 3.4); ring.material.opacity = 1 - k; };
   return g;
 }
