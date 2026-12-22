@@ -89,10 +89,10 @@ async function aiTurn(my, show) {
   if (S.winner < 0) { const ev = E.apply(S, { t: 'end' }); if (ev && my === epoch) await board.play(ev); }
 }
 async function rivals() {
-  const my = epoch; busy = true; sel = aim = null; refresh();
+  const my = epoch, home = board.want.clone(); busy = true; sel = aim = null; refresh();
   while (S.cur !== me && S.winner < 0) { hud(); await wait(20); if (my !== epoch) return; await aiTurn(my, false); if (my !== epoch) return; if (!S.players[me].alive) break; }
   busy = false; if (S.winner >= 0 || !S.players[me].alive) { save(); hud(); return over(); }
-  sound('turn'); board.sync(); save(); refresh(); askRewards(); const t = E.citiesOf(S, me).find(c => S.uat[c.pos] && S.uat[c.pos].p !== me); if (t) { board.centre(t.pos); toast(t.name + ' is under siege'); }
+  sound('turn'); board.sync(); save(); refresh(); askRewards(); const t = E.citiesOf(S, me).find(c => S.uat[c.pos] && S.uat[c.pos].p !== me); if (!t) { board.want.copy(home); board.drift = [0, 0]; } else { board.centre(t.pos); toast(t.name + ' is under siege'); }
 }
 async function endTurn() { if (busy || S.cur !== me || S.winner >= 0 || $('dlg').open) return; const my = epoch; if (!await act({ t: 'end' }) || my !== epoch || S.winner >= 0) return; if (S.cur !== me) rivals(); }
 const ready = u => u.p === me && !(u.moved && u.acted) && (E.reach(S, u).size || E.targets(S, u).length || E.canCapture(S, u) || E.canExamine(S, u));
@@ -114,7 +114,7 @@ function remark(u) { // half the time, something about where it is and what it h
   if (u.hp <= u.max * .4 || Math.random() < .5) return; const near = S.units.some(v => v.p !== me && board.seen(v.pos) && E.dist(S.size, u.pos, v.pos) === 1), k = near ? 'near' : S.ter[u.pos] === T.MOUNTAIN ? 'high' : u.kills > 1 ? 'best' : ''; return k && Units.Folk.mood(u, S.players[u.p].tribe, k) || undefined;
 }
 function greet(u) { // selecting a unit gets you a wave and a word; keep poking and it notices
-  board.react(u.id, u.p === me ? 'greet' : 'block', .75); pokes = poked === u.id ? pokes + 1 : 0; poked = u.id; board.say(u.id, u.hp <= u.max * .4 ? 'weak' : 'pick', pokes >= 3 ? 1 : u.p === me ? .75 : .3, pokes === 3 ? 'Are you just clicking me?' : pokes === 6 ? 'I have feelings, you know.' : pokes === 10 ? 'Fine. We live here now.' : u.p === me ? remark(u) : undefined);
+  board.react(u.id, u.p === me ? 'greet' : 'block', .75); pokes = poked === u.id ? pokes + 1 : 0; poked = u.id; board.say(u.id, u.hp <= u.max * .4 ? 'weak' : 'pick', pokes >= 3 ? 1 : u.p === me ? .75 : .3, pokes === 3 ? 'Are you just clicking me?' : pokes === 6 ? 'I have feelings, you know.' : pokes === 8 ? 'Is there something on my face?' : pokes === 10 ? 'Fine. We live here now.' : u.p === me ? remark(u) : undefined);
 }
 function refresh() {
   const m = [], u = sel && sel.u ? E.byId(S, sel.u) : null; board.hint = null;

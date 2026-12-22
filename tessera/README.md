@@ -20,8 +20,9 @@ Explore through the fog, claim villages, grow cities, research, and take every r
 
 Each tribe has its own build, face, headgear, weapons, mount and projectile, and its own way of standing still: Emberkin fidget for a fight, Mycelari nod off, Hourborn check the time, Gildmark toss a coin.
 Every unit has a name and a quirk, and says something now and then (Menu, Unit chatter turns that off).
+After its first victory a unit wears a red cape, and when one falls a neighbour calls its name.
 
-Units are scaled to fit inside one tile (`SIZE` in `js/units.js`, enforced by a test). A ring in the owner's colour marks the tile a unit stands on, and a dotted trail shows where it just moved.
+Units are scaled to fit inside one tile (`SIZE` in `js/units.js`, enforced by a test). A ring in the owner's colour marks the tile a unit stands on, and a dotted trail shows where it just moved; a rival's trail stays until you act.
 On a slow device the board drops sharpness first, then outlines and shadows. Animation respects the system's reduced-motion setting.
 
 ## The AI
