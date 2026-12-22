@@ -18,7 +18,7 @@ const VARIANTS = [
   { goal: 1.6, risk: .8 }, { risk: 2.8, goal: .7 }, { jitter: .9, risk: .7 }, { power: 0 }, { jitter: 1.2, aggr: 1.3 }, { jitter: .9, risk: 1.5 },
 ];
 /* Economy and temperament weights, tuned by self-play (test/selfplay.js). */
-const TUNE = { army: 1.6, train: 1.9, jobs: 9, save: 1.6, bar: .8, hold: 14, commit: 1, tech: 1, foe: .85, drift: .8, siege: .55, loss: .8, own: 1, settle: 12, sight: .3, calm: 3, elite: 0, extra: 6, foresee: 1, bold: 2 };
+const TUNE = { army: 1.6, train: 1.9, jobs: 9, save: 1.6, bar: .8, hold: 14, commit: 1, tech: 1, foe: .85, drift: .8, siege: .55, loss: .8, own: 1, settle: 12, sight: .3, calm: 3, elite: 0, extra: 6, mix: 3, arms: 1.5, foresee: 1, bold: 2 };
 const LEVELS = {
   easy: { plans: 1, tune: { army: .8, train: 1.5, jobs: 6, hold: 0, commit: 0 }, w: { risk: .25, jitter: 2.5, explore: .4, power: 1 }, waste: .3 },
   normal: { plans: 1, w: {} },
@@ -277,7 +277,8 @@ function economyStep(v, p, level, ctx, rand) {
   const targetGoal = ctx.goals.filter(g => g.kind === 'city').length, wantArmy = danger * 1.3 + K.army * (met ? 8 + v.turn * (v.limit ? .8 : 1.3) + targetGoal * 3 : Math.min(4 + v.turn * .6, 14));
   const need = Math.max(0, 1 - army / Math.max(1, wantArmy)), rangedFoe = foes.filter(u => UNITS[u.type].def <= 1).length, hardFoe = foes.filter(u => u.type === 'giant' || UNITS[u.type].def >= 3).length + v.cities.filter(c => !c.hid && c.p !== p && c.walls).length;
   const count = t => mine.filter(u => u.type === t).length / Math.max(3, mine.length);
-  const merit = { warrior: 1, rider: 1.15, archer: 1.2, defender: danger ? 1.15 : .7, sword: 1.45, catapult: 1.1 + Math.min(.5, hardFoe * .15), knight: 1.15 + Math.min(.5, rangedFoe * .1) };
+  const merit = { warrior: 1, rider: 1.15, archer: 1.5, defender: danger ? 1.15 : .7, sword: 1.8, catapult: 1.1 + Math.min(.5, hardFoe * .15), knight: 1.15 + Math.min(.5, rangedFoe * .1) };
+  Object.assign(merit, K.merit);
   for (const c of cities) {
     const close = foeNear.filter(u => E.dist(size, u.pos, c.pos) <= 3), empty = !v.uat[c.pos]; if (!empty || E.cityUnits(v, c) >= E.cityCap(c)) continue;
     for (const t of E.trainable(v, p)) {
@@ -286,6 +287,7 @@ function economyStep(v, p, level, ctx, rand) {
       if (close.length) val += Math.min(cityWorth(c) * .4, 5 + 5 * close.length) * (UNITS[t].def >= 2 ? 1.2 : .9);
       if (t === 'catapult' && hardFoe && !mine.some(u => u.type === t)) val += 7;
       if (stars > 24 && cost >= 5) val = Math.max(val, cost * merit[t]); // sitting on a hoard wins nothing
+      if (t !== 'warrior') val *= 1 + K.mix * Math.max(0, .35 - count(t)); // a varied army is harder to answer
       put({ t: 'train', city: c.id, unit: t }, val, cost);
     }
   }
@@ -297,6 +299,7 @@ function economyStep(v, p, level, ctx, rand) {
     climb: Math.min(5, mount * .4) * (me.tribe === 'zeph' ? .2 : 1) + (stuck && mount ? 4 : 0), ride: 6, trade: lvl2 * H, tactics: 4 * foesK + danger * .25, archery: 8 * foesK + danger * .3, smith: 13 * foesK + danger * .3,
     siege: 7 * foesK + hardFoe * 4, chivalry: 11 * foesK + rangedFoe, sail: tide ? 0 : Math.min(4, shallow * .15) + dry * 22 * (shallow ? 1 : 0), nav: dry * (ocean ? 22 : 0), forage: 0, roads: 1,
   };
+  for (const t of ['ride', 'tactics', 'archery', 'smith', 'siege', 'chivalry']) perk[t] *= K.arms;
   const own = t => (perk[t] || 0) + yields(t);
   for (const t in TECHS) {
     if (!E.canResearch(v, p, t)) continue; let val = own(t) + TECHS[t].tier * 100 * pts;

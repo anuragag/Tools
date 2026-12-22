@@ -48,8 +48,11 @@ test('Zephyri: shove, slam against an obstacle, updraft', () => {
   const s = arena('zeph', 'gild'), a = s.put(0, 'warrior', 60), d = s.put(1, 'warrior', 61); ok(s, { t: 'attack', u: a.id, target: d.id }); A.equal(d.pos, 62); A.equal(d.hp, 5); s.ter[72] = T.MOUNTAIN; const b = s.put(0, 'warrior', 70), e = s.put(1, 'warrior', 71); ok(s, { t: 'attack', u: b.id, target: e.id }); A.equal(e.pos, 71); A.equal(e.hp, 4);
   const c = s.put(0, 'warrior', 30); ok(s, { t: 'power', at: 30, to: 63 }); A.equal(c.pos, 63); A.ok(E.targets(s, c).includes(d));
 });
+test('each tribe can train its own specialist from the start, and must learn the rest', () => {
+  for (const t in E.TRIBES) { const s = arena(t, 'gild'); s.players[0].tech = { [E.TRIBES[t].start]: 1 }; A.deepEqual(E.trainable(s, 0), ['warrior', E.TRIBES[t].special]); }
+});
 test('Gildmark: bribe turns a weakened enemy, interest pays', () => {
-  const s = arena('gild', 'ember'), a = s.put(0, 'warrior', 60), d = s.put(1, 'warrior', 61); A.equal(E.powerTargets(s, 0).length, 0); d.hp = 5; ok(s, { t: 'power', at: 61 }); A.equal(d.p, 0); A.equal(s.players[0].stars, 27); A.equal(E.income(s, 0), 2 + 4);
+  const s = arena('gild', 'ember'), a = s.put(0, 'warrior', 60), d = s.put(1, 'warrior', 61); A.equal(E.powerTargets(s, 0).length, 0); d.hp = 5; ok(s, { t: 'power', at: 61 }); A.equal(d.p, 0); A.equal(s.players[0].stars, 26); A.equal(E.income(s, 0), 2 + 4);
 });
 test('the AI view holds nothing the player has not explored', () => {
   const s = E.newGame({ seed: 9, size: 13, players: K.slice(0, 3).map(tribe => ({ tribe })) }), v = E.viewFor(s, 0), seen = s.players[0].seen;

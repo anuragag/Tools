@@ -8,37 +8,37 @@ const TERRAIN_NAME = ['Field', 'Forest', 'Mountain', 'Shallows', 'Ocean'];
 
 const TRIBES = {
   ember: {
-    name: 'Emberkin', color: '#e2452b', start: 'hunt', unit: 'warrior', giant: 'Cinder Colossus',
+    name: 'Emberkin', color: '#e2452b', start: 'hunt', unit: 'warrior', special: 'rider', giant: 'Cinder Colossus',
     blurb: 'Raiders from the ash flats who fight with fire and farm what it leaves behind.',
     passive: ['Scorch', 'Anything your units strike keeps burning: 2 damage at the start of its next two turns, unless it rests or reaches water.'],
     power: { name: 'Wildfire', cost: 4, cd: 3, text: 'Ignite a forest within 2 tiles of a unit. Enemies on or beside it take 4 damage and burn. The forest becomes a field, with a crop if it is your land.' },
   },
   tide: {
-    name: 'Tidewrought', color: '#1597a5', start: 'fish', unit: 'warrior', giant: 'Leviathan',
+    name: 'Tidewrought', color: '#1597a5', start: 'fish', unit: 'warrior', special: 'archer', giant: 'Leviathan',
     blurb: 'Reef builders who treat a shoreline as a suggestion.',
     passive: ['Amphibious', 'Your units walk through shallows as if on land, fight at full strength there with a defence bonus, and mend 1 health a turn in or beside water.'],
     power: { name: 'Surge', cost: 5, cd: 3, text: 'Drown an unbuilt field that touches water, within 2 tiles of a unit. An enemy there takes 5 damage and is left floundering in the shallows.' },
   },
   myco: {
-    name: 'Mycelari', color: '#a04fc4', start: 'forage', unit: 'warrior', giant: 'Old Cap',
+    name: 'Mycelari', color: '#a04fc4', start: 'forage', unit: 'warrior', special: 'archer', giant: 'Old Cap',
     blurb: 'One mind, many mushrooms. Every wood they own is a doorway.',
     passive: ['Root network', 'A unit in one of your cities or forests can surface in any other. Kills sprout a free Sporeling beside the victor.'],
     power: { name: 'Overgrow', cost: 2, cd: 2, text: 'Raise a forest on an unbuilt field in your land or within 2 tiles of a unit. An enemy standing there is rooted for its next turn.' },
   },
   hour: {
-    name: 'Hourborn', color: '#d99a16', start: 'climb', unit: 'warrior', giant: 'The Meridian',
+    name: 'Hourborn', color: '#d99a16', start: 'climb', unit: 'warrior', special: 'defender', giant: 'The Meridian',
     blurb: 'Desert clockmakers who keep a few spare minutes up their sleeves.',
     passive: ['Rewind', 'Once every 2 turns, a unit that would die snaps back to your capital at full health instead. You also begin with 3 spare stars.'],
     power: { name: 'Second hour', cost: 2, cd: 2, text: 'A unit that has already acted may move and attack again this turn.' },
   },
   zeph: {
-    name: 'Zephyri', color: '#4f86e8', start: 'ride', unit: 'rider', giant: 'Stormroc',
+    name: 'Zephyri', color: '#4f86e8', start: 'ride', unit: 'rider', special: 'rider', giant: 'Stormroc',
     blurb: 'Cliff-dwelling kite riders. Hold on to something.',
     passive: ['Windwalk', 'Forests and mountains never slow you, and you need no Climbing. Melee hits shove survivors back a tile, or deal 1 extra damage if there is nowhere to go.'],
     power: { name: 'Updraft', cost: 4, cd: 3, text: 'Carry a unit that has not acted to any open land you can see within 5 tiles. It may still attack.' },
   },
   gild: {
-    name: 'Gildmark', color: '#3f9b57', start: 'forage', unit: 'warrior', giant: 'The Walking Vault',
+    name: 'Gildmark', color: '#3f9b57', start: 'forage', unit: 'warrior', special: 'defender', giant: 'The Walking Vault',
     blurb: 'A merchant league. Wars are won on the balance sheet.',
     passive: ['Interest', 'At the start of each turn, earn 1 star, plus 1 more for every 5 you kept banked, up to 4 in all.'],
     power: { name: 'Bribe', cost: 1, cd: 2, text: 'An enemy at half health or less next to one of your units switches sides. Costs 1 star plus its training price. Giants cannot be bought.' },
@@ -49,31 +49,31 @@ const TECHS = {
   forage:   { name: 'Foraging',   tier: 1, text: 'Gather fruit' },
   farm:     { name: 'Farming',    tier: 2, req: 'forage', text: 'Build farms on crops' },
   mill:     { name: 'Milling',    tier: 3, req: 'farm', text: 'Windmills: +1 population per farm beside them' },
-  tactics:  { name: 'Tactics',    tier: 2, req: 'forage', text: 'Train Defenders' },
+  tactics:  { name: 'Tactics',    tier: 2, arms: .5, req: 'forage', text: 'Train Defenders' },
   hunt:     { name: 'Hunting',    tier: 1, text: 'Hunt game' },
-  archery:  { name: 'Archery',    tier: 2, req: 'hunt', text: 'Train Archers; defence bonus in forests' },
-  forestry: { name: 'Forestry',   tier: 2, req: 'hunt', text: 'Build lumber huts' },
-  siege:    { name: 'Siegecraft', tier: 3, req: 'forestry', text: 'Train Catapults, which ignore city defences; build sawmills' },
+  archery:  { name: 'Archery',    tier: 2, arms: .5, req: 'hunt', text: 'Train Archers; defence bonus in forests' },
+  forestry: { name: 'Forestry',   tier: 2, arms: .5, req: 'hunt', text: 'Build lumber huts' },
+  siege:    { name: 'Siegecraft', tier: 3, arms: .5, req: 'forestry', text: 'Train Catapults, which ignore city defences; build sawmills' },
   climb:    { name: 'Climbing',   tier: 1, text: 'Cross mountains, with a defence bonus' },
-  mine:     { name: 'Mining',     tier: 2, req: 'climb', text: 'Build mines on ore' },
-  smith:    { name: 'Smithing',   tier: 3, req: 'mine', text: 'Train Swordsmen; build forges' },
-  ride:     { name: 'Riding',     tier: 1, text: 'Train Riders' },
-  roads:    { name: 'Roads',      tier: 2, req: 'ride', text: 'Build roads: units travel twice as far' },
+  mine:     { name: 'Mining',     tier: 2, arms: .5, req: 'climb', text: 'Build mines on ore' },
+  smith:    { name: 'Smithing',   tier: 3, arms: .5, req: 'mine', text: 'Train Swordsmen; build forges' },
+  ride:     { name: 'Riding',     tier: 1, arms: .5, text: 'Train Riders' },
+  roads:    { name: 'Roads',      tier: 2, arms: .5, req: 'ride', text: 'Build roads: units travel twice as far' },
   trade:    { name: 'Trade',      tier: 3, req: 'roads', text: '+1 star a turn from each city of level 2 or more' },
-  chivalry: { name: 'Chivalry',   tier: 3, req: 'roads', text: 'Train Knights' },
+  chivalry: { name: 'Chivalry',   tier: 3, arms: .5, req: 'roads', text: 'Train Knights' },
   fish:     { name: 'Fishing',    tier: 1, text: 'Catch fish' },
   sail:     { name: 'Sailing',    tier: 2, req: 'fish', text: 'Units can embark on shallows; build ports' },
   nav:      { name: 'Navigation', tier: 3, req: 'sail', text: 'Cross oceans; faster, armed ships' },
 };
 
 const UNITS = {
-  warrior:  { name: 'Warrior',   hp: 10, atk: 2,   def: 2, mv: 1, rng: 1, cost: 2, dash: 1 },
+  warrior:  { name: 'Warrior',   hp: 10, atk: 2,   def: 2, mv: 1, rng: 1, cost: 3, dash: 1 },
   rider:    { name: 'Rider',     hp: 10, atk: 2,   def: 1, mv: 2, rng: 1, cost: 3, dash: 1, escape: 1, tech: 'ride' },
   archer:   { name: 'Archer',    hp: 10, atk: 2,   def: 1, mv: 1, rng: 2, cost: 3, dash: 1, tech: 'archery' },
   defender: { name: 'Defender',  hp: 15, atk: 1,   def: 3, mv: 1, rng: 1, cost: 3, tech: 'tactics' },
-  sword:    { name: 'Swordsman', hp: 15, atk: 3,   def: 3, mv: 1, rng: 1, cost: 5, dash: 1, tech: 'smith' },
-  catapult: { name: 'Catapult',  hp: 10, atk: 4,   def: 0.5, mv: 1, rng: 3, cost: 8, tech: 'siege' },
-  knight:   { name: 'Knight',    hp: 10, atk: 3.5, def: 1, mv: 3, rng: 1, cost: 8, dash: 1, persist: 1, tech: 'chivalry' },
+  sword:    { name: 'Swordsman', hp: 15, atk: 3,   def: 3, mv: 1, rng: 1, cost: 4, dash: 1, tech: 'smith' },
+  catapult: { name: 'Catapult',  hp: 10, atk: 4,   def: 0.5, mv: 1, rng: 3, cost: 6, tech: 'siege' },
+  knight:   { name: 'Knight',    hp: 10, atk: 3.5, def: 1, mv: 3, rng: 1, cost: 6, dash: 1, persist: 1, tech: 'chivalry' },
   giant:    { name: 'Giant',     hp: 40, atk: 5,   def: 4, mv: 1, rng: 1, cost: 16, dash: 1, big: 1 },
   spore:    { name: 'Sporeling', hp: 8,  atk: 1.5,  def: 1, mv: 1, rng: 1, cost: 1, dash: 1 },
 };
@@ -277,7 +277,7 @@ function income(s, p) {
   if (tribeOf(s, p) === 'gild') n += Math.min(4, 1 + ((s.players[p].stars / 5) | 0));
   return n;
 }
-const techCost = (s, p, t) => TECHS[t].tier * Math.max(1, citiesOf(s, p).length) + 4;
+const techCost = (s, p, t) => Math.ceil((TECHS[t].tier * Math.max(1, citiesOf(s, p).length) + 4) * (TECHS[t].arms || 1)); // `arms`: soldiers are cheaper to learn than industry
 const canResearch = (s, p, t) => !has(s, p, t) && (!TECHS[t].req || has(s, p, TECHS[t].req));
 const cityCap = c => c.lvl + 1;
 const cityUnits = (s, c) => { let n = 0; for (const u of s.units) if (u.home === c.id && u.type !== 'giant' && u.type !== 'spore') n++; return n; };
@@ -511,9 +511,10 @@ function doReward(s, c, i, ev) {
     const g = spawn(s, c.p, 'giant', c.pos, c.id, ev); g.moved = g.acted = 1;
   }
 }
-const trainable = (s, p) => TRAINABLE.filter(t => !UNITS[t].tech || has(s, p, UNITS[t].tech));
+const knows = (s, p, t) => !UNITS[t].tech || has(s, p, UNITS[t].tech) || TRIBES[s.players[p].tribe].special === t; // every tribe arrives knowing one specialist
+const trainable = (s, p) => TRAINABLE.filter(t => knows(s, p, t));
 function canTrain(s, c, type) {
-  return !s.uat[c.pos] && (!UNITS[type].tech || has(s, c.p, UNITS[type].tech)) && cityUnits(s, c) < cityCap(c) && s.players[c.p].stars >= UNITS[type].cost;
+  return !s.uat[c.pos] && knows(s, c.p, type) && cityUnits(s, c) < cityCap(c) && s.players[c.p].stars >= UNITS[type].cost;
 }
 const canCapture = (s, u) => !u.moved && !u.acted && u.arr < s.turn && (s.site[u.pos] === 1 || (s.cat[u.pos] >= 0 && cityAt(s, u.pos).p !== u.p));
 const canExamine = (s, u) => !u.moved && !u.acted && u.arr < s.turn && s.site[u.pos] === 2;
@@ -641,6 +642,6 @@ function load(txt) { const s = typeof txt === 'string' ? JSON.parse(txt) : txt; 
 
 const E = { T, TERRAIN_NAME, TRIBES, TECHS, UNITS, TRAINABLE, WORKS, ROAD_COST, rewardsFor, newGame, apply, clone, viewFor, save, load, neighbours, dist, within, isWater, has,
   tribeOf, citiesOf, unitsOf, tileOwner, cityAt, unitAt, byId, income, cityIncome, techCost, canResearch, cityCap, cityUnits, score, afloat, stats, canEnter, reach, pathTo, defBonus,
-  forecast, targets, powerOf, powerCost, powerReady, powerTargets, updraftSpots, workPop, canWork, worksAt, canRoad, trainable, canTrain, canCapture, canExamine, canRest };
+  forecast, targets, powerOf, powerCost, powerReady, powerTargets, updraftSpots, workPop, canWork, worksAt, canRoad, trainable, knows, canTrain, canCapture, canExamine, canRest };
 if (typeof module !== 'undefined' && module.exports) module.exports = E; else root.Engine = E;
 })(typeof self !== 'undefined' ? self : this);

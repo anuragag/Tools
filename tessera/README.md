@@ -16,6 +16,8 @@ Explore through the fog, claim villages, grow cities, research, and take every r
 | Zephyri | **Windwalk**: terrain never slows you; melee hits shove enemies back | **Updraft**: carry a unit up to 5 tiles, then attack |
 | Gildmark | **Interest** on banked stars | **Bribe**: buy a weakened enemy unit |
 
+Each tribe can also train one specialist from the first turn: Emberkin and Zephyri Riders, Tidewrought and Mycelari Archers, Hourborn and Gildmark Defenders. Everyone else has to research them.
+
 ## The units
 
 Each tribe has its own build, face, headgear, weapons, mount and projectile, and its own way of standing still: Emberkin fidget for a fight, Mycelari nod off, Hourborn check the time, Gildmark toss a coin.
