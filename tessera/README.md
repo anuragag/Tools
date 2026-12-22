@@ -13,10 +13,26 @@ Explore through the fog, claim villages, grow cities, research, and take every r
 | Tidewrought | **Amphibious**: walk, fight and heal in shallow water | **Surge**: flood a field, and whoever is on it |
 | Mycelari | **Root network**: travel between your cities and forests; kills sprout Sporelings | **Overgrow**: raise a forest and root the enemy in it |
 | Hourborn | **Rewind**: a dying unit snaps back to the capital, every other turn | **Second hour**: a unit acts twice |
-| Zephyri | **Windwalk**: terrain never slows you; melee hits shove enemies back | **Updraft**: carry a unit up to 5 tiles, then attack |
+| Zephyri | **Windwalk**: terrain never slows you; melee hits shove enemies back, except a garrison in its own city | **Updraft**: carry a unit up to 5 tiles, then attack |
 | Gildmark | **Interest** on banked stars | **Bribe**: buy a weakened enemy unit |
 
-Each tribe can also train one specialist from the first turn: Emberkin and Zephyri Riders, Tidewrought and Mycelari Archers, Hourborn and Gildmark Defenders. Everyone else has to research them.
+Each tribe also starts knowing one skill, like every tribe in Polytopia.
+
+## Rules
+
+The rules follow The Battle of Polytopia as its [wiki](https://polytopia.fandom.com) describes them, checked against match replays and store screenshots:
+
+- **Units**: Warrior 2 stars, Rider, Archer and Defender 3, Swordsman and Mind Bender 5, Catapult and Knight 8. Giants come only from city rewards. Damage, healing, zone of control and terrain cover use the same formulas.
+- **Research**: 24 skills in five branches, costing `tier x cities + 4`, a third less with Philosophy.
+- **Cities**: population, levels, rewards, unit limits, sieges, and roads, bridges or ports that link a city to the capital for +1 population at each end.
+- **Sea**: units board at a port as a Raft, which cannot fight until refitted as a Scout, Rammer or Bomber.
+- **Buildings**: farms, mines, huts, their mills and forges, markets, ports, four temples, and seven monuments earned by tasks. Forest can be cleared, burned or grown.
+- **Map**: villages, ruins, starfish, corner lighthouses; resources stay hidden until the skill that shows them. Sizes 11, 14, 16 and 18.
+- **Veterans** are promoted by choice after three kills.
+
+Different on purpose: the six tribes with their passives and powers, their giants, and computer players that never get bonus stars.
+Left out: the Diplomacy branch (Cloaks, embassies, peace treaties) and Polytopia's special tribes.
+Where the wiki disagrees with itself: ocean travel comes with Sailing; temples score 100 points plus 50 every three turns, up to 300. From memory, not confirmed by the wiki: walls survive a capture, and giants count towards the unit limit.
 
 ## The units
 
@@ -39,9 +55,11 @@ Self-play on small mainland maps, seats swapped on each seed, same tribe on both
 
 | Match | Win rate | Games |
 | --- | --- | --- |
-| Normal against Easy | 94% | 200 |
-| Hard against Easy | 98% | 80 |
-| Hard against Normal | 69% | 160 |
+| Normal against Easy | 93% | 60 |
+| Hard against Easy | 98% | 60 |
+| Hard against Normal | 65% | 80 |
+
+Between tribes at equal level, win rates run from 46% to 61% over 270 games.
 
 In the browser, each planning pass is capped at 120 ms (`AI.budget`), so on large late-game boards Hard considers fewer plans.
 

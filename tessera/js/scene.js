@@ -43,6 +43,10 @@ diffuseColor.rgb = c;`);
 const blob = () => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 4, 32, 32, 31); g.addColorStop(0, 'rgba(30,16,44,.62)'); g.addColorStop(.55, 'rgba(30,16,44,.34)'); g.addColorStop(1, 'rgba(30,16,44,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
 function light(sc) { sc.add(new THREE.HemisphereLight('#cfe6ff', '#9a6f74', .74)); const s = new THREE.DirectionalLight('#ffeccb', 1.12), f = new THREE.DirectionalLight('#a9c4ff', .24); f.position.set(10, 8, 14); sc.add(s, s.target, f); return s; }
 
+const STAR = '<svg viewBox="0 0 20 20"><path fill="#ffc531" stroke="#b97c00" stroke-width="1.4" d="M10 1.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9L10 15l-5.2 2.8 1-5.9L1.5 7.8l5.9-.8z"/></svg>', CROWN = '<svg viewBox="0 0 20 20"><path fill="#fff" d="M2 16V6l4.5 4L10 3l3.500 7L18 6v10z"/></svg>', LINK = '<svg viewBox="0 0 20 20"><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" d="M3 17C5 10 15 10 17 3"/></svg>';
+/* One small sign per kind of unit, so an army can be read at any zoom. */
+const SIGNS = { warrior: 'M4 16L15 3l2 2L6 18zM3 12l5 5', rider: 'M5 17c0-7 1-9 5-13l1 3 5 4-2 3-4-1c0 2 1 3 2 4z', archer: 'M4 16L16 4M10 4h6v6M4 12v4h4', defender: 'M4 3h12v7c0 4-3 6-6 8-3-2-6-4-6-8z', sword: 'M9 2h2v10h3v2h-3v4H9v-4H6v-2h3z', bender: 'M10 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', catapult: 'M3 16h14M6 16L15 5M15 5a2 2 0 1 0 .1 0', knight: 'M3 17L14 6M12 3l5 5M14 3l3 3', giant: 'M5 18V9l-3 3V6l5-3h6l5 3v6l-3-3v9h-4v-5H9v5z', spore: 'M3 10a7 6 0 0 1 14 0zM8 10h4v7H8z', scout: 'M10 2v12M10 3l6 8h-6M3 14h14l-3 4H6z', rammer: 'M2 8h9l7 4-7 4H2z', jugg: 'M2 11h16l-3 6H5zM6 5h8v5H6zM9 1h2v4H9z', bomber: 'M10 7a5 5 0 1 0 .1 0M13 6l3-4' };
+const LINES = { archer: 1, catapult: 1, knight: 1 }, glyph = k => `<svg viewBox="0 0 20 20"><path d="${SIGNS[k]}" ${LINES[k] ? 'fill="none" stroke="#fff" stroke-width="2.6"' : 'fill="#fff"'} stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 class Board {
   constructor(canvas, labels) {
     this.canvas = canvas; this.labels = labels; const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); r.outputEncoding = THREE.sRGBEncoding; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -80,16 +84,21 @@ class Board {
   drop(m) { if (!m) return; this.sc.remove(m); m.traverse(o => o.geometry && o.geometry.dispose()); }
   seen(i) { return this.viewer < 0 || !!this.s.players[this.viewer].seen[i]; }
   xz(i) { const c = (this.n - 1) / 2; return [i % this.n - c, ((i / this.n) | 0) - c]; }
-  top(i) { const t = this.s.ter[i]; return t === T.MOUNTAIN ? .22 : this.s.cat[i] >= 0 && this.s.uat[i] ? .2 : LEVEL(t); }
+  top(i) { const t = this.s.ter[i]; if (this.s.road[i] && Engine.isWater(t)) return 0; return t === T.MOUNTAIN ? .22 : this.s.cat[i] >= 0 && this.s.uat[i] ? .2 : LEVEL(t); }
   sig(i) {
     const s = this.s; if (!this.seen(i)) return '?'; const n = this.n, x = i % n, y = (i / n) | 0, o = Engine.tileOwner(s, i), c = Engine.cityAt(s, i), at = (X, Y) => X < 0 || Y < 0 || X >= n || Y >= n ? -9 : Y * n + X, wet = Engine.isWater(s.ter[i]);
     const D = [[0, -1], [1, 0], [0, 1], [-1, 0]], border = o < 0 ? [] : D.filter(([a, b]) => { const j = at(x + a, y + b); return j === -9 || Engine.tileOwner(s, j) !== o; }), blend = [], land = [], deep = [];
     for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const j = at(x + a, y + b), k = j !== -9 && this.seen(j), w = k && Engine.isWater(s.ter[j]); if (wet) { land.push(k && !w ? 1 : 0); deep.push(w ? +(s.ter[j] === T.OCEAN) : k ? 0 : -1); } else blend.push(k && !w ? s.biome[j] : 0); }
     const link = s.road[i] ? [[0, -1], [1, 0], [0, 1], [-1, 0], [1, 1], [-1, -1], [1, -1], [-1, 1]].filter(([a, b]) => { const j = at(x + a, y + b); return j !== -9 && (s.road[j] || s.cat[j] >= 0); }) : null;
-    return { x: i, n, ter: s.ter[i], biome: s.biome[i], res: s.res[i], bld: s.bld[i], site: s.site[i], unit: !!s.uat[i], road: link, border, blend, land, deep, edge: wet ? D.filter(([a, b]) => at(x + a, y + b) === -9) : [], color: o >= 0 ? Engine.TRIBES[s.players[o].tribe].color : '#fff', city: c && { id: c.id, lvl: c.lvl, capital: c.capital, walls: c.walls, workshop: c.workshop }, cityTribe: c && s.players[c.p].tribe };
+    return { x: i, n, ter: s.ter[i], biome: s.biome[i], res: this.viewer < 0 || Engine.shows(s, this.viewer, s.res[i]) ? s.res[i] : '', bld: s.bld[i], lvl: s.bld[i] === 'market' ? (o >= 0 ? Engine.marketIncome(s, i, o) : 0) : /temple/.test(s.bld[i]) ? 1 + Math.min(4, ((s.turn - s.born[i]) / 3) | 0) : 0, bridge: wet && s.road[i] ? +!(x > 0 && x < n - 1 && s.ter[i - 1] < T.SHALLOW && s.ter[i + 1] < T.SHALLOW) : 0, site: s.site[i], unit: !!s.uat[i], road: link, border, blend, land, deep, edge: wet ? D.filter(([a, b]) => at(x + a, y + b) === -9) : [], color: o >= 0 ? Engine.TRIBES[s.players[o].tribe].color : '#fff', city: c && { id: c.id, lvl: c.lvl, capital: c.capital, walls: c.walls, workshop: c.workshop, parks: c.parks }, cityTribe: c && s.players[c.p].tribe };
+  }
+  syncLanes() { // pale lines on the water join ports that feed each other
+    const s = this.s, all = s.players.flatMap(p => Engine.lanes(s, p.id)).filter(w => w.every(i => this.seen(i))), k = all.join('|'); if (k === this.laneKey) return; this.laneKey = k; this.drop(this.laneMesh); this.laneMesh = null; if (!all.length) return;
+    const b = new Build(), done = new Set(), y = i => LEVEL(s.ter[i]) + .012; for (const w of all) for (let i = 1; i < w.length; i++) { const a = w[i - 1], c = w[i], e = a < c ? a + '-' + c : c + '-' + a; if (done.has(e)) continue; done.add(e); const [x, z] = this.xz(a), [u, v] = this.xz(c); b.slab('#c9f4ff', (x + u) / 2, Math.max(y(a), y(c)), (z + v) / 2, .05, .008, Math.hypot(u - x, v - z), Math.atan2(u - x, v - z)); }
+    this.laneMesh = new THREE.Mesh(b.done(), this.lm || (this.lm = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .75 }))); this.sc.add(this.laneMesh);
   }
   syncTiles() {
-    const s = this.s; for (let i = 0; i < s.ter.length; i++) {
+    this.syncLanes(); const s = this.s; for (let i = 0; i < s.ter.length; i++) {
       const o = this.sig(i), k = o === '?' ? o : JSON.stringify(o), t = this.tiles[i]; if (t.sig === k) continue; const was = t.sig, [x, z] = this.xz(i), g = new THREE.Group(); g.position.set(x, 0, z);
       if (o === '?') { const m = new THREE.Mesh(buildCloud(i), this.mat); m.receiveShadow = m.castShadow = true; g.add(m); } else { const b = buildTile(o); if (b.solid) { const m = new THREE.Mesh(b.solid, this.mat); m.castShadow = m.receiveShadow = true; g.add(m); } if (b.water) { const m = new THREE.Mesh(waterGeo(b.water), this.sea); m.receiveShadow = true; g.add(m); } }
       if (t.m && was === '?' && !this.fresh && !calm) { const m = t.m, w = .04 * (i % 5); this.fx.push({ o: m, t: -w, d: .55, run: k => { k = Math.max(0, k); m.position.y = ease(k) * .8; m.position.x = x + k * k * .5; m.scale.setScalar(Math.max(.01, 1 - k * k)); }, end: () => this.drop(m) }); } else this.drop(t.m);
@@ -98,13 +107,13 @@ class Board {
     }
   }
   raise(u, pop) {
-    const tr = Engine.tribeOf(this.s, u.p), boat = Engine.afloat(this.s, u);
+    const tr = Engine.tribeOf(this.s, u.p), boat = u.ship || null;
     const a = new Actor(u, tr, this.mats, boat); a.g.rotation.y = this.yaw; const b = new THREE.Mesh(this.disc, this.shade); b.renderOrder = 0; a.g.add(b); const r = new THREE.Mesh(this.foot || (this.foot = new THREE.PlaneGeometry(.68, .68).rotateX(-Math.PI / 2)), this.team(u.p)); r.position.y = .02; r.renderOrder = 1; a.g.add(r); const e = { a, m: a.g, id: u.id, b, r, off: (Models.noise(u.id * 5.1) - .5) * .5 }; this.units.set(u.id, e); this.sc.add(a.g); if (pop && !calm) a.do('pop', .45); return e;
   }
   sync() {
     const s = this.s, live = new Set(); this.syncTiles();
     for (const u of s.units) {
-      if (!this.seen(u.pos)) continue; live.add(u.id); const tr = Engine.tribeOf(s, u.p), boat = Engine.afloat(s, u), [x, z] = this.xz(u.pos); let e = this.units.get(u.id);
+      if (!this.seen(u.pos)) continue; live.add(u.id); const tr = Engine.tribeOf(s, u.p), boat = u.ship || null, [x, z] = this.xz(u.pos); let e = this.units.get(u.id);
       if (!e) e = this.raise(u, !this.fresh);
       const k = Actor.key(u, tr, boat); if (e.a.key !== k) e.a.dress(u, tr, boat);
       e.m.position.set(x, this.top(u.pos), z); e.pos = u.pos; e.b.scale.setScalar(Math.max(.36, e.a.wide * .95)); e.r.material = this.team(u.p); e.r.scale.setScalar(u.type === 'giant' ? 1.3 : u.type === 'spore' ? .8 : 1); e.b.position.y = .012; e.b.visible = !boat;
@@ -117,12 +126,13 @@ class Board {
     const s = this.s, live = new Set(); if (this.noTags) { for (const e of this.tags.values()) e.remove(); this.tags.clear(); return; }
     const put = (k, cls, pos, h, fill, sg) => { live.add(k); let e = this.tags.get(k); if (!e) { e = document.createElement('div'); this.labels.appendChild(e); this.tags.set(k, e); } e._pos = pos; e._h = h; if (e._sg !== sg) { e._sg = sg; e.className = cls; e.replaceChildren(); fill(e); } };
     for (const u of s.units) if (this.seen(u.pos)) {
-      const m = this.units.get(u.id); if (!m) continue; const f = this.hint && this.hint.get(u.id), c = Engine.TRIBES[s.players[u.p].tribe].color, st = (u.burn ? ' burn' : '') + (u.root ? ' root' : '');
-      put('u' + u.id, 'hp' + st, m, m.a.tall + .16, e => { e.style.setProperty('--c', c); const n = document.createElement('span'), w = document.createElement('i'), q = document.createElement('em'); n.textContent = u.hp; q.style.width = 100 * u.hp / u.max + '%'; if (u.hp <= u.max * .4) q.className = 'low'; w.appendChild(q); e.append(n, w); if (f) { const b = document.createElement('b'); b.textContent = f.kill ? 'KO' : '-' + f.dmg; e.appendChild(b); } }, [u.hp, u.max, u.p, st, f ? f.dmg + '/' + f.kill : ''].join());
+      const m = this.units.get(u.id); if (!m) continue; const f = this.hint && this.hint.get(u.id), c = Engine.TRIBES[s.players[u.p].tribe].color, st = (u.burn ? ' burn' : '') + (u.root ? ' root' : ''), db = Engine.defBonus(s, u), guard = db > 1 ? (db > 2 ? ' wall' : ' guard') : '', up = u.p === this.viewer && Engine.canPromote(s, u) ? ' up' : '';
+      put('u' + u.id, 'hp' + st + guard + up, m, m.a.tall + .16, e => { e.style.setProperty('--c', c); const n = document.createElement('span'), w = document.createElement('i'), q = document.createElement('em'); n.textContent = u.hp; q.style.width = 100 * u.hp / u.max + '%'; if (u.hp <= u.max * .4) q.className = 'low'; w.appendChild(q); const g = document.createElement('u'); g.innerHTML = glyph(u.ship && u.ship !== 'raft' ? u.ship : u.type); e.append(g, n, w); if (f) { const b = document.createElement('b'); b.textContent = f.convert ? 'Convert' : f.kill ? 'KO' : '-' + f.dmg; e.appendChild(b); } }, [u.hp, u.max, u.p, st + guard + up + (u.ship || ''), f ? f.dmg + '/' + f.kill : ''].join());
     }
     for (const c of s.cities) if (this.seen(c.pos)) put('c' + c.id, 'plate', c.pos, -.05, e => {
-      e.style.setProperty('--c', Engine.TRIBES[s.players[c.p].tribe].color); const n = document.createElement('span'); n.textContent = c.name; const l = document.createElement('i'); l.textContent = c.lvl; const p = document.createElement('u'); for (let i = 0; i <= c.lvl; i++) { const d = document.createElement('s'); if (i < c.pop) d.className = 'on'; p.appendChild(d); } e.append(l, n, p);
-    }, [c.name, c.lvl, c.pop, c.p].join());
+      e.style.setProperty('--c', Engine.TRIBES[s.players[c.p].tribe].color); const own = c.p === this.viewer, r = document.createElement('div'), l = document.createElement('i'), n = document.createElement('span'), p = document.createElement('u'), k = Engine.cityUnits(s, c); l.innerHTML = c.capital ? CROWN : c.link ? LINK : ''; if (l.innerHTML) r.append(l); n.textContent = c.name; r.append(n); const m = document.createElement('b'); m.innerHTML = STAR + Engine.cityIncome(s, c); r.append(m);
+      for (let i = 0; i <= c.lvl; i++) { const d = document.createElement('s'); if (i < Math.abs(c.pop)) d.className = c.pop < 0 ? 'neg' : 'on'; if (own && i < k) d.append(document.createElement('q')); p.append(d); } e.append(r, p);
+    }, [c.name, c.lvl, c.pop, c.p, c.link, c.capital, Engine.cityIncome(s, c), Engine.cityUnits(s, c)].join());
     for (const [k, e] of this.tags) if (!live.has(k)) { e.remove(); this.tags.delete(k); }
   }
   /* ----- personality ----- */
@@ -199,11 +209,20 @@ class Board {
       else if (e.t === 'power') { if (!this.seen(e.at)) continue; const c = { ember: '#ff8a35', tide: '#9ff0f2', myco: '#e48bff', hour: '#ffd23c', zeph: '#ffffff', gild: '#ffd23c' }[e.tribe]; this.float(e.at, Engine.TRIBES[e.tribe].power.name, 'gold'); this.burst(e.at, c, 30, 1.6, 1.4); this.jolt(.1); this.on.sound && this.on.sound('magic'); const v = this.s.uat[e.at], a = v && this.units.get(v.id); if (a && e.tribe === 'hour' && !calm) a.a.do('cheer', .7); await this.tween(.4, () => {}); }
       else if (e.t === 'hurt') { this.wound(e.id, e.dmg); this.float(e.pos, '-' + e.dmg, 'bad'); this.burst(e.pos, '#ff8a35', 7); if (u && !calm) u.a.do('hit', .5); await this.tween(.22, () => {}); }
       else if (e.t === 'heal') { this.float(e.pos, 'Rested', 'good'); if (slow) S(e.id, 'sleep', .5); }
+      else if (e.t === 'convert') { if (!this.seen(e.at)) continue; const d = this.units.get(e.target), [x, z] = this.xz(e.at); this.face(u, x, z); if (u && !calm) u.a.do('cheer', .8); this.on.sound && this.on.sound('magic'); await this.tween(.35, () => {}); this.burst(e.at, '#b9f0ff', 26, 1.5, 1.2); if (d) await this.tween(.3, k => { d.m.rotation.y += .3 + k * .2; }); }
+      else if (e.t === 'promote') { this.float(e.pos, 'Veteran!', 'gold'); this.burst(e.pos, '#ffd23c', 22, 1.5, 1.2); this.on.sound && this.on.sound('level'); if (u && !calm) u.a.do('cheer', .95); }
+      else if (e.t === 'refit') { if (this.seen(e.pos)) { this.on.sound && this.on.sound('build'); this.burst(e.pos, '#fff3d0', 12); } }
+      else if (e.t === 'light') { if (e.p === this.viewer || this.viewer < 0) { this.float(e.pos, 'Lighthouse found', 'gold'); this.burst(e.pos, '#ffe88a', 24, 1.6, 1.2); } }
+      else if (e.t === 'link') { if (e.p === this.viewer) this.float(e.pos, 'Linked to the capital', 'gold'); }
+      else if (e.t === 'roam') { // the explorer, a pale figure that walks straight off into the fog
+        if (e.p !== this.viewer || this.speed >= 20) continue; const b = new Build(); b.cone('#ffffff', 0, 0, 0, .11, .3, 14); b.ball('#ffffff', 0, .33, 0, .085, 1, 2); b.cyl('#ffe9a8', 0, .37, 0, .13, .02, 16).ball('#ffe9a8', 0, .39, 0, .07, .9, 1); const m = new THREE.Mesh(b.done(), this.xm || (this.xm = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .85 }))); this.sc.add(m); this.on.sound && this.on.sound('level');
+        for (let i = 1; i < e.path.length; i++) { const [ax, az] = this.xz(e.path[i - 1]), [bx, bz] = this.xz(e.path[i]), ay = this.top(e.path[i - 1]), by = this.top(e.path[i]); if (i % 3 === 1 && !this.onScreen(e.path[i])) this.centre(e.path[i]); await this.tween(.2, k => { m.position.set(ax + (bx - ax) * k, ay + (by - ay) * k + Math.sin(k * Math.PI) * .16, az + (bz - az) * k); }); } this.burst(e.path[e.path.length - 1], '#ffffff', 10); this.sc.remove(m); m.geometry.dispose();
+      }
       else if (e.t === 'turncoat') { this.float(e.pos, 'Turned!', 'gold'); }
       else if (e.t === 'capture') { if (this.seen(e.pos)) { this.burst(e.pos, Engine.TRIBES[this.s.players[e.p].tribe].color, 28, 1.7, 1.3); this.on.sound && this.on.sound('win'); this.cheer(e.pos, e.p); const v = this.s.uat[e.pos]; if (v && slow) S(v.id, 'cheer', .9); await this.tween(.45, () => {}); } }
       else if (e.t === 'spawn') { const v = Engine.byId(this.s, e.id); if (v && v.p === this.viewer && slow) setTimeout(() => S(e.id, 'born', .7), 260); }
       else if (e.t === 'work') { if (this.seen(e.at)) { this.on.sound && this.on.sound('build'); const [x, z] = this.xz(e.at); this.dust(x, 0, z, 8); } }
-      else if (e.t === 'pop') { this.float(e.pos, '+' + e.n + ' population', 'good'); }
+      else if (e.t === 'pop') { this.float(e.pos, (e.n > 0 ? '+' : '') + e.n + ' population', e.n > 0 ? 'good' : 'bad'); }
       else if (e.t === 'level') { if (this.seen(e.pos)) { this.burst(e.pos, '#ffd23c', 20, 1.5, 1.2); this.on.sound && this.on.sound('level'); const c = this.s.cities[e.city]; if (c) this.cheer(e.pos, c.p); } }
     }
     this.busy = false; this.sync();
@@ -247,11 +266,11 @@ class Board {
 const Thumb = { cache: {}, get(kind, tribe) {
   const k = kind + tribe; if (this.cache[k]) return this.cache[k];
   if (!this.r) { const c = document.createElement('canvas'); this.r = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true }); this.r.setSize(256, 256, false); this.r.outputEncoding = THREE.sRGBEncoding; this.sc = new THREE.Scene(); light(this.sc).position.set(-3, 5, 4); this.cam = new THREE.PerspectiveCamera(24, 1, .1, 20); this.mats = { unit: solid({ roughness: .58 }, .5), line: inked() }; this.mat = solid({ roughness: .88 }); this.sea = sea(); }
-  const unit = Engine.UNITS[kind], w = Engine.WORKS[kind]; let m; const res = U.res.value.clone(), line = U.line.value; U.res.value.set(256, 256); U.line.value = 1.7;
+  const ship = Engine.SHIPS[kind], unit = Engine.UNITS[kind] || ship, w = Engine.WORKS[kind]; let m; const res = U.res.value.clone(), line = U.line.value; U.res.value.set(256, 256); U.line.value = 1.7;
   if (unit) {
-    const a = new Actor({ id: 3, type: kind, vet: 0 }, tribe, this.mats, false); m = a.g; m.rotation.y = .38; a.update(0, .6, { still: true, portrait: true }); const h = a.tall / a.k * 1.36, w = Math.min(a.wide / a.k, kind === 'catapult' ? 1.02 : 9) * 1.36, d = Math.max(h * 1.16, w * .98) / (2 * Math.tan(.2094)) + .35; if (kind === 'catapult') m.position.x = -.12; this.cam.position.set(0, h * .52 + d * .24, d); this.cam.lookAt(0, h * .5, 0);
+    const a = new Actor({ id: 3, type: ship ? (kind === 'jugg' ? 'giant' : 'warrior') : kind, vet: 0 }, tribe, this.mats, ship ? kind : null); m = a.g; m.rotation.y = .38; a.update(0, .6, { still: true, portrait: true }); const h = a.tall / a.k * 1.36, w = Math.min(a.wide / a.k, kind === 'catapult' ? 1.02 : 9) * 1.36, d = Math.max(h * 1.16, w * .98) / (2 * Math.tan(.2094)) + .35; if (kind === 'catapult') m.position.x = -.12; this.cam.position.set(0, h * .52 + d * .24, d); this.cam.lookAt(0, h * .5, 0);
   } else {
-    const ter = kind === 'mine' ? T.MOUNTAIN : kind === 'hut' || kind === 'game' ? T.FOREST : kind === 'fish' || kind === 'port' ? T.SHALLOW : T.FIELD, b = buildTile({ x: 5, n: 11, ter, biome: tribe, res: w && w.harvest ? kind : '', bld: w && !w.harvest ? kind : '', site: kind === 'village' ? 1 : kind === 'ruin' ? 2 : 0, road: kind === 'road' ? [[0, 1], [0, -1]] : null, color: Engine.TRIBES[tribe].color, city: kind === 'city' ? { id: 1, lvl: 3, capital: 1 } : null, cityTribe: tribe, blend: new Array(9).fill(tribe), land: new Array(9).fill(0), deep: new Array(9).fill(0), edge: [[0, 1], [1, 0], [0, -1], [-1, 0]] });
+    const ter = kind === 'bridge' ? T.SHALLOW : w && w.act ? (kind === 'growf' ? T.FOREST : T.FIELD) : w && w.ter ? w.ter : kind === 'mine' || kind === 'peak' ? T.MOUNTAIN : kind === 'hut' || kind === 'game' ? T.FOREST : kind === 'fish' || kind === 'port' || kind === 'star' ? T.SHALLOW : T.FIELD, b = buildTile({ x: 5, n: 11, ter, biome: tribe, res: w && w.harvest ? kind : kind === 'burnf' ? 'crop' : kind === 'star' ? 'star' : '', lvl: 2, bld: w && !w.harvest && !w.act ? kind : '', site: kind === 'village' ? 1 : kind === 'ruin' ? 2 : 0, road: kind === 'road' || kind === 'bridge' ? [[0, 1], [0, -1]] : null, color: Engine.TRIBES[tribe].color, city: kind === 'city' ? { id: 1, lvl: 3, capital: 1 } : null, cityTribe: tribe, blend: new Array(9).fill(tribe), land: new Array(9).fill(0), deep: new Array(9).fill(0), edge: [[0, 1], [1, 0], [0, -1], [-1, 0]] });
     m = new THREE.Group(); if (b.solid) m.add(new THREE.Mesh(b.solid, this.mat)); if (b.water) m.add(new THREE.Mesh(waterGeo(b.water), this.sea)); m.rotation.y = .7; this.cam.position.set(0, 2.3, 3.1); this.cam.lookAt(0, .02, 0);
   }
   this.sc.add(m); this.r.render(this.sc, this.cam); const url = this.r.domElement.toDataURL(); this.sc.remove(m); U.res.value.copy(res); U.line.value = line; return this.cache[k] = url;
