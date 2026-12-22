@@ -66,22 +66,23 @@ function enter(s, fresh) {
 const save = () => { if (started) put(KEY, S.winner >= 0 ? null : E.save(S)); };
 
 /* ---------- acting ---------- */
+const lost = (ev, old) => { for (const e of ev) if (e.t === 'die' && e.p === me && old.has(e.id)) e.name = Units.Folk.name(old.get(e.id), TRIBE()); }, TRIBE = () => S.players[me].tribe;
 async function act(a) {
-  if (busy || S.cur !== me || S.winner >= 0) return null; const my = epoch, ev = E.apply(S, a); if (!ev) return null;
+  if (busy || S.cur !== me || S.winner >= 0) return null; const old = new Map(S.units.map(u => [u.id, u])), my = epoch, ev = E.apply(S, a); if (!ev) return null; pokes = 0; if (a.t !== 'disband') lost(ev, old);
   busy = true; aim = null; board.mark([]); board.hint = null; hud(); await board.play(ev); if (my !== epoch) return null; busy = false; tell(ev);
-  if (sel && sel.u && !E.byId(S, sel.u)) sel = null; if (sel && sel.u) sel.pos = E.byId(S, sel.u).pos; save(); refresh(); if (S.winner >= 0) over(); else askRewards(); return ev;
+  if (sel && sel.u && !E.byId(S, sel.u)) sel = null; if (sel && sel.u) { sel.pos = E.byId(S, sel.u).pos; if (a.t === 'move' && !board.onScreen(sel.pos)) board.centre(sel.pos); } save(); refresh(); if (S.winner >= 0) over(); else askRewards(); return ev;
 }
 function tell(ev) {
   for (const e of ev) {
     if (e.t === 'ruin' && e.p === me) toast(e.msg); else if (e.t === 'capture' && (e.p === me || board.seen(e.pos))) toast(e.village ? (e.p === me ? `${S.cities[e.city].name} joins your people` : `${TRIBES[S.players[e.p].tribe].name} claim a village`) : `${TRIBES[S.players[e.p].tribe].name} capture ${S.cities[e.city].name}`);
-    else if (e.t === 'fallen') toast(`The ${TRIBES[S.players[e.p].tribe].name} have fallen`); else if (e.t === 'rewind' && S.players.some(p => p.id === me && p.tribe === 'hour')) toast('Time rewinds: your unit is back at the capital');
+    else if (e.t === 'die' && e.name) toast(`${e.name} has fallen`); else if (e.t === 'fallen') toast(`The ${TRIBES[S.players[e.p].tribe].name} have fallen`); else if (e.t === 'rewind' && S.players.some(p => p.id === me && p.tribe === 'hour')) toast('Time rewinds: your unit is back at the capital');
   }
 }
 async function aiTurn(my, show) {
   const p = S.cur, g = AI.turn(S, p); let x = g.next(), n = 0, t = performance.now();
   while (!x.done && n++ < 400) {
-    const ev = E.apply(S, x.value); if (ev) { const vis = show || ev.some(e => (e.path && e.path.some(i => board.seen(i))) || (e.pos !== undefined && board.seen(e.pos)) || (e.at !== undefined && board.seen(e.at)));
-      if (vis) { const hot = ev.find(e => e.t === 'attack' || e.t === 'capture' || e.t === 'power'), at = hot && (hot.at !== undefined ? hot.at : hot.pos); if (!show && at !== undefined && board.seen(at) && !board.onScreen(at)) { board.centre(at); await wait(260 / board.speed); } await board.play(ev); if (my !== epoch) return; if (!show) tell(ev); t = performance.now(); } }
+    const old = new Map(S.units.map(u => [u.id, u])), ev = E.apply(S, x.value); if (ev) { lost(ev, old); const vis = show || ev.some(e => (e.path && e.path.some(i => board.seen(i))) || (e.pos !== undefined && board.seen(e.pos)) || (e.at !== undefined && board.seen(e.at)));
+      if (vis) { const hot = ev.find(e => e.t === 'attack' || e.t === 'capture' || e.t === 'power'), at = hot && (hot.at !== undefined ? hot.at : hot.pos); const mv = ev.find(e => e.path), to = at !== undefined ? at : mv && [...mv.path].reverse().find(i => board.seen(i)); if (!show && to !== undefined && board.seen(to) && !board.onScreen(to)) { board.centre(to); await wait(320 / board.speed); } await board.play(ev); if (!show && mv) await wait(140 / board.speed); if (my !== epoch) return; if (!show) tell(ev); t = performance.now(); } }
     if (performance.now() - t > 30) { await wait(0); if (my !== epoch) return; t = performance.now(); }
     if (S.winner >= 0) return; x = g.next(ev);
   }
@@ -106,11 +107,14 @@ function tap(pos) {
   }
   const u = sel && sel.u ? E.byId(S, sel.u) : null, on = S.uat[pos];
   if (u && u.p === me) { if (on && on.p !== me && E.targets(S, u).includes(on)) return act({ t: 'attack', u: u.id, target: on.id }); if (E.reach(S, u).has(pos)) return act({ t: 'move', u: u.id, to: pos }); }
-  sound('tap'); if (sel && sel.pos === pos) sel = sel.u ? { pos } : on ? { pos, u: on.id } : null; else sel = on ? { pos, u: on.id } : { pos }; refresh(); if (sel && sel.u) greet(on);
+  sound('tap'); if (sel && sel.pos === pos) sel = on ? { pos, u: on.id } : null; else sel = on ? { pos, u: on.id } : { pos }; refresh(); if (sel && sel.u) greet(on);
   if (sel && !$('panel').hidden && innerWidth <= 820 && board.project(pos, 0).y > $('panel').getBoundingClientRect().top - 90) board.centre(pos);
 }
+function remark(u) { // half the time, something about where it is and what it has done
+  if (u.hp <= u.max * .4 || Math.random() < .5) return; const near = S.units.some(v => v.p !== me && board.seen(v.pos) && E.dist(S.size, u.pos, v.pos) === 1), k = near ? 'near' : S.ter[u.pos] === T.MOUNTAIN ? 'high' : u.kills > 1 ? 'best' : ''; return k && Units.Folk.mood(u, S.players[u.p].tribe, k) || undefined;
+}
 function greet(u) { // selecting a unit gets you a wave and a word; keep poking and it notices
-  board.react(u.id, u.p === me ? 'greet' : 'block', .75); pokes = poked === u.id ? pokes + 1 : 0; poked = u.id; board.say(u.id, u.hp <= u.max * .4 ? 'weak' : 'pick', u.p === me ? .75 : .3, pokes === 3 ? 'Are you just clicking me?' : pokes === 6 ? 'I have feelings, you know.' : undefined);
+  board.react(u.id, u.p === me ? 'greet' : 'block', .75); pokes = poked === u.id ? pokes + 1 : 0; poked = u.id; board.say(u.id, u.hp <= u.max * .4 ? 'weak' : 'pick', pokes >= 3 ? 1 : u.p === me ? .75 : .3, pokes === 3 ? 'Are you just clicking me?' : pokes === 6 ? 'I have feelings, you know.' : pokes === 10 ? 'Fine. We live here now.' : u.p === me ? remark(u) : undefined);
 }
 function refresh() {
   const m = [], u = sel && sel.u ? E.byId(S, sel.u) : null; board.hint = null;
@@ -139,7 +143,7 @@ function panel() {
       if (E.canCapture(S, u)) bt.push(`<button class="wide hot" data-a="capture">${c ? 'Capture city' : 'Claim village'}</button>`); if (E.canExamine(S, u)) bt.push('<button class="wide hot" data-a="examine">Explore ruin</button>'); if (E.canRest(S, u)) bt.push(`<button class="wide" data-a="rest">Rest, +${Math.min(u.max - u.hp, E.tileOwner(S, u.pos) === me ? 4 : 2)} health</button>`);
       if (S.cat[pos] >= 0 || E.tileOwner(S, pos) === me) bt.push('<button class="wide" data-tile="1">' + (c ? 'View city' : 'View tile') + '</button>'); bt.push(`<button class="wide" data-a="disband">Disband, +${b.cost >> 1} ${STAR}</button>`);
     }
-    const waiting = u.p === me && u.arr === S.turn && ((S.site[pos] > 0) || (c && c.p !== me)); const notes = [u.vet && 'Veteran', u.burn && 'Burning', u.root && 'Rooted', st.boat && 'Afloat', b.escape && 'Can move after attacking', b.persist && 'Attacks again after a kill', u.type === 'catapult' && 'Ignores city defences', !b.dash && !st.boat && 'Cannot move and attack', waiting && (S.site[pos] === 2 ? 'Can explore this ruin next turn' : 'Can capture next turn')].filter(Boolean);
+    const waiting = u.p === me && u.arr === S.turn && ((S.site[pos] > 0) || (c && c.p !== me)); const notes = [u.kills > 0 && `${u.kills} ${u.kills === 1 ? 'victory' : 'victories'}`, u.vet && 'Veteran', u.burn && 'Burning', u.root && 'Rooted', st.boat && 'Afloat', b.escape && 'Can move after attacking', b.persist && 'Attacks again after a kill', u.type === 'catapult' && 'Ignores city defences', !b.dash && !st.boat && 'Cannot move and attack', waiting && (S.site[pos] === 2 ? 'Can explore this ruin next turn' : 'Can capture next turn')].filter(Boolean);
     el.innerHTML = `<div class="hd" style="--c:${TRIBES[tr].color}"><img alt="" src="${Thumb.get(u.type, tr)}"><div><h3>${esc(Units.Folk.name(u, tr))} <small>${b.big ? 'Giant' : (st.boat ? 'Seafaring ' : '') + b.name}</small></h3><p class="quirk">${esc(Units.Folk.quirk(u, tr))}.</p><div class="stat"><span>Health <b>${u.hp}/${u.max}</b></span><span>Attack <b>${st.atk}</b></span><span>Defence <b>${st.def}${db > 1 ? ' ×' + db : ''}</b></span><span>Moves <b>${st.mv}</b></span><span>Range <b>${st.rng}</b></span></div><p class="sub">${notes.join('. ')}</p></div>${x}</div>${bt.length ? `<div class="row">${bt.join('')}</div>` : ''}`; return;
   }
   if (c) {
