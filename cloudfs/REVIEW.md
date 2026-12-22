@@ -4,6 +4,10 @@ Seven independent reviews of [PLAN.md](PLAN.md), plus three follow-ups by the co
 
 **Who the judges were.** AI agents, each started fresh with its own brief. They didn't see each other's reports, and later judges weren't told about earlier rounds. They use the same model family as the author, so they may share its blind spots. **Have a storage engineer review sections 4 and 5 before M2.** Nobody has tested the design on real hardware.
 
+## Revision 5: not reviewed
+
+Revision 5 adds the prototype's measurements and the decision to build from scratch. **No judge has seen it, or the prototype's code.** The sharing rules that the prototype implements (barriers, quiet notices, leases) were reviewed on paper in revision 4.
+
 ## Revision 4: coding agents
 
 Both judges said **approve with changes**; the evidence judge would fund only the 3-week measurement stage, and the plan now says the same.

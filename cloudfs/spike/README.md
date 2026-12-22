@@ -1,5 +1,7 @@
 # Spike: which waits hurt coding agents?
 
+**Superseded for FUSE overhead by [the prototype](../m0/RESULTS.md).**
+
 **This is not a filesystem.** It mounts a FUSE passthrough over a local folder and sleeps where a protocol would wait for a server. It lets real `git`, `npm` and SQLite show whether a protocol is fast enough before anyone builds it.
 
 | Mode | What waits |

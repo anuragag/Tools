@@ -1,0 +1,13 @@
+[package]
+name = "cfs"
+version = "0.0.1"
+edition = "2021"
+publish = false
+
+# Deliberately empty. See ../PLAN.md section 9: every line that runs is either
+# ours or the Rust standard library.
+[dependencies]
+
+[profile.release]
+debug = 1
+panic = "abort"

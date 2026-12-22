@@ -1,6 +1,6 @@
 # cloudfs: a shared filesystem on S3 for coding agents
 
-Status: plan, revision 4. **No filesystem exists yet.** Numbers for our own design come from a [latency model](model/results.md) or from a [spike](spike/README.md) that runs real git and npm with simulated network waits. "cloudfs" is a working name. Reviews: [REVIEW.md](REVIEW.md).
+Status: plan, revision 5, plus a working [measurement prototype](client/README.md) for one server. Nothing has run on AWS yet. "cloudfs" is a working name. Reviews: [REVIEW.md](REVIEW.md).
 
 ## 1. Summary
 
@@ -10,13 +10,15 @@ Status: plan, revision 4. **No filesystem exists yet.** Numbers for our own desi
 
 | | Where we expect to stand against Archil | Evidence |
 |---|---|---|
-| One agent: git, npm, SQLite | About level, **if** we cut FUSE overhead | Spike: outside `fsync`, the network adds little, but FUSE makes `npm ci` 1.3× and `git clone` 7× slower than local disk |
-| An agent writing while others read | Better: the writer keeps local speed, with no manual locks | Design only. SpaceFS also claims fast sharing |
+| One agent: git, npm, SQLite | About level | Prototype against local disk on the same machine: `npm ci` 1.1×, `git checkout` 1.2×, `git clone` 2.2×. Not yet run beside Archil |
+| An agent writing while others read | Better: the writer keeps local speed, with no manual locks | Prototype, both mounts on one machine. SpaceFS also claims fast sharing |
 | First `grep` in a workspace | Better: seconds, not 20 s | Spike, with an assumed network speed |
 | Price, compute inside Archil | **Worse**, at least 2× | Section 8 |
 | Price, compute elsewhere | Worse for small fleets, level at medium, unknown at large | Section 8 |
 
-**Recommendation: fund the 3-week measurement stage only.** By default, buy Archil. Build only if you need open source you operate yourself, or sharing that stays fast without manual locks, and the measurements show a gap. **Price alone doesn't justify building.** The client also has to get faster: today's spike would fail the first gate (section 10).
+**Decided by the owner, December 2026:** it must be open source, and built from scratch rather than on an existing system, to suit agents and to limit supply-chain risk. Archil and SpaceFS are therefore speed references, not options to buy. **Cost doesn't justify building** (section 8); those two requirements do.
+
+**Where it stands:** the first measurements are in [m0/RESULTS.md](m0/RESULTS.md). FUSE overhead, the biggest doubt in revision 4, is no longer a blocker with io_uring. Sharing works between two mounts. Three-AZ latency and a comparison with Archil on one machine still need an AWS account.
 
 **Don't use EFS for this.** An earlier answer suggested it on price. In published tests it is 5-55× slower than Archil on git and npm [4].
 
@@ -37,29 +39,29 @@ Assumed usage, from you: **one agent writing most of the time**, with others som
 
 Archil and EFS figures were run by Archil [4]. The EFS comparison used a c7gn.2xlarge; the other rows come from its durable-install and agent-workspace tests [24][27]. **Our targets are goals, not results.** The gate is to beat Archil with both run on the same machine.
 
-| Task | EFS | Archil | Our target | What the spike says |
+| Task | EFS | Archil | Our target | What we measured |
 |---|---:|---:|---:|---|
-| `npm ci`, ~20,000 files | 86 s | 7.6 s | ≤ 7.6 s | See next row |
-| `npm ci` until durable, 18,602 files | - | 12.4 s (1.16× local disk) | ≤ 1.2× local disk | **Not there:** 1.4× |
-| `git clone`, 7,260 files | 82 s | 9.8 s | ≤ 9.8 s | Waits add nothing measurable; not tested with a large history |
-| `git status` | 2.6 s | 0.55 s | ≤ 0.55 s | 0.12 s, short history |
-| `git checkout` changing ~8,000 files | 47 s | 1.06 s | ≤ 1.1 s | **Not there:** 2.7 s for 7,260 files |
-| `rm -rf node_modules` | 83 s | 1.5 s | ≤ 1.5 s | 1.1× local disk |
-| SQLite, 10,000 commits, `FULL` | 523 s | 23.9 s | ≤ 24 s | 25 s with the leader in the same AZ; about 35 s otherwise |
-| SQLite, 10,000 commits, `NORMAL` | 443 s | 2.3 s | ≤ 2.3 s | 1.3 s |
+| `npm ci`, ~20,000 files | 86 s | 7.6 s | ≤ 7.6 s | 9.0 s |
+| `npm ci` until durable, 18,602 files | - | 12.4 s (1.16× local disk) | ≤ 1.2× local disk | 1.08× |
+| `git clone`, 7,260 files | 82 s | 9.8 s | ≤ 9.8 s | 0.76 s, but with a short history |
+| `git status` | 2.6 s | 0.55 s | ≤ 0.55 s | 0.06 s, short history |
+| `git checkout` changing ~8,000 files | 47 s | 1.06 s | ≤ 1.1 s | 0.97 s for 7,260 files |
+| `rm -rf node_modules` | 83 s | 1.5 s | ≤ 1.5 s | 0.7 s |
+| SQLite, 10,000 commits, `FULL` | 523 s | 23.9 s | ≤ 24 s | **Not there:** 30 s |
+| SQLite, 10,000 commits, `NORMAL` | 443 s | 2.3 s | ≤ 2.3 s | 0.5 s |
 | SQLite, 1M rows in one commit | 1.7 s | 11.0 s | ≤ 3 s | Not tested |
-| Create a small file, 16 threads, p99 | - | 28 ms | < 10 ms | 6 ms |
-| Save (write, `fsync`, rename), p99 | - | 15 ms | < 10 ms | 7 ms |
-| `grep` 4,000 files, first time | - | 20 s | ≤ 2 s | 1.2 s |
-| `grep` again | - | 0.24 s | ≤ 0.25 s | **Not there:** 0.57 s |
+| Create a small file, 16 threads, p99 | - | 28 ms | < 10 ms | 5.8 ms |
+| Save (write, `fsync`, rename), p99 | - | 15 ms | < 10 ms | 7.9 ms |
+| `grep` 4,000 files, first time | - | 20 s | ≤ 2 s | 1.2 s in the spike, with simulated fetches |
+| `grep` again | - | 0.24 s | ≤ 0.25 s | 0.07 s |
 | `find` over 205,000 files, first time | - | 22 s | ≤ 3 s | Not tested |
 | Sequential write | 590 MB/s | 194-501 MB/s | ≥ 600 MB/s | Not tested |
 | Mount / checkpoint / branch, median | - | 50 / 13 / 33 ms | Match | Not tested |
-| Second agent opens a new file by name | - | 1.2 ms [24] | < 10 ms p99 | Not tested |
-| **Second agent finds a new name** in a folder it has already listed | - | Usually about 1 s; measured up to 30 s [24]; documented cache limit 5 min [29] | < 10 ms p99 | Not tested |
-| **Writer's speed while another agent reads** | - | Local speed only with a manual lock [25] | Within 5% | Not tested |
+| Second agent opens a new file by name | - | 1.2 ms [24] | < 10 ms p99 | 6.8 ms, one machine |
+| **Second agent finds a new name** in a folder it has already listed | - | Usually about 1 s; measured up to 30 s [24]; documented cache limit 5 min [29] | < 10 ms p99 | 6.8 ms, one machine |
+| **Writer's speed while another agent reads** | - | Local speed only with a manual lock [25] | Within 5% | No measurable loss, one machine |
 
-Spike and Archil times come from different machines, disks, repositories and client versions, so treat every comparison here as indicative until M0. Archil's first-scan figures are single runs.
+Our column comes from the [prototype](m0/RESULTS.md), with an added 1.7 ms per commit and all data in memory. Our times and Archil's come from different machines, disks, repositories and client versions, so treat every comparison here as indicative until M0. Archil's first-scan figures are single runs.
 
 ### Latency promise
 
@@ -198,9 +200,9 @@ Several processes or subagents in one sandbox share one mount, so they see each 
 
 A checkpoint asks every owner for a barrier, then names the log position after the last one. If an owner doesn't answer in time, the checkpoint fails unless the caller accepts one marked as missing that owner's latest changes. A branch is a new volume whose index starts from that position. Neither copies data. Branch before a risky step; drop the branch to undo it.
 
-### Cutting FUSE overhead
+### FUSE overhead
 
-The spike shows this, not the network, decides whether we match Archil. In order: serve requests over io_uring with a thread per core (in one trial, putting client and `git` on the same core halved clone and checkout time), skip flush calls that aren't needed, and use kernel passthrough for cached files. If that falls short, the fallback is a local NVMe filesystem with changes captured and streamed, which gives native speed but makes sharing harder.
+The spike suggested that this, not the network, would decide whether we match Archil. The prototype speaks the kernel's io_uring protocol, with one thread pinned per core and queue slot, and skips open, close and flush calls. That cut `git clone` to about a third of the time over `/dev/fuse` ([m0/RESULTS.md](m0/RESULTS.md)).
 
 ### Server write path
 
@@ -223,7 +225,7 @@ Small operations and bulk transfers use separate connections, and bulk is cut in
 3. No answer in 3 ms: ask a second replica too. Late replies are discarded by lease generation.
 4. On a miss, a ranged S3 GET, repeated if slow.
 
-An embedded LSM tree on each replica holds inodes, directories and extent maps.
+Each replica holds a workspace's names, attributes and extent map in memory, rebuilt from a checkpoint and the log. Workspaces are small enough that this needs no database.
 
 ## 5. Correctness rules
 
@@ -384,6 +386,29 @@ Without compression, the same steps on a one-year commitment reach about $9,300.
 - **Alerts:** all-read p99, miss rate, pauses per node, checkpoint age, log fullness, replicas below three.
 - **Object store needs:** conditional PUT, ranged GET, strong read-after-write. Other stores with these may work; v1 tests only AWS.
 
+### Built from scratch
+
+No third-party code is linked into the client or server, with one exception. The prototype already meets this: `Cargo.toml` has no dependencies.
+
+| Part | Ours | Why |
+|---|---|---|
+| FUSE protocol, io_uring, index, log, wire format | Yes, in the prototype | Small, and the kernel interface is stable |
+| Raft, segments, checkpoints, S3 requests | Yes, to be written | Raft is the riskiest; it gets a TLA+ model and simulation first |
+| **TLS and cryptography** | **No** | Home-made cryptography is a bigger risk than a dependency. Use the operating system's OpenSSL, which the distribution patches |
+| Rust compiler and standard library, Linux, libc | No | Unavoidable; pin the compiler version and build reproducibly |
+
+This removes supply-chain risk from packages, not from our own bugs. It costs time and loses years of testing in existing libraries.
+
+### Made for agents
+
+The ordered log makes these cheap. None is built yet.
+
+- **`cfs sync`**: one call makes the whole workspace durable, for the harness to run after each tool call.
+- **`cfs diff` and `cfs undo`**: list what a tool call changed, and put it back, including files git ignores.
+- **`cfs branch`**: a copy to try something in, without copying data.
+- **`cfs wait PATH`**: wait for another agent's file without polling.
+- **Plain, stable JSON** from every command, and errors that say what to do next.
+
 ## 10. Delivery
 
 Estimates for five storage engineers. They are guesses until the thin slice is done. Building takes about 7 engineer-years before on-call.
@@ -391,25 +416,25 @@ Estimates for five storage engineers. They are guesses until the thin slice is d
 | Stage | Weeks | Done when |
 |---|---:|---|
 | **M0 Measure** | 3 | Archil, SpaceFS, S3 Files and local gp3 run on one machine type: section 2 tests, [agent-fs-bench](https://github.com/l05k/agent-fs-bench), and a replay of your agents' sessions. **New test: one agent runs `npm ci` while another scans the same tree.** A quote from Archil. FUSE overhead with io_uring measured. Real percentiles for every assumed delay |
-| **Go/no-go 1** | | Name who decides before M0 starts. **Stop** if any product, while another agent reads, keeps the writer within 10% of its solo speed and shows new names within 1 s, unless open source is a firm requirement. **Stop or switch to the local-filesystem fallback** if FUSE alone costs more than 1.1× local gp3 on `npm ci` (the spike today: 1.3×) |
-| **M1 Thin slice** | 6 | One owner with a background log, `fsync`, three-AZ commit, a second agent reading through barriers. No S3 cleanup, no ownership moves. In parallel, one engineer tries the same on ZeroFS (check its AGPL or commercial licence) |
+| **Go/no-go 1** | | **Passed here, to be confirmed on AWS:** `npm ci` until durable costs at most 1.1× local gp3. Still open: three-AZ `fsync` p99 under 8 ms at 50% load, and the comparison with Archil. If three-AZ `fsync` misses, use one-AZ mode or loosen the target |
+| **M1 Thin slice** | 6 | One owner with a background log, `fsync`, three-AZ commit, a second agent reading through barriers. No S3 cleanup, no ownership moves. Starts from the prototype |
 | **Go/no-go 2** | | On the same machine: no slower than Archil on `npm ci`, clone, checkout, status, both SQLite tests and first `grep`; `fsync` and Share p99 < 8 ms for 24 h at 50% of saturation; the writer loses under 5% with a reader attached, and stalls under 1.5 s when that reader is killed. Otherwise stop |
-| **M2 Log, sessions, ownership** | 14 | Section 5 rules modelled; simulation finds no violations; ownership moves, shared directories, recovery branches and replica replacement work |
+| **M2 Log, Raft, sessions, ownership** | 22 | Section 5 rules modelled; simulation finds no violations; ownership moves, shared directories, recovery branches and replica replacement work |
 | **M3 Filesystem and fast start** | 18 | pjdfstest and generic xfstests pass, with deviations listed; two-client Jepsen-style tests pass; first `grep` and `find` targets met |
 | **M4 S3 tier, checkpoint, branch** | 14 | Cleanup, restore, idle volumes unloaded. Jepsen repeated with S3 faults, paused clients, clock skew and wiped disks |
 | **M5 Operations** | 12 | Section 9 complete; 1,000 open workspaces on three nodes |
 | **M6 Pilot** | 12 | Real agents for 30 days with weekly node kills; targets met in ≥ 99.9% of windows |
 
-That is 79 weeks with no slack. Plan for 18-24 months. An agent-only release could follow M4 with a small group of users.
+That is 87 weeks with no slack, 8 more than revision 4 because Raft is now ours to write and test. Plan for 20-26 months. An agent-only release could follow M4 with a small group of users.
 
-**Tools:** Rust, `openraft` or `raft-rs`, RocksDB, `fuser`, io_uring, TLA+.
+**Tools:** Rust and its standard library, io_uring, TLA+. See "Built from scratch" in section 9 for what that covers.
 
 ## 11. Main risks
 
 | Risk | How we find out | Response |
 |---|---|---|
-| FUSE overhead keeps us behind Archil | M0, first week | Local filesystem with captured changes, or stop |
-| Archil or SpaceFS already shares well enough, or improves | Both go/no-go points | Buy |
+| io_uring for FUSE is missing or off: it needs Linux 6.14 and an administrator's setting | Check each sandbox platform in M0 | `/dev/fuse` works, but is slower |
+| Our own Raft or storage code has a bug a mature library wouldn't | Models, simulation, Jepsen, outside review | Slower release; keep each part small. This is the main price of building from scratch |
 | Sharing rules have a bug that hides or loses writes | Models, simulation, Jepsen | Ship single-owner first; treat others as `--watch` readers |
 | B's reads slow A down | M1, writer-with-reader test | Default to `--watch` |
 | Agents skip `cloudfs sync` before telling the outside world | Pilot | Call it from the harness, not the prompt |
