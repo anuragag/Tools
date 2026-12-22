@@ -49,6 +49,8 @@ Performance, prior art and cost were not re-scored after their revision 3 fixes.
 | Cost against EFS or S3 Files | Not compared | About 25-35% more |
 | Recommendation | Benchmark, then build in 41 weeks | Fund 9 weeks, then decide |
 
+**Correction after the reviews:** the plan priced EFS only in Elastic mode, and no judge caught it. In Bursting mode the same workload costs about $4,700, roughly a third of cloudfs. Section 8 of the plan now shows both.
+
 ## Advice not followed
 
 - **Six replicas**, as BtrLog uses. Three are kept because only about 30 s of data is exposed; the reasoning is in section 7.

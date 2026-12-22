@@ -14,7 +14,7 @@ Status: plan, revision 3, after two rounds of independent review ([REVIEW.md](RE
 
 **Recommendation: fund the first 9 weeks only, then decide.** They measure the unknowns, benchmark existing products, and test the write path on real hardware.
 
-**Cost is not a reason to build.** At list prices, Amazon EFS or S3 Files costs about 20-30% less than our cheapest mode (section 8). Archil already sells a similar design. Building makes sense only if you need at least one of these:
+**Cost is not a reason to build.** At list prices, S3 Files costs about 20% less than our default setup, and EFS 27-66% less depending on its billing mode (section 8). Archil already sells a similar design. Building makes sense only if you need at least one of these:
 
 - a p99 you can commit to and tune, at a load you define;
 - open source that you operate yourself, with no vendor telemetry;
@@ -255,14 +255,32 @@ us-east-1 list prices, 2026-12-22, on demand, before engineers. 100 TB stored, 5
 
 | Option | Monthly |
 |---|---:|
-| EFS, cold data in Infrequent Access | ≈ $10,000 (more with many files under 128 KB) |
+| **EFS, Bursting throughput**, cold data in Infrequent Access | **≈ $4,700**, up to 35,000 read and 7,000 write IOPS |
+| EFS, Elastic throughput, cold data in Infrequent Access | ≈ $10,000 |
 | S3 Files, 7.5 TB on fast storage | ≈ $10,800 |
 | **cloudfs `auto`** | **≈ $13,600** |
 | cloudfs `express` | ≈ $25,000 |
 | EFS, all Standard | ≈ $36,900 |
 | cloudfs `resident` (60 nodes) | ≈ $74,000 |
 
-Reserved instances would cut our server cost. The EFS figure omits small charges for moving and reading cold data. Archil, FSx and WEKA are not priced; M0 gets quotes. Building takes about 7 engineer-years before on-call.
+Reserved instances would cut our server cost. EFS figures omit small charges for moving and reading cold data, and rise with many files under 128 KB. Archil, FSx and WEKA are not priced; M0 gets quotes. Building takes about 7 engineer-years before on-call.
+
+### Making it cheaper
+
+Each row includes the ones above it.
+
+| Change | Monthly | What it costs you |
+|---|---:|---|
+| Starting point | $13,600 | |
+| i8ge.3xlarge (Arm) instead of i7ie, no idle spare | $11,900 | Slower recovery: a replacement must be launched |
+| One-year commitment, no upfront payment | $10,600 | Lock-in |
+| Compress on the client, **if data shrinks 1.5×**: 3 nodes instead of 6 | $6,300 | Client CPU; nothing gained on media or already-compressed files |
+| Leader in the writers' AZ; half of S3 data in Infrequent Access | $5,400 | Works only if each volume's writers share an AZ; retrieval and early-deletion fees |
+| Three-year commitment instead of one | $4,500 | Longer lock-in |
+
+Without compression, the same steps on a one-year commitment reach about $9,300.
+
+So cloudfs can beat EFS Elastic, but only matches EFS Bursting at the very end of the list, before engineers. Bursting suits this example because its traffic averages about 33 MiB/s metered, against an included 375 MiB/s. The cost case for cloudfs therefore needs traffic or IOPS beyond Bursting, plus compressible data.
 
 ## 9. Security and operations
 
