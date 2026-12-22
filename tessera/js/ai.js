@@ -10,7 +10,7 @@
 (function (root) {
 'use strict';
 const E = typeof require !== 'undefined' && typeof module !== 'undefined' ? require('./engine.js') : root.Engine;
-const { T, UNITS, TECHS, WORKS } = E;
+const { T, UNITS, TECHS, WORKS, SHIPS } = E;
 
 const BASE = { risk: 1, goal: 1, aggr: 1, explore: .5, jitter: 0, power: 1 };
 const VARIANTS = [
@@ -18,25 +18,27 @@ const VARIANTS = [
   { goal: 1.6, risk: .8 }, { risk: 2.8, goal: .7 }, { jitter: .9, risk: .7 }, { power: 0 }, { jitter: 1.2, aggr: 1.3 }, { jitter: .9, risk: 1.5 },
 ];
 /* Economy and temperament weights, tuned by self-play (test/selfplay.js). */
-const TUNE = { army: 1.6, train: 1.9, jobs: 9, save: 1.6, bar: .8, hold: 14, commit: 1, tech: 1, foe: .85, drift: .8, siege: .55, loss: .8, own: 1, settle: 12, sight: .3, calm: 3, elite: 0, extra: 6, foresee: 1, bold: 2 };
+const TUNE = { army: 1.6, train: 1.9, jobs: 9, save: 1.6, bar: .8, hold: 14, commit: 1, tech: 1, wise: .9, foe: .85, drift: .8, siege: .55, loss: .8, own: 1, settle: 12, sight: .3, calm: 3, elite: 0, extra: 6, mix: 5, arms: 2.5, foresee: 1, bold: 2 };
 const LEVELS = {
   easy: { plans: 1, tune: { army: .8, train: 1.5, jobs: 6, hold: 0, commit: 0 }, w: { risk: .25, jitter: 2.5, explore: .4, power: 1 }, waste: .3 },
   normal: { plans: 1, w: {} },
   hard: { plans: VARIANTS.length, w: {}, reply: true },
 };
 
-const worth = u => (UNITS[u.type].big ? 22 : UNITS[u.type].cost + 1 + (u.vet ? 2 : 0)) * (.45 + .55 * u.hp / u.max);
+const worth = u => (UNITS[u.type].big ? 22 : UNITS[u.type].cost + 1 + (u.vet ? 2 : 0) + (u.ship && SHIPS[u.ship].cost ? SHIPS[u.ship].cost * .7 : 0)) * (.45 + .55 * u.hp / u.max);
 const cityWorth = c => 20 + 6 * c.lvl + (c.capital ? 12 : 0);
 
 /* ---------- distance fields and goals ---------- */
 function field(v, p, from) {
   const N = v.ter.length, d = new Float32Array(N).fill(1e9), nb = E.neighbours(v.size), tr = E.tribeOf(v, p);
-  const sail = E.has(v, p, 'sail') || tr === 'tide', nav = E.has(v, p, 'nav'), climb = E.has(v, p, 'climb') || tr === 'zeph', free = tr === 'zeph';
+  const tide = tr === 'tide', sail = E.has(v, p, 'fish') || tide, nav = E.has(v, p, 'sail'), climb = E.has(v, p, 'climb') || tr === 'zeph', free = tr === 'zeph';
   const cost = i => { const t = v.ter[i]; return t === T.UNKNOWN ? 1.6 : t === T.FIELD ? 1 : t === T.FOREST ? (free ? 1 : 1.3) : t === T.MOUNTAIN ? (climb ? (free ? 1 : 1.4) : 1e9) : t === T.SHALLOW ? (sail ? 1 : 1e9) : nav ? 1 : 1e9; };
+  // distances run backwards from the goal, so a step from i to j here is a unit walking j to i: only a port or bridge lets it leave land
+  const launch = i => tide || v.road[i] || (v.bld[i] === 'port' && E.tileOwner(v, i) === p), wet = i => E.isWater(v.ter[i]);
   d[from] = 0; let q = [from];
   while (q.length) { // label-correcting sweep: small boards, few distinct costs
     const nx = [];
-    for (const i of q) for (const j of nb[i]) { const c = cost(j); if (c < 1e8 && d[i] + c < d[j] - 1e-4) { d[j] = d[i] + c; nx.push(j); } }
+    for (const i of q) for (const j of nb[i]) { const c = cost(j); if (c < 1e8 && (!wet(i) || wet(j) || launch(i)) && d[i] + c < d[j] - 1e-4) { d[j] = d[i] + c; nx.push(j); } }
     q = nx;
   }
   return d;
@@ -49,6 +51,7 @@ function prepare(v, p) {
   for (let i = 0; i < N; i++) {
     if (v.site[i] === 1) goals.push({ pos: i, val: 20, cap: 1, kind: 'village' });
     else if (v.site[i] === 2) goals.push({ pos: i, val: 9, cap: 1, kind: 'ruin' });
+    else if (v.res[i] === 'star' && E.has(v, p, 'nav')) goals.push({ pos: i, val: 7, cap: 1, kind: 'ruin' });
   }
   for (const c of v.cities) {
     if (c.hid) continue;
@@ -75,7 +78,7 @@ function prepare(v, p) {
   const open = goals.filter(g => left.get(g) === g.cap && (g.kind === 'village' || g.kind === 'ruin' || g.kind === 'fog'));
   // cities that can train a replacement this turn do not need their garrison to stand still
   const refill = new Set(); let purse = me.stars;
-  for (const c of E.citiesOf(v, p).sort((a, b) => b.lvl - a.lvl)) if (purse >= 2 && E.cityUnits(v, c) < E.cityCap(c)) { refill.add(c.pos); purse -= 3; }
+  for (const c of E.citiesOf(v, p).sort((a, b) => b.lvl - a.lvl)) if (purse >= 2 && E.cityUnits(v, c) < E.cityCap(c)) { refill.add(c.pos); purse -= 2; }
   return { goals, role, open, army, foeArmy, refill, me };
 }
 function pull(ctx, u, mv, pos) {
@@ -87,8 +90,9 @@ function pull(ctx, u, mv, pos) {
 
 /* ---------- tactics ---------- */
 function hitOn(v, e, u, bonus) { // expected damage e does to u, and what u gives back
-  const A = E.stats(v, e), D = E.stats(v, u), af = A.atk * e.hp / e.max, df = D.def * u.hp / u.max * bonus, t = af + df;
-  return [af / t * A.atk * 4.5, A.rng > 1 ? 0 : df / t * D.def * 4.5];
+  const A = E.stats(v, e), D = E.stats(v, u), af = A.atk * e.hp / e.max, df = D.def * u.hp / u.max * bonus, t = af + df || 1;
+  if (A.convert) return [u.hp * .7, 0];
+  return [af / t * A.atk * 4.5, A.rng > 1 || D.stiff ? 0 : df / t * D.def * 4.5];
 }
 function risk(v, u, pos, gone) {
   let sum = 0, back = 0, n = 0; const real = u.pos; u.pos = pos; const bonus = E.defBonus(v, u);
@@ -113,10 +117,10 @@ function siteBonus(v, ctx, u, pos, live) {
 function posValue(v, ctx, w, u, pos, gone) {
   const r = risk(v, u, pos, gone), seen = v.players[u.p].seen; let fog = 0;
   if (pos !== u.pos) for (const j of E.within(v.size, pos, v.ter[pos] === T.MOUNTAIN ? 2 : 1)) if (!seen[j]) fog++;
-  return pull(ctx, u, Math.max(1, UNITS[u.type].mv), pos) * w.goal + siteBonus(v, ctx, u, pos, r.live) - ((r.cost === 0 || (ctx.refill && ctx.refill.has(pos))) && ctx.hold && v.cat[pos] >= 0 && v.cities[v.cat[pos]].p === u.p ? ctx.hold : 0) + fog * w.explore - r.cost * w.risk;
+  return pull(ctx, u, Math.max(1, E.stats(v, u).mv), pos) * w.goal + siteBonus(v, ctx, u, pos, r.live) - ((r.cost === 0 || (ctx.refill && ctx.refill.has(pos))) && ctx.hold && v.cat[pos] >= 0 && v.cities[v.cat[pos]].p === u.p ? ctx.hold : 0) + fog * w.explore - r.cost * w.risk;
 }
 function attackValue(v, w, u, e, from, focus) {
-  const f = E.forecast(v, u, e, from), c = E.cityAt(v, e.pos); let g;
+  const f = E.forecast(v, u, e, from), c = E.cityAt(v, e.pos); let g; if (f.convert) return { f, gain: worth(e) * 1.8 * w.aggr + (c ? 8 : 0) };
   if (f.kill) { g = worth(e) + 2.5; if (c && c.p === u.p) g += 16; }
   else { g = f.dmg / e.hp * worth(e) * (focus.get(e.id) ? .95 : .55); if (f.shove >= 0 && c) g += c.p === u.p ? 12 : 5; if (E.tribeOf(v, u.p) === 'ember') g += .8; }
   return { f, gain: g * w.aggr - (f.dies ? worth(u) : f.ret / u.hp * worth(u) * .6) * Math.min(1, w.risk + .3) };
@@ -125,13 +129,20 @@ function bestFor(v, ctx, w, u, focus, rand) {
   let best = null; const put = (score, acts) => { score += w.jitter ? (rand() - .5) * w.jitter * 2 : 0; if (!best || score > best.score) best = { score, acts, u: u.id }; };
   if (E.canCapture(v, u)) return { score: 90, acts: [{ t: 'capture', u: u.id }], u: u.id };
   if (E.canExamine(v, u)) put(12, [{ t: 'examine', u: u.id }]);
-  const here = posValue(v, ctx, w, u, u.pos), b = UNITS[u.type];
+  if (E.canPromote(v, u) && u.hp <= u.max * .6) return { score: 60, acts: [{ t: 'promote', u: u.id }], u: u.id };
+  if (E.canReap(v, u)) put(9, [{ t: 'reap', u: u.id }]);
+  const here = posValue(v, ctx, w, u, u.pos), S = E.stats(v, u), adv = pos => E.canEnter(v, u.p, pos, u) && !(u.ship && !E.isWater(v.ter[pos]));
+  if (E.canMend(v, u)) { let g = 0; for (const j of E.neighbours(v.size)[u.pos]) { const f = v.uat[j]; if (f && f.p === u.p) g += Math.min(4, f.max - f.hp) / f.max * worth(f); } put(g, [{ t: 'mend', u: u.id }]); }
+  for (const k of E.refits(v, u)) { // a bare raft cannot fight: refit when there is someone to fight
+    const c = SHIPS[k].cost, stars = v.players[u.p].stars; if (stars < c) continue; const foes = v.units.reduce((n, e) => n + (e.p !== u.p && E.dist(v.size, e.pos, u.pos) <= 6 ? 1 : 0), 0);
+    if (foes || stars > c + 10) put((k === 'bomber' ? 7 : k === 'rammer' ? 5.5 : 5) + Math.min(6, foes * 2) - (stars < c + 4 ? 2 : 0), [{ t: 'refit', u: u.id, ship: k }]);
+  }
   if (E.canRest(v, u)) { const r = risk(v, u, u.pos); put(Math.min(E.tileOwner(v, u.pos) === u.p ? 4 : 2, u.max - u.hp) / u.max * worth(u) * (r.cost ? .35 : .9) + (u.burn ? 1 : 0), [{ t: 'rest', u: u.id }]); }
   const strike = (from, base, pre) => {
     for (const e of E.targets(v, u, from)) {
       const a = attackValue(v, w, u, e, from, focus), act = pre.concat({ t: 'attack', u: u.id, target: e.id });
       let end = base;
-      if (a.f.kill && !a.f.ranged && E.canEnter(v, u.p, e.pos)) { const hp = u.hp; end = posValue(v, ctx, w, u, e.pos, e); u.hp = hp; }
+      if (a.f.kill && !a.f.ranged && adv(e.pos)) { const hp = u.hp; end = posValue(v, ctx, w, u, e.pos, e); u.hp = hp; }
       else if (a.f.dies) end = here;
       else if (a.f.kill) end = posValue(v, ctx, w, u, from, e);
       put(a.gain + end - here - (pre.length ? 0 : .01), act);
@@ -140,7 +151,7 @@ function bestFor(v, ctx, w, u, focus, rand) {
   strike(u.pos, here, []);
   if (!u.moved && !u.root) E.reach(v, u).forEach((k, to) => {
     const pv = posValue(v, ctx, w, u, to), mv = [{ t: 'move', u: u.id, to }];
-    put(pv - here, mv); if (b.dash && !k.net) strike(to, pv, mv);
+    const wet = E.isWater(v.ter[to]), board = u.ship ? !wet : wet && !v.road[to] && E.tribeOf(v, u.p) !== 'tide'; put(pv - here, mv); if (S.dash && !k.net && !board) strike(to, pv, mv);
   });
   return best;
 }
@@ -222,7 +233,7 @@ function evaluate(v, p, ctx, K = TUNE) {
   if (v.winner >= 0) return v.winner === p ? 1e6 : -1e6;
   let n = v.players[p].stars * .9; const seen = v.players[p].seen;
   for (const u of v.units) {
-    if (u.p === p) n += worth(u) * K.own + pull(ctx, u, Math.max(1, UNITS[u.type].mv), u.pos) * K.drift - (u.burn ? .7 : 0);
+    if (u.p === p) n += worth(u) * K.own + pull(ctx, u, Math.max(1, E.stats(v, u).mv), u.pos) * K.drift - (u.burn ? .7 : 0);
     else n -= worth(u) * K.foe - (u.burn ? .7 : 0);
   }
   for (const c of v.cities) {
@@ -259,25 +270,47 @@ function economyStep(v, p, level, ctx, rand) {
   const mine = E.unitsOf(v, p), army = mine.reduce((a, u) => a + worth(u), 0), danger = foeNear.reduce((a, u) => a + worth(u), 0);
   const met = foes.length > 0 || v.cities.some(c => !c.hid && c.p !== p);
   const popVal = c => { const l = c.lvl + 1; return (H + (l === 2 ? H : l === 3 ? 5 : l === 4 ? 6 : 14) + 50 * pts + (l >= 5 ? 200 * pts : 0)) / (c.lvl + 1) * (1 + .25 * c.pop / (c.lvl + 1)); };
-  const opts = [], put = (a, value, cost) => { if (value > 0) opts.push({ a, value, cost, r: value / cost }); };
+  const opts = [], put = (a, value, cost) => { if (value > 0) opts.push({ a, value, cost, r: value / Math.max(1, cost) }); };
 
   const land = {}; // what our territory could still yield, whether or not we know how yet
+  const stuck = ctx.goals.filter(g => (g.kind === 'village' || g.kind === 'city' || g.kind === 'fog') && (!mine.length || mine.every(u => g.d[u.pos] > 1e8))).length;
+  const reachable = ctx.goals.length - stuck, dry = reachable <= 1 ? 1 : reachable < 4 ? .4 : 0, ports = v.bld.reduce((n, b, i) => n + (b === 'port' && E.tileOwner(v, i) === p ? 1 : 0), 0);
+  let mills = 0;
   for (let i = 0; i < v.ter.length; i++) {
-    if (E.tileOwner(v, i) !== p) continue; const c = v.cities[v.owner[i]], pv = popVal(c), o = v.uat[c.pos]; if (o && o.p !== p) continue;
+    if (E.tileOwner(v, i) !== p) continue; if (E.MILLS[v.bld[i]]) mills += E.millLevel(v, i); const c = v.cities[v.owner[i]], pv = popVal(c), o = v.uat[c.pos]; if (o && o.p !== p) continue;
     for (const w in WORKS) {
       const k = WORKS[w];
-      if (E.canWork(v, p, w, i)) { if (k.near && E.workPop(v, w, i) < 2) continue; put({ t: 'work', work: w, at: i }, E.workPop(v, w, i) * pv, k.cost); }
-      else if (!E.has(v, p, k.tech) && !v.bld[i] && v.cat[i] < 0 && !v.site[i] && !k.near && (k.res ? v.res[i] === k.res : v.ter[i] === k.ter && !v.res[i])) (land[k.tech] = land[k.tech] || []).push(k.pop * pv - k.cost * .7);
+      if (E.canWork(v, p, w, i)) {
+        if (k.near && E.workPop(v, w, i) < 2) continue; let val = E.workPop(v, w, i) * pv;
+        if (w === 'clear' || w === 'growf') continue;
+        if (w === 'burnf') val = v.res[i] ? 0 : 3 * 2 * pv / 8;
+        else if (k.mon) val += 5 + 400 * pts;
+        else if (k.temple) val += (100 + 50 * Math.min(4, (left / 3) | 0)) * pts;
+        else if (w === 'market') { let n = 0; for (const j of E.neighbours(size)[i]) if (E.MILLS[v.bld[j]] && E.tileOwner(v, j) === p) n += E.millLevel(v, j); val += Math.min(8, n) * H; }
+        else if (w === 'port') { if (!ports) val += dry * 24; if (!c.link && !c.capital && ports) val += 1.2 * pv; for (const j of E.neighbours(size)[i]) if (v.bld[j] === 'port') val -= 2; }
+        put({ t: 'work', work: w, at: i }, val, k.cost);
+      }
+      else if (!E.has(v, p, k.tech) && !v.bld[i] && v.cat[i] < 0 && !v.site[i] && !k.near && !k.act && !k.mon && !k.temple && w !== 'market' && (k.res ? v.res[i] === k.res : v.ter[i] === k.ter && !v.res[i])) (land[k.tech] = land[k.tech] || []).push(k.pop * pv - k.cost * .7);
     }
   }
-  const yields = t => (land[t] || []).sort((a, b) => b - a).slice(0, t === 'sail' ? cities.length : 5).reduce((a, x) => a + Math.max(0, x), 0);
+  const yields = t => (land[t] || []).sort((a, b) => b - a).slice(0, 5).reduce((a, x) => a + Math.max(0, x), 0);
+
+  // roads that tie a city to the capital: one population at each end, and quicker marches
+  const cap = E.capitalOf(v, p);
+  if (cap && E.has(v, p, 'roads') && !foeNear.length) for (const c of cities) {
+    if (c.link || c === cap) continue; const d = new Map([[c.pos, 0]]), from = new Map(); let q = [c.pos], end = -1; const join = i => i === cap.pos || (v.cat[i] >= 0 && v.cities[v.cat[i]].link && v.cities[v.cat[i]].p === p);
+    while (q.length) { const nx = []; for (const i of q) for (const j of E.neighbours(size)[i]) { const free = E.roadAt(v, p, j); if (!free && !E.canRoad(v, p, j)) continue; const n = d.get(i) + (free ? 0 : E.roadCost(v, j)); if (n > 15 || (d.has(j) && d.get(j) <= n)) continue; d.set(j, n); from.set(j, i); if (join(j)) { if (end < 0 || n < d.get(end)) end = j; } else nx.push(j); } q = nx; }
+    if (end < 0) continue; const total = d.get(end); let at = end; while (at !== undefined && !E.canRoad(v, p, at)) at = from.get(at);
+    if (at !== undefined && total) put({ t: 'road', at }, (popVal(c) + popVal(cap) + 2) * E.roadCost(v, at) / total, E.roadCost(v, at));
+  }
 
   // soldiers
   const jobs = ctx.open.reduce((a, g) => a + (g.kind === 'village' ? 1 : g.kind === 'ruin' ? .5 : .3), 0);
   const targetGoal = ctx.goals.filter(g => g.kind === 'city').length, wantArmy = danger * 1.3 + K.army * (met ? 8 + v.turn * (v.limit ? .8 : 1.3) + targetGoal * 3 : Math.min(4 + v.turn * .6, 14));
   const need = Math.max(0, 1 - army / Math.max(1, wantArmy)), rangedFoe = foes.filter(u => UNITS[u.type].def <= 1).length, hardFoe = foes.filter(u => u.type === 'giant' || UNITS[u.type].def >= 3).length + v.cities.filter(c => !c.hid && c.p !== p && c.walls).length;
   const count = t => mine.filter(u => u.type === t).length / Math.max(3, mine.length);
-  const merit = { warrior: 1, rider: 1.15, archer: 1.2, defender: danger ? 1.15 : .7, sword: 1.45, catapult: 1.1 + Math.min(.5, hardFoe * .15), knight: 1.15 + Math.min(.5, rangedFoe * .1) };
+  const merit = { warrior: .75, rider: 1.15, archer: 1.5, defender: danger ? 1.15 : .7, sword: 1.8, catapult: 1.1 + Math.min(.5, hardFoe * .15), knight: 1.15 + Math.min(.5, rangedFoe * .1), bender: mine.length > 4 ? 1 : .4 };
+  Object.assign(merit, K.merit);
   for (const c of cities) {
     const close = foeNear.filter(u => E.dist(size, u.pos, c.pos) <= 3), empty = !v.uat[c.pos]; if (!empty || E.cityUnits(v, c) >= E.cityCap(c)) continue;
     for (const t of E.trainable(v, p)) {
@@ -286,16 +319,17 @@ function economyStep(v, p, level, ctx, rand) {
       if (close.length) val += Math.min(cityWorth(c) * .4, 5 + 5 * close.length) * (UNITS[t].def >= 2 ? 1.2 : .9);
       if (t === 'catapult' && hardFoe && !mine.some(u => u.type === t)) val += 7;
       if (stars > 24 && cost >= 5) val = Math.max(val, cost * merit[t]); // sitting on a hoard wins nothing
+      if (t !== 'warrior') val *= 1 + K.mix * Math.max(0, .35 - count(t)); // a varied army is harder to answer
       put({ t: 'train', city: c.id, unit: t }, val, cost);
     }
   }
   // knowledge
-  const lvl2 = cities.filter(c => c.lvl > 1).length, foesK = met ? 1 : .35, stuck = ctx.goals.filter(g => (g.kind === 'village' || g.kind === 'city' || g.kind === 'fog') && mine.every(u => g.d[u.pos] > 1e8)).length;
-  const reachable = ctx.goals.length - stuck, dry = reachable <= 1 ? 1 : reachable < 4 ? .4 : 0;
-  let mount = 0, shallow = 0, ocean = 0; for (let i = 0; i < v.ter.length; i++) { if (v.ter[i] === T.MOUNTAIN) mount++; else if (v.ter[i] === T.SHALLOW) shallow++; else if (v.ter[i] === T.OCEAN) ocean++; }
-  const tide = me.tribe === 'tide', perk = {
-    climb: Math.min(5, mount * .4) * (me.tribe === 'zeph' ? .2 : 1) + (stuck && mount ? 4 : 0), ride: 6, trade: lvl2 * H, tactics: 4 * foesK + danger * .25, archery: 8 * foesK + danger * .3, smith: 13 * foesK + danger * .3,
-    siege: 7 * foesK + hardFoe * 4, chivalry: 11 * foesK + rangedFoe, sail: tide ? 0 : Math.min(4, shallow * .15) + dry * 22 * (shallow ? 1 : 0), nav: dry * (ocean ? 22 : 0), forage: 0, roads: 1,
+  const foesK = met ? 1 : .35, unknown = Object.keys(TECHS).filter(t => !E.has(v, p, t)).length, loose = cities.filter(c => !c.link && !c.capital).length, tide = me.tribe === 'tide';
+  let mount = 0, shallow = 0, ocean = 0, fields = 0, stars8 = 0; for (let i = 0; i < v.ter.length; i++) { if (v.res[i] === 'star') stars8++; if (v.ter[i] === T.MOUNTAIN) mount++; else if (v.ter[i] === T.SHALLOW) shallow++; else if (v.ter[i] === T.OCEAN) ocean++; else if (v.ter[i] === T.FIELD && E.tileOwner(v, i) === p && !v.res[i] && !v.bld[i]) fields++; }
+  const navy = v.units.some(u => u.p === p && u.ship) || foes.some(u => u.ship) ? 1 : 0, perk = {
+    climb: Math.min(5, mount * .4) * (me.tribe === 'zeph' ? .2 : 1) + (stuck && mount ? 4 : 0), forage: Math.min(4, fields * .5), ride: 6 * K.arms, trade: mills * H * .8, tactics: (4 * foesK + danger * .25) * K.arms, archery: (8 * foesK + danger * .3) * K.arms, smith: (13 * foesK + danger * .3) * K.arms,
+    siege: (7 * foesK + hardFoe * 4) * K.arms, chivalry: (11 * foesK + rangedFoe) * K.arms, fish: tide ? 0 : dry * 22 * (shallow ? 1 : 0), sail: dry * (ocean ? 18 : 2) + navy * 4, ram: navy * 6, nav: navy * 6 + stars8 * 4,
+    roads: 3 + loose * 2 * H / 3, phil: 4 * foesK + unknown * K.wise, medit: 1, free: 1,
   };
   const own = t => (perk[t] || 0) + yields(t);
   for (const t in TECHS) {
@@ -308,7 +342,7 @@ function economyStep(v, p, level, ctx, rand) {
     const o = v.uat[c.pos]; if (E.cityUnits(v, c) < E.cityCap(c) && !(o && o.p === p && !UNITS[o.type].big)) continue;
     const top = E.trainable(v, p).reduce((a, t) => UNITS[t].cost > UNITS[a].cost && UNITS[t].cost < stars - 6 ? t : a, 'warrior');
     const own = mine.filter(u => u.home === c.id && !u.vet && UNITS[u.type].cost < UNITS[top].cost - 1).sort((a, b) => (b.pos === c.pos) - (a.pos === c.pos) || worth(a) - worth(b))[0];
-    if (own && !foeNear.some(f => E.dist(size, f.pos, own.pos) <= 2) && (!o || o === own)) put({ t: 'disband', u: own.id }, 1.1, 1);
+    if (own && E.canDisband(v, own) && !foeNear.some(f => E.dist(size, f.pos, own.pos) <= 2) && (!o || o === own)) put({ t: 'disband', u: own.id }, 1.1, 1);
   }
   if (L.waste) for (const o of opts) o.r *= 1 - rand() * .8;
   opts.sort((a, b) => b.r - a.r);

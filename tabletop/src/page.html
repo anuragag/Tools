@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tessera on the table</title>
+<meta name="claude:search" content="A photorealistic 3D scene in three.js: the board game Tessera set out as painted miniatures on a walnut table, with coffee, books, coins and a candle. Look around with the mouse or touch, switch between morning, evening and candlelight, and deal a new match. Soft shadows, bounced light and lens blur make it look like a photograph.">
+<meta name="description" content="A photorealistic tabletop scene: painted miniatures from the game Tessera on a walnut table, lit by a window or a candle.">
+<style>
+:root { color-scheme: dark; --ink: #f3eadb; --dim: #c3b6a2; --bg: rgba(24, 17, 12, .72); --line: rgba(243, 234, 219, .16); --on: #e2b263; }
+* { box-sizing: border-box; } html, body { margin: 0; height: 100%; overflow: hidden; background: #0f0b08; color: var(--ink); font: 500 14px/1.3 ui-sans-serif, system-ui, "Segoe UI", sans-serif; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; } #view:active { cursor: grabbing; } #view:focus-visible { box-shadow: inset 0 0 0 3px var(--on); }
+#panel { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 8px; align-items: center; max-width: calc(100vw - 24px); }
+.set { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 4px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+button { font: inherit; color: var(--dim); background: none; border: 0; border-radius: 8px; padding: 9px 12px; min-height: 38px; cursor: pointer; white-space: nowrap; transition: color .15s, background .15s; } button:hover { color: var(--ink); } button:focus-visible { outline: 2px solid var(--on); outline-offset: -2px; } button[aria-pressed=true] { background: rgba(243, 234, 219, .14); color: var(--ink); } button:disabled { opacity: .5; }
+#hint { position: fixed; top: max(16px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); margin: 0; padding: 8px 14px; border-radius: 10px; background: var(--bg); color: var(--ink); width: max-content; max-width: calc(100vw - 32px); text-align: center; transition: opacity .6s; pointer-events: none; } #hint.off, .bare #hint { opacity: 0; } .bare #panel .set:not(.last) { display: none; } .bare #panel .last button:not(#hide) { display: none; }
+#wait { position: fixed; inset: 0; display: grid; place-items: center; background: #0f0b08; transition: opacity .8s; padding: 24px; text-align: center; } #wait.gone { opacity: 0; pointer-events: none; }
+@media (max-width: 900px) { #panel { flex-wrap: wrap; justify-content: center; width: 100%; gap: 6px; } button { padding: 9px 10px; font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="A 3D view of a board game on a wooden table. Drag or use the arrow keys to look around, plus and minus to move closer or back."></canvas>
+<p id="hint">Drag to look around, scroll or pinch to move closer, tap to focus, double-tap to go there</p>
+<div id="panel">
+  <div class="set" role="group" aria-label="Light"><button data-day="morning" aria-pressed="true">Morning</button><button data-day="evening" aria-pressed="false">Evening</button><button data-day="candle" aria-pressed="false">Candlelight</button></div>
+  <div class="set" role="group" aria-label="View"><button data-view="table" aria-pressed="true">Table</button><button data-view="low" aria-pressed="false">Eye level</button><button data-view="above" aria-pressed="false">Above</button><button data-view="taken" aria-pressed="false">Pieces</button><button data-view="coffee" aria-pressed="false">Coffee</button></div>
+  <div class="set last"><button id="tour" aria-pressed="false">Tour</button><button id="deal">New match</button><button id="hide" aria-label="Hide controls">Hide</button></div>
+</div>
+<div id="wait"><p>Setting the table</p></div>
+<!--SCRIPTS-->
+</body>
+</html>
