@@ -28,6 +28,7 @@ The rules follow The Battle of Polytopia as its [wiki](https://polytopia.fandom.
 - **Sea**: units board at a port as a Raft, which cannot fight until refitted as a Scout, Rammer or Bomber.
 - **Buildings**: farms, mines, huts, their mills and forges, markets, ports, four temples, and seven monuments earned by tasks. Forest can be cleared, burned or grown.
 - **Map**: villages, ruins, starfish, corner lighthouses; resources stay hidden until the skill that shows them. Sizes 11, 14, 16 and 18.
+- **First contact**: seeing another tribe for the first time pays 1 star plus 2 per 1,000 points of its score, up to 11.
 - **Veterans** are promoted by choice after three kills.
 
 Different on purpose: the six tribes with their passives and powers, their giants, and computer players that never get bonus stars.

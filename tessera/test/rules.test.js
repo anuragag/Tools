@@ -5,7 +5,7 @@ const test = require('node:test'), A = require('node:assert/strict'), E = requir
 function arena(a, b) {
   const s = E.newGame({ seed: 5, size: 11, players: [{ tribe: a }, { tribe: b }] }); const N = 121;
   s.ter.fill(0); s.res.fill(''); s.bld.fill(''); s.site.fill(0); s.owner.fill(-1); s.cat.fill(-1); s.units = []; s.uat.fill(null);
-  s.players.forEach(p => { p.seen.fill(1); p.stars = 30; }); [24, 96].forEach((pos, i) => { s.cities[i].pos = pos; s.cat[pos] = i; for (const t of E.within(11, pos, 1)) s.owner[t] = i; });
+  s.players.forEach(p => { p.seen.fill(1); p.stars = 30; p.met = { 0: 1, 1: 1 }; }); [24, 96].forEach((pos, i) => { s.cities[i].pos = pos; s.cat[pos] = i; for (const t of E.within(11, pos, 1)) s.owner[t] = i; });
   s.put = (p, type, pos, o) => { const b = E.UNITS[type], u = Object.assign({ id: s.nextId++, p, type, pos, hp: b.hp, max: b.hp, kills: 0, vet: 0, moved: 0, acted: 0, ship: null, home: -1, burn: 0, root: 0, arr: 0 }, o); s.units.push(u); s.uat[pos] = u; return u; };
   return s;
 }
@@ -92,6 +92,12 @@ test('markets earn from mills beside them, up to eight stars', () => {
 });
 test('clearing, burning and growing forest', () => {
   const s = arena('gild', 'ember'), p = s.players[0]; Object.assign(p.tech, { forestry: 1, mill: 1, spirit: 1, forage: 1 }); s.ter[25] = s.ter[23] = T.FOREST; const n = p.stars; ok(s, { t: 'work', work: 'clear', at: 25 }); A.equal(p.stars, n + 1); A.equal(s.ter[25], T.FIELD); ok(s, { t: 'work', work: 'burnf', at: 23 }); A.equal(s.res[23], 'crop'); A.equal(p.stars, n - 2); ok(s, { t: 'work', work: 'growf', at: 25 }); A.equal(s.ter[25], T.FOREST); A.equal(p.stars, n - 7);
+});
+test('meeting a tribe pays 1 star plus 2 per thousand points of its score, once, to a limit of 11', () => {
+  const s = arena('gild', 'ember'), p = s.players[0]; for (const q of s.players) { q.seen.fill(0); q.met = {}; } for (const i of [59, 60, 61]) p.seen[i] = 1; for (const i of [62, 63]) s.players[1].seen[i] = 1; s.put(0, 'warrior', 24); const a = s.put(0, 'warrior', 60), d = s.put(1, 'warrior', 63), n = p.stars, pay = 1 + 2 * Math.ceil(E.score(s, 1) / 1000);
+  const ev = ok(s, { t: 'move', u: a.id, to: 61 }).filter(e => e.t === 'meet' && e.p === 0); A.equal(ev.length, 0, 'two tiles away is out of sight'); pass(s);
+  const now = E.apply(s, { t: 'move', u: d.id, to: 62 }).filter(e => e.t === 'meet'); A.deepEqual(now.map(e => [e.p, e.q]), [[0, 1], [1, 0]], 'both sides notice'); A.equal(now[0].stars, pay); A.equal(p.stars, n + pay); A.ok(pay >= 3);
+  pass(s); A.ok(!ok(s, { t: 'move', u: a.id, to: 60 }).some(e => e.t === 'meet'), 'only once'); const old = JSON.parse(E.save(s)); old.players.forEach(q => delete q.met); A.deepEqual(E.load(JSON.stringify(old)).players[0].met, {}, 'games saved before this rule still load');
 });
 test('ten kills earn a free monument, once', () => {
   const s = arena('gild', 'ember'), p = s.players[0]; A.ok(!E.canWork(s, 0, 'gate', 25)); p.kills = 9; const a = s.put(0, 'warrior', 60), d = s.put(1, 'warrior', 61, { hp: 1 }), sc = E.score(s, 0); ok(s, { t: 'attack', u: a.id, target: d.id }); A.ok(E.canWork(s, 0, 'gate', 25)); const n = p.stars; ok(s, { t: 'work', work: 'gate', at: 25 }); A.equal(p.stars, n); A.ok(E.score(s, 0) >= sc + 400); A.ok(!E.canWork(s, 0, 'gate', 23));

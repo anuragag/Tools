@@ -212,6 +212,7 @@ class Board {
       else if (e.t === 'convert') { if (!this.seen(e.at)) continue; const d = this.units.get(e.target), [x, z] = this.xz(e.at); this.face(u, x, z); if (u && !calm) u.a.do('cheer', .8); this.on.sound && this.on.sound('magic'); await this.tween(.35, () => {}); this.burst(e.at, '#b9f0ff', 26, 1.5, 1.2); if (d) await this.tween(.3, k => { d.m.rotation.y += .3 + k * .2; }); }
       else if (e.t === 'promote') { this.float(e.pos, 'Veteran!', 'gold'); this.burst(e.pos, '#ffd23c', 22, 1.5, 1.2); this.on.sound && this.on.sound('level'); if (u && !calm) u.a.do('cheer', .95); }
       else if (e.t === 'refit') { if (this.seen(e.pos)) { this.on.sound && this.on.sound('build'); this.burst(e.pos, '#fff3d0', 12); } }
+      else if (e.t === 'meet') { if (e.p === this.viewer) { this.float(e.pos, '+' + e.stars + ' stars', 'gold'); this.burst(e.pos, '#ffd23c', 24, 1.5, 1.2); this.on.sound && this.on.sound('level'); } }
       else if (e.t === 'light') { if (e.p === this.viewer || this.viewer < 0) { this.float(e.pos, 'Lighthouse found', 'gold'); this.burst(e.pos, '#ffe88a', 24, 1.6, 1.2); } }
       else if (e.t === 'link') { if (e.p === this.viewer) this.float(e.pos, 'Linked to the capital', 'gold'); }
       else if (e.t === 'roam') { // the explorer, a pale figure that walks straight off into the fog

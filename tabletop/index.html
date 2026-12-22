@@ -87,30 +87,30 @@ const TRIBES = {
 
 /* Three tiers in five branches. A technology costs tier x cities + 4; Philosophy takes a third off. */
 const TECHS = {
-  forage:   { name: 'Organization', tier: 1, text: 'Harvest fruit; shows crops' },
-  farm:     { name: 'Farming',      tier: 2, req: 'forage', text: 'Farms on crops' },
-  mill:     { name: 'Construction', tier: 3, req: 'farm', text: 'Windmills beside farms; burn forest into cropland' },
-  tactics:  { name: 'Strategy',     tier: 2, req: 'forage', text: 'Defenders' },
-  hunt:     { name: 'Hunting',      tier: 1, text: 'Hunt game' },
-  archery:  { name: 'Archery',      tier: 2, req: 'hunt', text: 'Archers; defence bonus in forests' },
-  spirit:   { name: 'Spiritualism', tier: 3, req: 'archery', text: 'Forest temples; grow forest' },
-  forestry: { name: 'Forestry',     tier: 2, req: 'hunt', text: 'Lumber huts; clear forest for a star' },
-  siege:    { name: 'Mathematics',  tier: 3, req: 'forestry', text: 'Catapults; sawmills beside lumber huts' },
-  climb:    { name: 'Climbing',     tier: 1, text: 'Cross mountains, with a defence bonus; shows ore' },
-  mine:     { name: 'Mining',       tier: 2, req: 'climb', text: 'Mines on ore' },
-  smith:    { name: 'Smithery',     tier: 3, req: 'mine', text: 'Swordsmen; forges beside mines' },
-  medit:    { name: 'Meditation',   tier: 2, req: 'climb', text: 'Mountain temples; the Altar of Peace' },
-  phil:     { name: 'Philosophy',   tier: 3, req: 'medit', text: 'Mind Benders; research costs a third less' },
-  ride:     { name: 'Riding',       tier: 1, text: 'Riders' },
-  roads:    { name: 'Roads',        tier: 2, req: 'ride', text: 'Roads and bridges: faster travel, and linked cities grow' },
-  trade:    { name: 'Trade',        tier: 3, req: 'roads', text: 'Markets, which earn stars beside mills and forges' },
-  free:     { name: 'Free Spirit',  tier: 2, req: 'ride', text: 'Temples; disband units for half their price' },
-  chivalry: { name: 'Chivalry',     tier: 3, req: 'free', text: 'Knights; demolish your own buildings' },
-  fish:     { name: 'Fishing',      tier: 1, text: 'Catch fish; ports, where units take to rafts' },
-  sail:     { name: 'Sailing',      tier: 2, req: 'fish', text: 'Cross oceans; refit rafts as Scouts' },
-  nav:      { name: 'Navigation',   tier: 3, req: 'sail', text: 'Refit rafts as Bombers; gather starfish' },
-  ram:      { name: 'Ramming',      tier: 2, req: 'fish', text: 'Refit rafts as Rammers' },
-  aqua:     { name: 'Aquatism',     tier: 3, req: 'ram', text: 'Water temples; defence bonus on water' },
+  forage:   { name: 'Organization', tier: 1, text: 'Harvest fruit to grow cities; reveals crops' },
+  farm:     { name: 'Farming',      tier: 2, req: 'forage', text: 'Build farms on crops' },
+  mill:     { name: 'Construction', tier: 3, req: 'farm', text: 'Build windmills beside farms; burn forest into cropland' },
+  tactics:  { name: 'Strategy',     tier: 2, req: 'forage', text: 'Train Defenders, tough units that hold a city' },
+  hunt:     { name: 'Hunting',      tier: 1, text: 'Hunt game to grow cities' },
+  archery:  { name: 'Archery',      tier: 2, req: 'hunt', text: 'Train Archers, who hit from two tiles away; units defend better in forests' },
+  spirit:   { name: 'Spiritualism', tier: 3, req: 'archery', text: 'Build forest temples; plant new forest' },
+  forestry: { name: 'Forestry',     tier: 2, req: 'hunt', text: 'Build lumber huts; clear forest for a star' },
+  siege:    { name: 'Mathematics',  tier: 3, req: 'forestry', text: 'Train Catapults, which hit from three tiles away; build sawmills beside lumber huts' },
+  climb:    { name: 'Climbing',     tier: 1, text: 'Walk on mountains and defend better there; reveals ore' },
+  mine:     { name: 'Mining',       tier: 2, req: 'climb', text: 'Build mines on ore' },
+  smith:    { name: 'Smithery',     tier: 3, req: 'mine', text: 'Train Swordsmen, strong in attack and defence; build forges beside mines' },
+  medit:    { name: 'Meditation',   tier: 2, req: 'climb', text: 'Build mountain temples; opens the Altar of Peace' },
+  phil:     { name: 'Philosophy',   tier: 3, req: 'medit', text: 'Train Mind Benders, who convert enemies; research costs a third less' },
+  ride:     { name: 'Riding',       tier: 1, text: 'Train Riders, who move two tiles and can retreat after attacking' },
+  roads:    { name: 'Roads',        tier: 2, req: 'ride', text: 'Build roads and bridges: units travel faster and linked cities grow' },
+  trade:    { name: 'Trade',        tier: 3, req: 'roads', text: 'Build markets, which earn stars beside mills and forges' },
+  free:     { name: 'Free Spirit',  tier: 2, req: 'ride', text: 'Build temples; disband units for half their price' },
+  chivalry: { name: 'Chivalry',     tier: 3, req: 'free', text: 'Train Knights, who strike again after every kill; demolish your own buildings' },
+  fish:     { name: 'Fishing',      tier: 1, text: 'Catch fish to grow cities; build ports, where units board rafts' },
+  sail:     { name: 'Sailing',      tier: 2, req: 'fish', text: 'Cross oceans; refit rafts as fast Scouts' },
+  nav:      { name: 'Navigation',   tier: 3, req: 'sail', text: 'Refit rafts as Bombers, which hit several units; gather starfish' },
+  ram:      { name: 'Ramming',      tier: 2, req: 'fish', text: 'Refit rafts as Rammers, strong up close' },
+  aqua:     { name: 'Aquatism',     tier: 3, req: 'ram', text: 'Build water temples; units defend better on water' },
 };
 
 /* dash: may attack after moving. escape: may move after attacking. persist: attacks again after a kill.
@@ -250,7 +250,7 @@ function tryMap(o, seed, attempt) {
     uat: new Array(N).fill(null), units: [], cities: [],
     players: o.players.map((p, i) => ({
       id: i, tribe: p.tribe, human: !!p.human, level: p.level || 'hard', stars: 5, tech: { [TRIBES[p.tribe].start]: 1 },
-      seen: new Array(N).fill(0), alive: true, cd: 0, rw: 0, kills: 0, named: 0, lit: 0, calm: 1, mon: {},
+      seen: new Array(N).fill(0), alive: true, cd: 0, rw: 0, kills: 0, named: 0, lit: 0, calm: 1, mon: {}, met: {},
     })),
   };
   rnd(s); rnd(s);
@@ -754,7 +754,18 @@ function endTurn(s, ev) {
 }
 
 /* The one way to change a game. Returns the events, or null if the action is not legal. */
-function apply(s, a) {
+/* First contact: seeing another tribe's unit or city for the first time pays stars, more for a stronger tribe. */
+const meetPay = score => Math.min(11, 1 + 2 * Math.ceil(score / 1000));
+function meet(s, ev) {
+  for (const a of s.players) {
+    if (!a.alive || Object.keys(a.met).length >= s.players.length - 1) continue; const spot = {};
+    for (const c of s.cities) if (c.p >= 0 && c.p !== a.id && a.seen[c.pos]) spot[c.p] = c.pos;
+    for (const u of s.units) if (u.p !== a.id && a.seen[u.pos]) spot[u.p] = u.pos;
+    for (const q in spot) if (!a.met[q]) { a.met[q] = 1; const n = meetPay(score(s, +q)); a.stars += n; ev.push({ t: 'meet', p: a.id, q: +q, stars: n, pos: spot[q] }); }
+  }
+}
+function apply(s, a) { const ev = act(s, a); if (ev && !s.view && s.winner < 0) meet(s, ev); return ev; }
+function act(s, a) {
   if (s.winner >= 0) return null;
   const ev = [], p = s.cur, pl = s.players[p], u = a.u !== undefined ? byId(s, a.u) : null;
   if (a.u !== undefined && (!u || u.p !== p)) return null;
@@ -814,12 +825,12 @@ function clone(s) {
   for (const k of ['ter', 'res', 'bld', 'road', 'owner', 'cat', 'site', 'born']) c[k] = s[k].slice();
   c.units = s.units.map(u => ({ ...u })); c.uat = new Array(s.uat.length).fill(null); for (const u of c.units) c.uat[u.pos] = u;
   c.cities = s.cities.map(x => ({ ...x, rew: x.rew.slice() }));
-  c.players = s.players.map(p => ({ ...p, tech: { ...p.tech }, mon: { ...p.mon }, seen: p.seen.slice() }));
+  c.players = s.players.map(p => ({ ...p, tech: { ...p.tech }, mon: { ...p.mon }, met: { ...p.met }, seen: p.seen.slice() }));
   return c;
 }
 /* What player p is entitled to know. The AI only ever plans from this. */
 function viewFor(s, p) {
-  const v = clone(s), seen = v.players[p].seen; v.rng = 12345 + s.turn;
+  const v = clone(s), seen = v.players[p].seen; v.rng = 12345 + s.turn; v.view = 1;
   for (let i = 0; i < seen.length; i++) if (!seen[i]) { v.ter[i] = T.UNKNOWN; v.res[i] = v.bld[i] = ''; v.road[i] = 0; v.owner[i] = v.cat[i] = -1; v.site[i] = v.born[i] = 0; } else if (v.res[i] && !shows(s, p, v.res[i])) v.res[i] = '';
   v.units = v.units.filter(u => seen[u.pos]); v.uat.fill(null); for (const u of v.units) v.uat[u.pos] = u;
   v.cities = v.cities.map(c => seen[c.pos] ? c : { id: c.id, p: -2, pos: -1, hid: true, rew: [], lvl: 0 });
@@ -828,7 +839,7 @@ function viewFor(s, p) {
   return v;
 }
 function save(s) { return JSON.stringify({ ...s, uat: null }); }
-function load(txt) { const s = typeof txt === 'string' ? JSON.parse(txt) : txt; if (s.v !== 2) throw new Error('saved by an older version'); s.uat = new Array(s.ter.length).fill(null); for (const u of s.units) s.uat[u.pos] = u; return s; }
+function load(txt) { const s = typeof txt === 'string' ? JSON.parse(txt) : txt; if (s.v !== 2) throw new Error('saved by an older version'); s.uat = new Array(s.ter.length).fill(null); for (const u of s.units) s.uat[u.pos] = u; for (const p of s.players) p.met = p.met || {}; return s; }
 
 const E = { T, TERRAIN_NAME, TRIBES, TECHS, UNITS, SHIPS, TRAINABLE, WORKS, MILLS, roadCost, ROAD_COST, capitalOf, lanes, shows, linked, roadAt, millLevel, marketIncome, canRaze, canReap, canMend, canPromote, canDisband, refits, rewardsFor, newGame, apply, clone, viewFor, save, load, neighbours, dist, within, isWater, has,
   tribeOf, citiesOf, unitsOf, tileOwner, cityAt, unitAt, byId, income, cityIncome, techCost, canResearch, cityCap, cityUnits, score, afloat, stats, canEnter, reach, pathTo, defBonus,
@@ -1948,6 +1959,7 @@ class Board {
       else if (e.t === 'convert') { if (!this.seen(e.at)) continue; const d = this.units.get(e.target), [x, z] = this.xz(e.at); this.face(u, x, z); if (u && !calm) u.a.do('cheer', .8); this.on.sound && this.on.sound('magic'); await this.tween(.35, () => {}); this.burst(e.at, '#b9f0ff', 26, 1.5, 1.2); if (d) await this.tween(.3, k => { d.m.rotation.y += .3 + k * .2; }); }
       else if (e.t === 'promote') { this.float(e.pos, 'Veteran!', 'gold'); this.burst(e.pos, '#ffd23c', 22, 1.5, 1.2); this.on.sound && this.on.sound('level'); if (u && !calm) u.a.do('cheer', .95); }
       else if (e.t === 'refit') { if (this.seen(e.pos)) { this.on.sound && this.on.sound('build'); this.burst(e.pos, '#fff3d0', 12); } }
+      else if (e.t === 'meet') { if (e.p === this.viewer) { this.float(e.pos, '+' + e.stars + ' stars', 'gold'); this.burst(e.pos, '#ffd23c', 24, 1.5, 1.2); this.on.sound && this.on.sound('level'); } }
       else if (e.t === 'light') { if (e.p === this.viewer || this.viewer < 0) { this.float(e.pos, 'Lighthouse found', 'gold'); this.burst(e.pos, '#ffe88a', 24, 1.6, 1.2); } }
       else if (e.t === 'link') { if (e.p === this.viewer) this.float(e.pos, 'Linked to the capital', 'gold'); }
       else if (e.t === 'roam') { // the explorer, a pale figure that walks straight off into the fog
