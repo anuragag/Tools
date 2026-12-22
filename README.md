@@ -145,3 +145,7 @@ All data is stored locally in SQLite database (`slack_digest.db`):
 ## License
 
 MIT
+
+## Also in this repository
+
+- [`tessera/`](tessera/README.md): a turn-based tribe strategy game in three.js. Open `tessera/index.html` to play.

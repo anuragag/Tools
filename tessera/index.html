@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tessera tribes</title>
+<meta name="claude:search" content="Tessera is a turn-based 4X strategy game on a small 3D low-poly tile board, in the spirit of The Battle of Polytopia. Pick one of six tribes with unusual powers, explore through fog, grow cities, research, and fight computer rivals that plan ahead. Single player, bright toy-diorama look, plays with mouse or touch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="setup">
+<main id="stage">
+  <canvas id="board" aria-label="Game board"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+</main>
+
+<section id="menu" aria-label="New game">
+  <h1>Tessera</h1>
+  <p class="lead">Six strange tribes, one small world. Choose yours.</p>
+  <div id="tribes" role="radiogroup" aria-label="Tribe"></div>
+  <article id="tribe"></article>
+  <div id="opts"></div>
+  <div class="go"><button id="start" class="main">Start game</button><button id="resume" hidden>Resume saved game</button></div>
+</section>
+
+<header id="top">
+  <div class="pill" id="stars" title="Stars, and what you earn each turn"></div>
+  <div class="pill" id="turn"></div>
+  <div id="rivals"></div>
+  <button id="bTech">Research</button>
+  <button id="bMenu" aria-label="Menu">Menu</button>
+</header>
+<div id="toast" role="status"></div>
+<footer id="foot">
+  <div id="panel" hidden></div>
+  <div id="acts"><button id="bPower"></button><button id="bNext">Next unit</button><button id="bEnd" class="main">End turn</button></div>
+</footer>
+<dialog id="dlg"></dialog>
+<noscript>Tessera needs JavaScript and WebGL.</noscript>
+<script src="vendor/three.min.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/models.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
