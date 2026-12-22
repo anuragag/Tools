@@ -16,6 +16,14 @@ Explore through the fog, claim villages, grow cities, research, and take every r
 | Zephyri | **Windwalk**: terrain never slows you; melee hits shove enemies back | **Updraft**: carry a unit up to 5 tiles, then attack |
 | Gildmark | **Interest** on banked stars | **Bribe**: buy a weakened enemy unit |
 
+## The units
+
+Each tribe has its own build, face, headgear, weapons, mount and projectile, and its own way of standing still: Emberkin fidget for a fight, Mycelari nod off, Hourborn check the time, Gildmark toss a coin.
+Every unit has a name and a quirk, and says something now and then (Menu, Unit chatter turns that off).
+
+Units are scaled to fit inside one tile (`SIZE` in `js/units.js`, enforced by a test). A ring in the owner's colour marks the tile a unit stands on, and a dotted trail shows where it just moved.
+On a slow device the board drops sharpness first, then outlines and shadows. Animation respects the system's reduced-motion setting.
+
 ## The AI
 
 It gets no bonus stars and no map knowledge: it plans from `Engine.viewFor()`, which blanks everything it has not explored.
@@ -38,12 +46,16 @@ In the browser, each planning pass is capped at 120 ms (`AI.budget`), so on larg
 
 - `js/engine.js`: the rules. Pure state and events, with no DOM.
 - `js/ai.js`: the computer players.
-- `js/models.js`, `js/scene.js`: procedural low-poly models; the board, animation and camera.
+- `js/models.js`: procedural terrain, buildings and scenery.
+- `js/units.js`: the characters: rigs, poses, names, lines and voices.
+- `js/scene.js`: the board: lighting, water, combat choreography and camera.
 - `js/ui.js`: menus, HUD and the turn loop.
 
 ```sh
 node --test test/rules.test.js        # rules and tribe powers
+node --test test/units.test.js        # unit sizes, poses, names and lines
 node test/browser.js                  # real clicks in Chromium (needs Playwright)
+open test/gallery.html                # every unit on one page (?blind=1 shuffles and hides the names)
 node test/selfplay.js levels 40       # also: tribes, soak
 node test/tune.js '{"army":2}' 100    # A/B test an AI weight against the current ones
 ```

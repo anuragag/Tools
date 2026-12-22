@@ -6,7 +6,9 @@ const { chromium } = require('playwright'), path = require('path'), A = require(
   p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(() => { localStorage.setItem('tessera-speed', '2.5'); });
   const shot = n => dir && p.screenshot({ path: path.join(dir, n + '.png') }), idle = () => p.waitForFunction(() => !tessera.busy, null, { timeout: 30000 });
   const click = async pos => { const c = await p.evaluate(i => { const B = tessera.board; B.centre(i, true); B.frame(0, 0); const q = B.project(i, .02); return [q.x, q.y]; }, pos); await p.mouse.click(...c); await p.waitForTimeout(120); };
-  await p.goto('file://' + path.resolve(__dirname, '../index.html')); await p.waitForTimeout(1500);
+  // over http, as when hosted: headless Chromium can lose file:// storage on a reload when the machine is busy
+  const root = path.resolve(__dirname, '..'), web = require('http').createServer((q, r) => { const f = path.join(root, path.normalize(new URL(q.url, 'http://x').pathname)); require('fs').readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(0, '127.0.0.1'); await new Promise(r => web.on('listening', r));
+  await p.goto(`http://127.0.0.1:${web.address().port}/index.html`); await p.waitForTimeout(1500);
   await p.click('#t-ember'); await p.click('[data-o=level][data-v=hard]'); await p.click('#start'); await p.click('[data-ok]'); await p.waitForTimeout(600);
   // move the first unit by clicking a neighbouring field, then train in the empty city
   const mv = await p.evaluate(() => { const s = tessera.state, u = s.units.find(u => u.p === 0); return { id: u.id, city: u.pos, to: [...Engine.reach(s, u).keys()][0] }; });
@@ -22,5 +24,5 @@ const { chromium } = require('playwright'), path = require('path'), A = require(
   // finish: hand every rival city over but one, then capture it
   await p.evaluate(() => { const s = tessera.state, c = s.cities.find(c => c.p === 1); s.cities.forEach(k => { if (k.p > 1) k.p = 0; }); s.players.slice(2).forEach(q => q.alive = false); s.units.filter(v => v.p > 1).forEach(v => { s.uat[v.pos] = null; }); s.units = s.units.filter(v => v.p < 2); s.cities.forEach(k => { if (k.p === 1 && k !== c) k.p = 0; }); const o = s.uat[c.pos]; if (o) s.units.splice(s.units.indexOf(o), 1); const u = s.units.find(v => v.p === 0); s.uat[u.pos] = null; u.pos = c.pos; s.uat[c.pos] = u; u.arr = 0; u.moved = u.acted = 0; Engine.within(s.size, c.pos, 1).forEach(j => s.players[0].seen[j] = 1); tessera.board.sync(); return tessera.do({ t: 'capture', u: u.id }); });
   await p.waitForTimeout(500); await shot('over'); A.match(await p.textContent('#dlg h2'), /world is yours/); await p.click('[data-m=menu]'); await p.waitForTimeout(600); A.equal(await p.isHidden('#resume'), true, 'finished game is not resumable');
-  A.deepEqual(errs, []); console.log('browser test passed'); await b.close();
+  A.deepEqual(errs, []); console.log('browser test passed'); await b.close(); web.close();
 })().catch(e => { console.error(e); process.exit(1); });

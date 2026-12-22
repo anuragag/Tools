@@ -11,14 +11,20 @@ let ac = null, muted = get('tessera-mute') === '1';
 function sound(k) {
   if (muted || !started) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return; }
   const t = ac.currentTime, tone = (f, at, d, type = 'triangle', v = .09, to) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t + at); if (to) o.frequency.exponentialRampToValueAtTime(to, t + at + d); g.gain.setValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(.0001, t + at + d); o.connect(g).connect(ac.destination); o.start(t + at); o.stop(t + at + d); };
-  ({ tap: () => tone(520, 0, .06), step: () => tone(300, 0, .07, 'sine', .08, 420), whoosh: () => tone(700, 0, .16, 'sine', .05, 240), hit: () => { tone(150, 0, .14, 'square', .08, 60); tone(900, 0, .04, 'sawtooth', .03); }, die: () => tone(260, 0, .3, 'sawtooth', .05, 60), build: () => { tone(240, 0, .06, 'square', .04); tone(320, .08, .06, 'square', .04); },
+  ({ tap: () => tone(520, 0, .06), step: () => tone(300, 0, .07, 'sine', .08, 420), whoosh: () => tone(700, 0, .16, 'sine', .05, 240), hit: () => { tone(150, 0, .14, 'square', .08, 60); tone(900, 0, .04, 'sawtooth', .03); }, slam: () => { tone(95, 0, .3, 'square', .1, 34); tone(60, .02, .35, 'sine', .16, 30); }, thud: () => tone(80, 0, .16, 'sine', .14, 38), row: () => tone(340, 0, .14, 'sine', .04, 210), die: () => { tone(420, 0, .16, 'triangle', .06, 200); tone(300, .14, .34, 'sine', .07, 760); }, build: () => { tone(240, 0, .06, 'square', .04); tone(320, .08, .06, 'square', .04); },
     magic: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .06, .25, 'sine', .07)), level: () => [392, 523, 659].forEach((f, i) => tone(f, i * .09, .22)), win: () => [392, 494, 587, 784].forEach((f, i) => tone(f, i * .1, .3)), turn: () => { tone(440, 0, .12); tone(660, .1, .2); } }[k] || (() => {}))();
+}
+
+/* Nobody speaks a real language here: each tribe has its own pitch, timbre and rhythm. */
+function voice(tribe, type, len) {
+  if (muted || !started) return; if (!ac) sound(''); if (!ac) return; const [f, wave, d, glide, wob] = Units.VOICE[tribe], k = type === 'giant' ? .5 : type === 'spore' ? 2.2 : 1, n = Math.max(2, Math.min(7, Math.round(len / 5))), v = wave === 'sawtooth' || wave === 'square' ? .028 : .07; let t = ac.currentTime + .02;
+  for (let i = 0; i < n; i++) { const o = ac.createOscillator(), g = ac.createGain(), q = f * k * (1 + (Math.random() - .5) * wob * 1.6) * (tribe === 'hour' && i % 2 ? .75 : 1) * (i === n - 1 ? 1.12 : 1), D = d * (.8 + Math.random() * wob) * (k < 1 ? 1.8 : 1); o.type = wave; o.frequency.setValueAtTime(q, t); o.frequency.exponentialRampToValueAtTime(q * glide, t + D); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + D * .2); g.gain.exponentialRampToValueAtTime(.0001, t + D); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + D + .02); t += D * 1.12; }
 }
 
 /* ---------- state ---------- */
 AI.budget = 120;
 let S = null, me = 0, sel = null, aim = null, busy = false, epoch = 0, started = false, speed = 1;
-const board = new Board($('board'), $('labels')); board.on.sound = sound; board.on.tap = tap; window.tessera = { get state() { return S; }, board, do: a => act(a), get busy() { return busy; } };
+const board = new Board($('board'), $('labels')); board.on.sound = sound; board.on.tap = tap; board.on.voice = voice; board.chatter = get('tessera-chatter') !== '0'; let poked = 0, pokes = 0; window.tessera = { get state() { return S; }, board, do: a => act(a), get busy() { return busy; } };
 const opt = Object.assign({ tribe: 'ember', rivals: 2, level: 'normal', map: 'mainland', size: 13, limit: 0 }, (() => { try { return JSON.parse(get(OPT)) || {}; } catch (_) { return {}; } })()); if (!TRIBES[opt.tribe]) opt.tribe = 'ember';
 const CHOICES = {
   rivals: ['Rivals', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']]], level: ['Rival skill', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']]], map: ['World', [['mainland', 'Mainland'], ['lakes', 'Lakes'], ['islands', 'Islands']]],
@@ -41,7 +47,7 @@ $('menu').addEventListener('click', e => {
 $('tribes').addEventListener('keydown', e => { const K = Object.keys(TRIBES), d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { opt.tribe = K[(K.indexOf(opt.tribe) + d + 6) % 6]; setup(); $('t-' + opt.tribe).focus(); e.preventDefault(); } });
 async function demo() { // the menu's backdrop is a real game between four AIs
   document.body.className = 'setup'; const my = ++epoch, K = Object.keys(TRIBES).sort(() => Math.random() - .5); board.noTags = true; board.orbit = true; board.locked = true; board.speed = 1; sel = aim = null; started = false;
-  const frame = () => { const wide = innerWidth > 820; board.shift = wide ? [Math.min(520, innerWidth) / innerWidth / 2, 0] : [0, -.33]; board.zoom = board.wantZoom = wide ? 40 : 44; }; frame(); addEventListener('resize', () => { if (my === epoch) frame(); });
+  const frame = () => { const wide = innerWidth > 820; board.shift = wide ? [Math.min(520, innerWidth) / innerWidth / 2, 0] : [0, -.33]; board.zoom = board.wantZoom = wide ? 34 : 42; }; frame(); addEventListener('resize', () => { if (my === epoch) frame(); });
   while (my === epoch) {
     S = E.newGame({ seed: (Math.random() * 1e9) | 0, size: 13, map: 'lakes', players: K.slice(0, 4).map(tribe => ({ tribe, level: 'normal' })) });
     for (let i = 0; i < 24; i++) AI.playTurn(S); board.reset(S, -1); board.want.set(0, 0, 0); board.look.set(0, 0, 0);
@@ -54,7 +60,7 @@ function begin() {
 }
 function enter(s, fresh) {
   epoch++; S = s; me = S.players.findIndex(p => p.human); started = true; busy = false; sel = aim = null; document.body.className = ''; board.noTags = board.orbit = board.locked = false; board.shift = null; board.speed = speed; board.hint = null; board.reset(S, me); board.wantYaw = board.yaw = Math.PI / 4;
-  board.zoom = 24; board.wantZoom = innerWidth > 820 ? 17 : 15; const c = E.citiesOf(S, me).sort((a, b) => b.capital - a.capital)[0]; if (c) board.centre(c.pos, true); sound('turn'); hud(); save();
+  board.zoom = 24; board.wantZoom = innerWidth > 820 ? 14.5 : 13; const c = E.citiesOf(S, me).sort((a, b) => b.capital - a.capital)[0]; if (c) board.centre(c.pos, true); sound('turn'); hud(); save();
   if (S.winner >= 0) return over(); if (S.cur !== me) rivals(); else if (fresh && !get('tessera-played')) { put('tessera-played', '1'); help(); } else { askRewards(); if (S.turn === 1) nextUnit(); }
 }
 const save = () => { if (started) put(KEY, S.winner >= 0 ? null : E.save(S)); };
@@ -89,7 +95,7 @@ async function rivals() {
 }
 async function endTurn() { if (busy || S.cur !== me || S.winner >= 0 || $('dlg').open) return; const my = epoch; if (!await act({ t: 'end' }) || my !== epoch || S.winner >= 0) return; if (S.cur !== me) rivals(); }
 const ready = u => u.p === me && !(u.moved && u.acted) && (E.reach(S, u).size || E.targets(S, u).length || E.canCapture(S, u) || E.canExamine(S, u));
-function nextUnit() { if (busy || S.cur !== me) return; const l = E.unitsOf(S, me).filter(ready); if (!l.length) return toast('Every unit has had its turn'); const i = sel && sel.u ? l.findIndex(u => u.id === sel.u) : -1, u = l[(i + 1) % l.length]; sel = { pos: u.pos, u: u.id }; aim = null; if (!board.onScreen(u.pos)) board.centre(u.pos); refresh(); }
+function nextUnit() { if (busy || S.cur !== me) return; const l = E.unitsOf(S, me).filter(ready); if (!l.length) return toast('Every unit has had its turn'); const i = sel && sel.u ? l.findIndex(u => u.id === sel.u) : -1, u = l[(i + 1) % l.length]; sel = { pos: u.pos, u: u.id }; aim = null; if (!board.onScreen(u.pos)) board.centre(u.pos); refresh(); board.react(u.id, 'greet', .75); board.say(u.id, u.hp <= u.max * .4 ? 'weak' : 'pick', .5); }
 
 /* ---------- picking tiles ---------- */
 function tap(pos) {
@@ -100,8 +106,11 @@ function tap(pos) {
   }
   const u = sel && sel.u ? E.byId(S, sel.u) : null, on = S.uat[pos];
   if (u && u.p === me) { if (on && on.p !== me && E.targets(S, u).includes(on)) return act({ t: 'attack', u: u.id, target: on.id }); if (E.reach(S, u).has(pos)) return act({ t: 'move', u: u.id, to: pos }); }
-  sound('tap'); if (sel && sel.pos === pos) sel = sel.u ? { pos } : on ? { pos, u: on.id } : null; else sel = on ? { pos, u: on.id } : { pos }; refresh();
+  sound('tap'); if (sel && sel.pos === pos) sel = sel.u ? { pos } : on ? { pos, u: on.id } : null; else sel = on ? { pos, u: on.id } : { pos }; refresh(); if (sel && sel.u) greet(on);
   if (sel && !$('panel').hidden && innerWidth <= 820 && board.project(pos, 0).y > $('panel').getBoundingClientRect().top - 90) board.centre(pos);
+}
+function greet(u) { // selecting a unit gets you a wave and a word; keep poking and it notices
+  board.react(u.id, u.p === me ? 'greet' : 'block', .75); pokes = poked === u.id ? pokes + 1 : 0; poked = u.id; board.say(u.id, u.hp <= u.max * .4 ? 'weak' : 'pick', u.p === me ? .75 : .3, pokes === 3 ? 'Are you just clicking me?' : pokes === 6 ? 'I have feelings, you know.' : undefined);
 }
 function refresh() {
   const m = [], u = sel && sel.u ? E.byId(S, sel.u) : null; board.hint = null;
@@ -131,7 +140,7 @@ function panel() {
       if (S.cat[pos] >= 0 || E.tileOwner(S, pos) === me) bt.push('<button class="wide" data-tile="1">' + (c ? 'View city' : 'View tile') + '</button>'); bt.push(`<button class="wide" data-a="disband">Disband, +${b.cost >> 1} ${STAR}</button>`);
     }
     const waiting = u.p === me && u.arr === S.turn && ((S.site[pos] > 0) || (c && c.p !== me)); const notes = [u.vet && 'Veteran', u.burn && 'Burning', u.root && 'Rooted', st.boat && 'Afloat', b.escape && 'Can move after attacking', b.persist && 'Attacks again after a kill', u.type === 'catapult' && 'Ignores city defences', !b.dash && !st.boat && 'Cannot move and attack', waiting && (S.site[pos] === 2 ? 'Can explore this ruin next turn' : 'Can capture next turn')].filter(Boolean);
-    el.innerHTML = `<div class="hd" style="--c:${TRIBES[tr].color}"><img alt="" src="${Thumb.get(u.type, tr)}"><div><h3>${b.big ? TRIBES[tr].giant : (st.boat ? 'Boat: ' : '') + b.name}</h3><div class="stat"><span>Health <b>${u.hp}/${u.max}</b></span><span>Attack <b>${st.atk}</b></span><span>Defence <b>${st.def}${db > 1 ? ' ×' + db : ''}</b></span><span>Moves <b>${st.mv}</b></span><span>Range <b>${st.rng}</b></span></div><p class="sub">${notes.join('. ')}</p></div>${x}</div>${bt.length ? `<div class="row">${bt.join('')}</div>` : ''}`; return;
+    el.innerHTML = `<div class="hd" style="--c:${TRIBES[tr].color}"><img alt="" src="${Thumb.get(u.type, tr)}"><div><h3>${esc(Units.Folk.name(u, tr))} <small>${b.big ? 'Giant' : (st.boat ? 'Seafaring ' : '') + b.name}</small></h3><p class="quirk">${esc(Units.Folk.quirk(u, tr))}.</p><div class="stat"><span>Health <b>${u.hp}/${u.max}</b></span><span>Attack <b>${st.atk}</b></span><span>Defence <b>${st.def}${db > 1 ? ' ×' + db : ''}</b></span><span>Moves <b>${st.mv}</b></span><span>Range <b>${st.rng}</b></span></div><p class="sub">${notes.join('. ')}</p></div>${x}</div>${bt.length ? `<div class="row">${bt.join('')}</div>` : ''}`; return;
   }
   if (c) {
     const tr = S.players[c.p].tribe, own = c.p === me, full = E.cityUnits(S, c) >= E.cityCap(c), occ = !!S.uat[pos], why = occ ? 'Move the unit off the city first' : full ? 'This city supports no more units: level it up' : '';
@@ -168,7 +177,7 @@ function help() {
   show(`<div class="hd"><h2>How to play</h2></div><div class="help"><p><b>Goal.</b> ${S && S.limit ? `Have the highest score after turn ${S.limit}.` : 'Capture every rival city.'}</p><p><b>Move.</b> Tap a unit, then a white dot. Tap a red ring to attack: the red tag shows the damage you will do.</p><p><b>Claim.</b> Stand on a village, a ruin or a rival city, then claim it on your next turn.</p><p><b>Grow.</b> Tap fruit, game, fish or crops inside your border to feed the city. Each new level earns more stars and a reward.</p><p><b>Train.</b> Tap an empty city to train. Tap a tile again to switch between the unit and what it stands on.</p><p><b>Camera.</b> Drag to pan, scroll or pinch to zoom, right-drag or Q and E to turn. Tab picks the next unit, Enter ends the turn.</p></div><div class="stack"><button class="main" data-ok="1">Got it</button></div>`, true, () => { dlg.close(); if (S.turn === 1 && !sel) nextUnit(); });
 }
 function menu() {
-  const draw = () => show(`<div class="hd"><h2>Menu</h2>${CLOSE}</div><div class="stack"><button data-m="help">How to play</button><button data-m="speed">Animation speed: ${speed === 1 ? 'normal' : speed === 2.5 ? 'fast' : 'instant'}</button><button data-m="mute">Sound: ${muted ? 'off' : 'on'}</button><button data-m="quit">Save and leave</button></div>`, true, b => { const m = b.dataset.m; if (m === 'help') help(); else if (m === 'mute') { muted = !muted; put('tessera-mute', muted ? '1' : '0'); draw(); } else if (m === 'speed') { speed = speed === 1 ? 2.5 : speed === 2.5 ? 100 : 1; board.speed = speed; put('tessera-speed', speed); draw(); } else if (m === 'quit') { dlg.close(); leave(); } }); draw();
+  const draw = () => show(`<div class="hd"><h2>Menu</h2>${CLOSE}</div><div class="stack"><button data-m="help">How to play</button><button data-m="speed">Animation speed: ${speed === 1 ? 'normal' : speed === 2.5 ? 'fast' : 'instant'}</button><button data-m="chat">Unit chatter: ${board.chatter ? 'on' : 'off'}</button><button data-m="mute">Sound: ${muted ? 'off' : 'on'}</button><button data-m="quit">Save and leave</button></div>`, true, b => { const m = b.dataset.m; if (m === 'help') help(); else if (m === 'chat') { board.chatter = !board.chatter; put('tessera-chatter', board.chatter ? '1' : '0'); draw(); } else if (m === 'mute') { muted = !muted; put('tessera-mute', muted ? '1' : '0'); draw(); } else if (m === 'speed') { speed = speed === 1 ? 2.5 : speed === 2.5 ? 100 : 1; board.speed = speed; put('tessera-speed', speed); draw(); } else if (m === 'quit') { dlg.close(); leave(); } }); draw();
 }
 function leave() { if (S.winner < 0 && S.players[me].alive && S.cur === me) save(); sel = aim = null; $('panel').hidden = true; board.mark([]); epoch++; busy = false; setup(); demo(); }
 function over() {

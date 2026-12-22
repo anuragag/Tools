@@ -1,7 +1,7 @@
 :root { color-scheme: light; --ink: #2b1f38; --dim: #6d607a; --sea: #4dbdc0; --sea2: #a9e2d8; --hot: #ff5436; --paper: #fff; --soft: #f1eef4; --gold: #ffc531; --r: 14px; }
 * { box-sizing: border-box; min-width: 0; }
 html, body { height: 100%; margin: 0; }
-body { background: linear-gradient(var(--sea2), var(--sea) 62%); color: var(--ink); font: 700 16px/1.4 Nunito, system-ui, sans-serif; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+body { background: radial-gradient(120% 90% at 50% 45%, #bfece2, #56bfc4 62%, #2f94a6); color: var(--ink); font: 700 16px/1.4 Nunito, system-ui, sans-serif; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
 h1, h2, h3 { font-family: "Lilita One", "Arial Rounded MT Bold", Nunito, sans-serif; font-weight: 400; line-height: 1.05; margin: 0; }
 p { margin: 0; }
 button { font: inherit; font-weight: 800; color: var(--ink); background: var(--paper); border: 0; border-radius: var(--r); min-height: 44px; padding: 8px 14px; cursor: pointer; touch-action: manipulation; box-shadow: 0 3px 0 rgba(43, 31, 56, .34); }
@@ -15,8 +15,11 @@ button.main { background: var(--hot); color: #fff; font: 400 20px "Lilita One", 
 .star { width: 1em; height: 1em; vertical-align: -.13em; fill: var(--gold); stroke: #b97c00; stroke-width: 1.4; stroke-linejoin: round; }
 
 /* board labels */
-.hp { color: #fff; font-size: 13px; font-weight: 800; line-height: 18px; min-width: 22px; padding: 0 5px; text-align: center; border-radius: 9px; border: 2px solid #fff; z-index: 2; }
-.hp.burn { box-shadow: 0 0 0 3px #ff8a35; } .hp.root { box-shadow: 0 0 0 3px #7a4fd0; }
+.hp { color: #fff; background: var(--c); font-size: 13px; font-weight: 800; line-height: 15px; width: 30px; padding: 0 2px 2px; text-align: center; border-radius: 8px; box-shadow: 0 0 0 1.5px #fff, 0 2px 5px 1px rgba(43, 31, 56, .45); z-index: 2; }
+.hp span { display: block; } .hp i { display: block; height: 4px; border-radius: 2px; background: rgba(43, 31, 56, .5); overflow: hidden; } .hp em { display: block; height: 100%; background: #b8f58a; border-radius: 2px; } .hp em.low { background: #ffd23c; }
+.say { z-index: 6; } .say p { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); background: #fff; color: var(--ink); font-size: 14px; line-height: 1.2; padding: 6px 11px 7px; border-radius: 13px; box-shadow: 0 0 0 2.5px var(--c), 0 4px 10px rgba(43, 31, 56, .35); transform-origin: 50% 120%; animation: say .22s cubic-bezier(.3, 1.6, .5, 1); } .say p::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 11px; height: 11px; margin-left: -5px; background: #fff; transform: rotate(45deg); box-shadow: 2.5px 2.5px 0 var(--c); border-radius: 0 0 3px 0; }
+@keyframes say { from { transform: translateX(-50%) scale(.3); } } .pop.huge { font-size: 30px; } #panel h3 small { font: 800 14px Nunito, sans-serif; color: var(--dim); margin-left: 4px; } #panel .quirk { font-size: 14px; line-height: 1.25; }
+.hp.burn { box-shadow: 0 0 0 3px #ff8a35, 0 0 12px 4px #ff8a35; } .hp.root { box-shadow: 0 0 0 3px #7a4fd0, 0 0 12px 3px #7a4fd0; }
 .hp b { position: absolute; left: 50%; bottom: 110%; transform: translateX(-50%); background: #d4162a; color: #fff; border-radius: 8px; padding: 1px 7px; font-size: 14px; }
 .plate { display: flex; align-items: center; gap: 5px; margin-top: 26px; background: rgba(255, 255, 255, .94); border-radius: 9px; padding: 1px 7px 1px 2px; font-size: 13px; line-height: 18px; z-index: 1; }
 .plate i { font-style: normal; background: var(--c); color: #fff; min-width: 20px; text-align: center; border-radius: 7px; font-weight: 800; }
