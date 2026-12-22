@@ -1,6 +1,6 @@
 # cloudfs: a shared filesystem on S3 for coding agents
 
-Status: plan, revision 5, plus a working [measurement prototype](client/README.md) for one server. Nothing has run on AWS yet. "cloudfs" is a working name. Reviews: [REVIEW.md](REVIEW.md).
+Status: plan, revision 5, plus a working [measurement prototype](client/README.md) for one server. Nothing has run on AWS yet. "cloudfs" is a working name. Reviews: [REVIEW.md](REVIEW.md). Short version and next steps: [NOTES.md](NOTES.md).
 
 ## 1. Summary
 
