@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backhand lab</title>
+<meta name="claude:search" content="A 3D tennis simulator that teaches the one-handed topspin backhand. A lifelike player on a clay court hits the stroke in slow motion from any angle; you step through six checkpoints, change the technique with sliders to see how the ball flight changes, train swing timing, and follow a practice plan. Terracotta court, white panel. Also: tennis coach, stroke analyser, biomechanics model.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage" aria-label="3D simulation">
+  <canvas id="c" tabindex="0" aria-label="Player hitting a one-handed backhand. Drag to look around, scroll or pinch to zoom."></canvas>
+  <svg id="leads" aria-hidden="true"></svg><div id="notes"></div>
+  <div id="cue" hidden></div>
+  <div id="views" role="group" aria-label="Camera"></div>
+  <p id="wait" role="status">Setting up the court…</p>
+  <div id="call" role="status"></div>
+  <button id="swing" hidden>Swing</button>
+  <div id="bar">
+    <button id="play" aria-label="Play">Play</button>
+    <div id="line"><div id="ticks"></div><input id="time" type="range" min="-1.6" max="1.75" step="0.005" value="-1.6" aria-label="Position in the stroke"></div>
+    <label class="mini">Speed <select id="speed"><option value="0.12">1/8</option><option value="0.25">1/4</option><option value="0.5">1/2</option><option value="1">Full</option></select></label>
+  </div>
+</main>
+<aside id="panel">
+  <header>
+    <h1>Backhand lab</h1>
+    <nav role="tablist" aria-label="Sections">
+      <button role="tab" id="t-learn" data-tab="learn">Learn it</button><button role="tab" id="t-fix" data-tab="fix">Fix it</button><button role="tab" id="t-time" data-tab="time">Time it</button><button role="tab" id="t-court" data-tab="court">On court</button>
+    </nav>
+  </header>
+  <div class="shot">
+    <label>Ball height<select id="height"><option value="low">Low</option><option value="waist">Waist</option><option value="high">High</option></select></label>
+    <label>Aim<select id="aim"><option value="cross">Cross-court</option><option value="line">Down the line</option></select></label>
+    <label>Hand<select id="hand"><option value="right">Right</option><option value="left">Left</option></select></label>
+  </div>
+  <section id="learn" role="tabpanel" aria-labelledby="t-learn"></section>
+  <section id="fix" role="tabpanel" aria-labelledby="t-fix" hidden>
+    <p class="lead">Pick a fault to see what it does to the ball, then try to fix it with the sliders.</p>
+    <div id="faults" class="chips" role="group" aria-label="Common faults"></div>
+    <div id="verdict"></div>
+    <div id="result"></div>
+    <label class="check"><input type="checkbox" id="ghost" checked> Show the sound swing in blue</label>
+    <div class="row"><h2>Technique</h2><button id="reset" class="quiet">Reset all</button></div>
+    <div id="sliders"></div>
+  </section>
+  <section id="time-tab" role="tabpanel" aria-labelledby="t-time" hidden>
+    <p class="lead">Say “bounce” as the ball lands and start your swing on that word. Press <b>Swing</b>, tap the court or hit the space bar.</p>
+    <div class="row wrap"><button id="go" class="main">Start the ball machine</button>
+      <label class="mini">Pace <select id="pace"><option value="0.4">Slow</option><option value="0.6">Medium</option><option value="0.8">Quick</option><option value="1">Real time</option></select></label></div>
+    <label class="check"><input type="checkbox" id="help" checked> Show the closing ring</label>
+    <label class="check"><input type="checkbox" id="mix"> Mix up the ball heights</label>
+    <label class="check"><input type="checkbox" id="sound" checked> Sound</label>
+    <div id="score"></div>
+  </section>
+  <section id="court" role="tabpanel" aria-labelledby="t-court" hidden></section>
+</aside>
+<noscript>This simulator needs JavaScript and WebGL.</noscript>
+<script src="vendor/three.min.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/stroke.js"></script>
+<script src="assets/athlete.js"></script>
+<script src="js/athlete.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
